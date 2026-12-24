@@ -12,44 +12,44 @@
     "name": "Siglake 1.0",
     "stage": null,
     "release": "1.0.1",
-    "measured": "20 December, release 1.0.1",
-    "turns": 6,
+    "measured": "24 December, release 1.0.1",
+    "turns": 3,
     "load": {
-      "rows_per_s": 2845547,
-      "mib_per_s": 2233,
-      "acknowledged_rows_per_s": 3061460,
-      "acknowledged_mib_per_s": 2402,
-      "seconds": 351.4262811332935,
+      "rows_per_s": 2756426,
+      "mib_per_s": 2163,
+      "acknowledged_rows_per_s": 2865082,
+      "acknowledged_mib_per_s": 2248,
+      "seconds": 362.78862556078053,
       "until": "every row was committed and no merge of rows just written was under way",
       "at_rest": {
-        "seconds": 370.969,
-        "rows_per_s": 2695640
+        "seconds": 394.161,
+        "rows_per_s": 2537032
       },
-      "engine_cpu_seconds": 5216,
+      "engine_cpu_seconds": 5597,
       "left": {
-        "old_merges_at_work": 3,
-        "rows_at_work": 152142545,
-        "rows_due": 0
+        "old_merges_at_work": 4,
+        "rows_at_work": 190956909,
+        "rows_due": 45391375
       },
       "after": {
         "merges": 2,
-        "old_merges": 3,
+        "old_merges": 5,
         "folds": 0,
         "fold_rows": 0
       }
     },
     "stored": {
-      "bytes_per_row": 54.1,
-      "data_bytes_per_row": 42.4,
-      "index_bytes_per_row": 11.8,
-      "files": 27,
-      "bytes": 54100000000
+      "bytes_per_row": 61.4,
+      "data_bytes_per_row": 42.3,
+      "index_bytes_per_row": 19.1,
+      "files": 31,
+      "bytes": 61400000000
     },
     "latency": {
       "questions": 16,
-      "cold_ms": 119.3,
-      "warm_ms": 38.7,
-      "cached_ms": 7.5
+      "cold_ms": 115.6,
+      "warm_ms": 24.4,
+      "cached_ms": 6.1
     },
     "checked": {
       "matching": 16,
@@ -58,16 +58,16 @@
     },
     "all_questions": {
       "questions": 57,
-      "cold_ms": 213.9,
-      "warm_ms": 89.9,
-      "cached_ms": 24.7,
+      "cold_ms": 205.7,
+      "warm_ms": 73.0,
+      "cached_ms": 19.6,
       "matching": 57
     },
     "object_reads": {
-      "cold_gets": 621,
-      "cold_bytes": 661300000,
-      "warm_gets": 308,
-      "warm_bytes": 226100000,
+      "cold_gets": 681,
+      "cold_bytes": 695100000,
+      "warm_gets": 358,
+      "warm_bytes": 215600000,
       "megabyte_bytes": 1000000,
       "counted": "the medians over the rounds"
     },
@@ -78,32 +78,13 @@
       "vcpus": 16,
       "region": "us-west-2"
     },
-    "marks": [
-      {
-        "kind": "settings_apart",
-        "load_ranked": true,
-        "line": "one setting differs from its defaults",
-        "differs": [
-          "--index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given)."
-        ],
-        "why": "The figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like.",
-        "means": "The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here.",
-        "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
-        "text": "One setting differs from its defaults. --index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given). The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
-        "stated": {
-          "apart_from": "its defaults",
-          "settings": {
-            "--index": {
-              "there": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes",
-              "here": "time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given)"
-            }
-          },
-          "means": "the index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here",
-          "why": "the figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like"
-        }
+    "notes": {
+      "warm": {
+        "line": "this warm mean is lower than that of its record of 20 December, which is not to be read as a gain of its defaults",
+        "text": "This warm mean is lower than the 38.7 ms of the record this one replaced, of 20 December 2026, and that is not to be read as a gain of the defaults. Most of it is two of the sixteen, scattered_word (H02) and clustered_word (H03): 22.8 and 26.6 ms then, with one request of the store each, and 1.0 ms each here with none. The end of that load had left a file of 76,173 late rows, whose index does not list the word of either in its directory, and that request was for a block of it. The smallest file this load left holds 1,399,223 rows. Over the other fourteen the mean is 38.4 ms here and was 41.3."
       }
-    ],
-    "asks": 3
+    },
+    "asks": 6
   },
   "engines": [
     {
@@ -1950,9 +1931,9 @@
       "sql": "SELECT count(*) FROM logs",
       "siglake_sql": "SELECT count(*) FROM hippo",
       "siglake": {
-        "cold_ms": 2.2,
-        "warm_ms": 0.9,
-        "cached_ms": 1.0,
+        "cold_ms": 2.1,
+        "warm_ms": 0.6,
+        "cached_ms": 0.7,
         "answer": "matches",
         "cold_gets": 0,
         "cold_bytes": 0,
@@ -1968,13 +1949,13 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxscatter(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zxscatter')",
       "siglake": {
-        "cold_ms": 86.0,
-        "warm_ms": 22.8,
-        "cached_ms": 1.4,
+        "cold_ms": 82.2,
+        "warm_ms": 1.0,
+        "cached_ms": 1.0,
         "answer": "matches",
-        "cold_gets": 28,
-        "cold_bytes": 42900000,
-        "warm_gets": 1,
+        "cold_gets": 31,
+        "cold_bytes": 49100000,
+        "warm_gets": 0,
         "warm_bytes": 0
       }
     },
@@ -1986,13 +1967,13 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxburst(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zxburst')",
       "siglake": {
-        "cold_ms": 77.0,
-        "warm_ms": 26.6,
-        "cached_ms": 1.4,
+        "cold_ms": 81.3,
+        "warm_ms": 1.0,
+        "cached_ms": 1.0,
         "answer": "matches",
-        "cold_gets": 28,
-        "cold_bytes": 42900000,
-        "warm_gets": 1,
+        "cold_gets": 31,
+        "cold_bytes": 49100000,
+        "warm_gets": 0,
         "warm_bytes": 0
       }
     },
@@ -2004,14 +1985,14 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxamber[^A-Za-z0-9]+zxriver(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'zxamber zxriver')",
       "siglake": {
-        "cold_ms": 204.5,
-        "warm_ms": 85.2,
-        "cached_ms": 29.8,
+        "cold_ms": 166.6,
+        "warm_ms": 64.5,
+        "cached_ms": 27.2,
         "answer": "matches",
-        "cold_gets": 124,
-        "cold_bytes": 57900000,
-        "warm_gets": 80,
-        "warm_bytes": 15000000
+        "cold_gets": 130,
+        "cold_bytes": 64200000,
+        "warm_gets": 93,
+        "warm_bytes": 15100000
       }
     },
     {
@@ -2022,13 +2003,13 @@
       "sql": "SELECT count(*) FROM logs WHERE scope_name = 'tenant-0000' AND regexp_matches(body, '(?:^|[^A-Za-z0-9])zxscatter(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE scope_name = 'tenant-0000' AND word_terms(body, 'zxscatter')",
       "siglake": {
-        "cold_ms": 210.0,
-        "warm_ms": 164.2,
-        "cached_ms": 21.8,
+        "cold_ms": 198.3,
+        "warm_ms": 156.2,
+        "cached_ms": 19.6,
         "answer": "matches",
-        "cold_gets": 82,
-        "cold_bytes": 168100000,
-        "warm_gets": 58,
+        "cold_gets": 93,
+        "cold_bytes": 174300000,
+        "warm_gets": 68,
         "warm_bytes": 125200000
       }
     },
@@ -2040,13 +2021,13 @@
       "sql": "SELECT count(*) FROM logs WHERE \"timestamp\" >= '2025-09-30 12:00:00' AND \"timestamp\" < '2025-09-30 13:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE timestamp >= '2025-09-30 12:00:00' AND timestamp < '2025-09-30 13:00:00'",
       "siglake": {
-        "cold_ms": 72.0,
-        "warm_ms": 28.6,
-        "cached_ms": 1.4,
+        "cold_ms": 75.0,
+        "warm_ms": 30.1,
+        "cached_ms": 1.1,
         "answer": "matches",
-        "cold_gets": 10,
-        "cold_bytes": 6400000,
-        "warm_gets": 5,
+        "cold_gets": 11,
+        "cold_bytes": 6300000,
+        "warm_gets": 6,
         "warm_bytes": 0
       }
     },
@@ -2058,13 +2039,13 @@
       "sql": "SELECT count(*) FROM logs WHERE \"timestamp\" >= '2025-12-21 12:00:00' AND \"timestamp\" < '2025-12-21 13:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE timestamp >= '2025-12-21 12:00:00' AND timestamp < '2025-12-21 13:00:00'",
       "siglake": {
-        "cold_ms": 59.7,
-        "warm_ms": 22.1,
-        "cached_ms": 1.2,
+        "cold_ms": 64.9,
+        "warm_ms": 27.3,
+        "cached_ms": 1.1,
         "answer": "matches",
-        "cold_gets": 2,
-        "cold_bytes": 800000,
-        "warm_gets": 1,
+        "cold_gets": 4,
+        "cold_bytes": 1200000,
+        "warm_gets": 2,
         "warm_bytes": 0
       }
     },
@@ -2076,14 +2057,14 @@
       "sql": "SELECT count(*) FROM logs WHERE scope_name = 'tenant-0000' AND \"timestamp\" >= '2025-09-30 00:00:00' AND \"timestamp\" < '2025-10-01 00:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE scope_name = 'tenant-0000' AND timestamp >= '2025-09-30 00:00:00' AND timestamp < '2025-10-01 00:00:00'",
       "siglake": {
-        "cold_ms": 491.5,
-        "warm_ms": 169.5,
-        "cached_ms": 58.9,
+        "cold_ms": 389.9,
+        "warm_ms": 164.4,
+        "cached_ms": 58.0,
         "answer": "matches",
-        "cold_gets": 45,
-        "cold_bytes": 42000000,
+        "cold_gets": 43,
+        "cold_bytes": 40600000,
         "warm_gets": 22,
-        "warm_bytes": 21100000
+        "warm_bytes": 20500000
       }
     },
     {
@@ -2094,14 +2075,14 @@
       "sql": "SELECT count(*) FROM logs WHERE scope_name = 'tenant-0000' AND \"timestamp\" >= '2025-12-21 00:00:00' AND \"timestamp\" < '2025-12-22 00:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE scope_name = 'tenant-0000' AND timestamp >= '2025-12-21 00:00:00' AND timestamp < '2025-12-22 00:00:00'",
       "siglake": {
-        "cold_ms": 236.6,
-        "warm_ms": 96.6,
-        "cached_ms": 19.6,
+        "cold_ms": 252.1,
+        "warm_ms": 89.2,
+        "cached_ms": 17.4,
         "answer": "matches",
         "cold_gets": 13,
-        "cold_bytes": 17400000,
-        "warm_gets": 7,
-        "warm_bytes": 11200000
+        "cold_bytes": 13600000,
+        "warm_gets": 6,
+        "warm_bytes": 8600000
       }
     },
     {
@@ -2112,14 +2093,14 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxbackfill(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" >= '2025-09-23 00:00:00' AND \"timestamp\" < '2025-11-07 00:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zxbackfill') AND timestamp >= '2025-09-23 00:00:00' AND timestamp < '2025-11-07 00:00:00'",
       "siglake": {
-        "cold_ms": 572.4,
-        "warm_ms": 176.7,
-        "cached_ms": 51.4,
+        "cold_ms": 547.5,
+        "warm_ms": 160.8,
+        "cached_ms": 44.7,
         "answer": "matches",
-        "cold_gets": 72,
-        "cold_bytes": 73700000,
-        "warm_gets": 35,
-        "warm_bytes": 32700000
+        "cold_gets": 67,
+        "cold_bytes": 71300000,
+        "warm_gets": 32,
+        "warm_bytes": 26100000
       }
     },
     {
@@ -2130,14 +2111,14 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxamber[^A-Za-z0-9]+zxriver(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" >= '2025-12-21 00:00:00' AND \"timestamp\" < '2025-12-22 00:00:00'",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'zxamber zxriver') AND timestamp >= '2025-12-21 00:00:00' AND timestamp < '2025-12-22 00:00:00'",
       "siglake": {
-        "cold_ms": 221.4,
-        "warm_ms": 82.6,
-        "cached_ms": 6.3,
+        "cold_ms": 266.0,
+        "warm_ms": 102.1,
+        "cached_ms": 5.9,
         "answer": "matches",
-        "cold_gets": 17,
-        "cold_bytes": 15400000,
-        "warm_gets": 11,
-        "warm_bytes": 9300000
+        "cold_gets": 19,
+        "cold_bytes": 12300000,
+        "warm_gets": 12,
+        "warm_bytes": 7300000
       }
     },
     {
@@ -2148,12 +2129,12 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxtailword(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zxtailword')",
       "siglake": {
-        "cold_ms": 81.3,
-        "warm_ms": 1.3,
-        "cached_ms": 1.3,
+        "cold_ms": 85.2,
+        "warm_ms": 1.0,
+        "cached_ms": 1.0,
         "answer": "matches",
-        "cold_gets": 27,
-        "cold_bytes": 42900000,
+        "cold_gets": 31,
+        "cold_bytes": 49100000,
         "warm_gets": 0,
         "warm_bytes": 0
       }
@@ -2166,13 +2147,13 @@
       "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zxunobservedlattice(?:[^A-Za-z0-9]|$)', 'i')",
       "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zxunobservedlattice')",
       "siglake": {
-        "cold_ms": 127.9,
-        "warm_ms": 33.2,
-        "cached_ms": 1.5,
+        "cold_ms": 109.6,
+        "warm_ms": 32.6,
+        "cached_ms": 1.2,
         "answer": "matches",
-        "cold_gets": 41,
-        "cold_bytes": 43000000,
-        "warm_gets": 14,
+        "cold_gets": 45,
+        "cold_bytes": 49100000,
+        "warm_gets": 15,
         "warm_bytes": 100000
       }
     },
@@ -2184,14 +2165,14 @@
       "sql": "SELECT count(DISTINCT scope_name) FROM logs",
       "siglake_sql": "SELECT count(DISTINCT scope_name) FROM hippo",
       "siglake": {
-        "cold_ms": 133.5,
-        "warm_ms": 50.9,
-        "cached_ms": 14.6,
+        "cold_ms": 129.6,
+        "warm_ms": 51.4,
+        "cached_ms": 15.9,
         "answer": "matches",
-        "cold_gets": 54,
-        "cold_bytes": 44100000,
-        "warm_gets": 27,
-        "warm_bytes": 1300000
+        "cold_gets": 62,
+        "cold_bytes": 50500000,
+        "warm_gets": 34,
+        "warm_bytes": 1400000
       }
     },
     {
@@ -2202,14 +2183,14 @@
       "sql": "SELECT service_name, count(*) AS cnt FROM logs GROUP BY service_name ORDER BY cnt DESC, service_name LIMIT 20",
       "siglake_sql": "SELECT service_name, count(*) AS cnt FROM hippo GROUP BY service_name ORDER BY cnt DESC, service_name LIMIT 20",
       "siglake": {
-        "cold_ms": 136.7,
-        "warm_ms": 71.7,
-        "cached_ms": 32.5,
+        "cold_ms": 137.7,
+        "warm_ms": 75.8,
+        "cached_ms": 32.9,
         "answer": "matches",
-        "cold_gets": 68,
-        "cold_bytes": 47000000,
-        "warm_gets": 44,
-        "warm_bytes": 4100000
+        "cold_gets": 91,
+        "cold_bytes": 53600000,
+        "warm_gets": 64,
+        "warm_bytes": 4600000
       }
     },
     {
@@ -2220,23 +2201,23 @@
       "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs ORDER BY \"timestamp\" DESC LIMIT 25",
       "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo ORDER BY timestamp DESC LIMIT 25",
       "siglake": {
-        "cold_ms": 227.3,
-        "warm_ms": 130.1,
-        "cached_ms": 130.6,
+        "cold_ms": 187.3,
+        "warm_ms": 96.0,
+        "cached_ms": 51.9,
         "answer": "matches",
         "cold_gets": 10,
-        "cold_bytes": 16800000,
-        "warm_gets": 2,
-        "warm_bytes": 6100000
+        "cold_bytes": 10800000,
+        "warm_gets": 4,
+        "warm_bytes": 6700000
       }
     }
   ],
   "source": {
     "rows_sha256": {
-      "dashboard/out/bench.json": "d9f6d33d75257588b64ec08e04961696eda11e0c50564d4b2ff44e3198b8eb9c",
-      "dashboard/out/bench_questions.json": "cfad1a58257f5b0995d37b558d09ab98f1d854c576a37fa14f9f4340385fb800",
-      "results/hippo-bench.jsonl": "b7fb26618339800fc9558f1345d000302334b9ea145e471d4ee95e62ac5033e1",
-      "results/hippo-bench-summary.jsonl": "e722701b9f34508e1cde08f4308a98276ba4b5beeb5eff69f92913956e7ccf09"
+      "dashboard/out/bench.json": "03d3c8aa666bf317e017606cc2a42d56422a49b9d78e02f56927cb5cb1edf6cd",
+      "dashboard/out/bench_questions.json": "ddcc2b81bdb21ac2dbb1226c791278fdbe2c6239981e76c9dce283bd3a84d03d",
+      "results/hippo-bench.jsonl": "f48b7dd579c0adc8b4d5146b39334a1c683dd340ce1a18a6cfbab7c8216720a8",
+      "results/hippo-bench-summary.jsonl": "060ef953d703ac5983182d45bee28acf680acd20c863f683d1c90b21c0eaff14"
     },
     "files_sha256": {
       "bench/corpus-questions/hard1/queries.json": "dcd7da75078f9400feb3ad008b080db3629d712562a9384dae340d90ae911830",
@@ -2259,7 +2240,8 @@
       "shaped-1b-duckdb.json": "87396efac8f739a06ced3ebfa8f36ce2d9eee5e944ac2a672caeaf7649164da2",
       "shaped-1b-loki.json": "1617c4b6f65ebd0e4ce5ed6762d2d1e8a7bf60c7b8bec6e0046963343d35f2d8",
       "shaped-1b-opensearch.json": "b96ef140300407c5745803c379f5d4b22b296073d54b13de66e7b67dda29cb07",
-      "shaped-1b-quickwit.json": "fb0c321b1620cdb4ba73ece32d17659da5ef7fe36fbda84358ded331c5d6f230"
+      "shaped-1b-quickwit.json": "fb0c321b1620cdb4ba73ece32d17659da5ef7fe36fbda84358ded331c5d6f230",
+      "siglake-notes.json": "4ac86b62edc593ef7d1b71c1adb5f7fc96295b300230794115c8f9f82474b6be"
     }
   },
   "sets": [
@@ -2288,37 +2270,37 @@
       },
       "siglake": {
         "release": "1.0.1",
-        "measured": "20 December, release 1.0.1",
-        "turns": 6,
-        "asks": 3,
+        "measured": "24 December, release 1.0.1",
+        "turns": 3,
+        "asks": 6,
         "apart": false,
         "latency": {
           "questions": 41,
-          "cold_ms": 268.7,
-          "warm_ms": 124.9,
-          "cached_ms": 39.4
+          "cold_ms": 257.6,
+          "warm_ms": 112.1,
+          "cached_ms": 31.0
         },
         "families": {
           "count": {
             "questions": 23,
             "of": 23,
-            "cold_ms": 210.4,
-            "warm_ms": 69.8,
-            "cached_ms": 22.0
+            "cold_ms": 205.5,
+            "warm_ms": 62.5,
+            "cached_ms": 19.6
           },
           "group_by": {
             "questions": 8,
             "of": 8,
-            "cold_ms": 538.2,
-            "warm_ms": 423.1,
-            "cached_ms": 257.3
+            "cold_ms": 512.6,
+            "warm_ms": 400.7,
+            "cached_ms": 236.2
           },
           "recent": {
             "questions": 10,
             "of": 10,
-            "cold_ms": 270.6,
-            "warm_ms": 179.8,
-            "cached_ms": 33.7
+            "cold_ms": 249.7,
+            "warm_ms": 155.0,
+            "cached_ms": 17.5
           }
         },
         "checked": {
@@ -2326,10 +2308,10 @@
           "questions": 41
         },
         "object_reads": {
-          "cold_gets": 6320,
-          "cold_bytes": 4958200000,
-          "warm_gets": 5092,
-          "warm_bytes": 3559400000,
+          "cold_gets": 6870,
+          "cold_bytes": 5001200000,
+          "warm_gets": 5644,
+          "warm_bytes": 3462500000,
           "megabyte_bytes": 1000000,
           "counted": "the medians over the rounds"
         }
@@ -6138,12 +6120,12 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'valkeycartstore')",
           "siglake": {
-            "cold_ms": 80.3,
-            "warm_ms": 1.3,
-            "cached_ms": 1.4,
+            "cold_ms": 101.3,
+            "warm_ms": 1.0,
+            "cached_ms": 1.0,
             "answer": "matches",
-            "cold_gets": 27,
-            "cold_bytes": 42900000,
+            "cold_gets": 31,
+            "cold_bytes": 49100000,
             "warm_gets": 0,
             "warm_bytes": 0
           }
@@ -6156,12 +6138,12 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'read')",
           "siglake": {
-            "cold_ms": 76.1,
-            "warm_ms": 1.3,
-            "cached_ms": 1.3,
+            "cold_ms": 84.0,
+            "warm_ms": 1.0,
+            "cached_ms": 1.0,
             "answer": "matches",
-            "cold_gets": 27,
-            "cold_bytes": 42900000,
+            "cold_gets": 31,
+            "cold_bytes": 49100000,
             "warm_gets": 0,
             "warm_bytes": 0
           }
@@ -6174,14 +6156,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, '36772')",
           "siglake": {
-            "cold_ms": 184.0,
-            "warm_ms": 45.7,
-            "cached_ms": 1.5,
+            "cold_ms": 149.5,
+            "warm_ms": 35.8,
+            "cached_ms": 1.2,
             "answer": "matches",
-            "cold_gets": 64,
-            "cold_bytes": 43000000,
-            "warm_gets": 25,
-            "warm_bytes": 100000
+            "cold_gets": 61,
+            "cold_bytes": 49200000,
+            "warm_gets": 30,
+            "warm_bytes": 200000
           }
         },
         {
@@ -6192,12 +6174,12 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])zzqxv7kj(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'zzqxv7kj')",
           "siglake": {
-            "cold_ms": 100.1,
-            "warm_ms": 32.8,
-            "cached_ms": 1.4,
+            "cold_ms": 101.4,
+            "warm_ms": 31.7,
+            "cached_ms": 1.1,
             "answer": "matches",
-            "cold_gets": 30,
-            "cold_bytes": 42900000,
+            "cold_gets": 34,
+            "cold_bytes": 49100000,
             "warm_gets": 3,
             "warm_bytes": 0
           }
@@ -6210,13 +6192,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND regexp_matches(body, '(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'valkeycartstore rb')",
           "siglake": {
-            "cold_ms": 190.9,
-            "warm_ms": 111.3,
-            "cached_ms": 48.8,
+            "cold_ms": 177.7,
+            "warm_ms": 84.9,
+            "cached_ms": 45.3,
             "answer": "matches",
-            "cold_gets": 82,
-            "cold_bytes": 86900000,
-            "warm_gets": 55,
+            "cold_gets": 93,
+            "cold_bytes": 93000000,
+            "warm_gets": 65,
             "warm_bytes": 44000000
           }
         },
@@ -6228,13 +6210,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'valkeycartstore read')",
           "siglake": {
-            "cold_ms": 172.5,
-            "warm_ms": 89.7,
-            "cached_ms": 34.2,
+            "cold_ms": 149.1,
+            "warm_ms": 76.0,
+            "cached_ms": 31.5,
             "answer": "matches",
-            "cold_gets": 82,
-            "cold_bytes": 73600000,
-            "warm_gets": 57,
+            "cold_gets": 94,
+            "cold_bytes": 79700000,
+            "warm_gets": 66,
             "warm_bytes": 30700000
           }
         },
@@ -6246,13 +6228,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') AND regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'read 116')",
           "siglake": {
-            "cold_ms": 185.1,
-            "warm_ms": 70.2,
-            "cached_ms": 20.5,
+            "cold_ms": 173.1,
+            "warm_ms": 70.5,
+            "cached_ms": 19.6,
             "answer": "matches",
-            "cold_gets": 89,
-            "cold_bytes": 56300000,
-            "warm_gets": 55,
+            "cold_gets": 96,
+            "cold_bytes": 62500000,
+            "warm_gets": 65,
             "warm_bytes": 13400000
           }
         },
@@ -6264,13 +6246,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i') AND regexp_matches(body, '(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, '116 079')",
           "siglake": {
-            "cold_ms": 194.2,
-            "warm_ms": 64.4,
-            "cached_ms": 16.0,
+            "cold_ms": 174.5,
+            "warm_ms": 62.3,
+            "cached_ms": 14.9,
             "answer": "matches",
-            "cold_gets": 92,
-            "cold_bytes": 46900000,
-            "warm_gets": 53,
+            "cold_gets": 104,
+            "cold_bytes": 53000000,
+            "warm_gets": 63,
             "warm_bytes": 4000000
           }
         },
@@ -6282,13 +6264,13 @@
           "sql": "SELECT count(*) FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)', 'i'))",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'valkeycartstore rb')",
           "siglake": {
-            "cold_ms": 180.4,
-            "warm_ms": 97.7,
-            "cached_ms": 49.5,
+            "cold_ms": 206.0,
+            "warm_ms": 89.9,
+            "cached_ms": 45.8,
             "answer": "matches",
-            "cold_gets": 81,
-            "cold_bytes": 86900000,
-            "warm_gets": 56,
+            "cold_gets": 94,
+            "cold_bytes": 93000000,
+            "warm_gets": 65,
             "warm_bytes": 44000000
           }
         },
@@ -6300,13 +6282,13 @@
           "sql": "SELECT count(*) FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])9e812adb6070(?:[^A-Za-z0-9]|$)', 'i'))",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'read 116 9e812adb6070')",
           "siglake": {
-            "cold_ms": 213.7,
-            "warm_ms": 81.2,
-            "cached_ms": 23.6,
+            "cold_ms": 190.9,
+            "warm_ms": 67.7,
+            "cached_ms": 22.0,
             "answer": "matches",
-            "cold_gets": 128,
-            "cold_bytes": 58400000,
-            "warm_gets": 82,
+            "cold_gets": 144,
+            "cold_bytes": 64500000,
+            "warm_gets": 96,
             "warm_bytes": 15500000
           }
         },
@@ -6318,14 +6300,14 @@
           "sql": "SELECT count(*) FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])4545(?:[^A-Za-z0-9]|$)', 'i'))",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, '36772 079 4545')",
           "siglake": {
-            "cold_ms": 197.4,
-            "warm_ms": 62.9,
-            "cached_ms": 16.6,
+            "cold_ms": 173.7,
+            "warm_ms": 60.4,
+            "cached_ms": 15.1,
             "answer": "matches",
-            "cold_gets": 124,
-            "cold_bytes": 43500000,
-            "warm_gets": 79,
-            "warm_bytes": 600000
+            "cold_gets": 147,
+            "cold_bytes": 49700000,
+            "warm_gets": 94,
+            "warm_bytes": 700000
           }
         },
         {
@@ -6336,13 +6318,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])called[^A-Za-z0-9]+with(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'called with')",
           "siglake": {
-            "cold_ms": 628.8,
-            "warm_ms": 567.4,
-            "cached_ms": 470.8,
+            "cold_ms": 569.4,
+            "warm_ms": 534.7,
+            "cached_ms": 441.5,
             "answer": "matches",
-            "cold_gets": 176,
-            "cold_bytes": 143700000,
-            "warm_gets": 115,
+            "cold_gets": 187,
+            "cold_bytes": 149900000,
+            "warm_gets": 132,
             "warm_bytes": 100800000
           }
         },
@@ -6354,14 +6336,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, '49 u003cnil')",
           "siglake": {
-            "cold_ms": 313.5,
-            "warm_ms": 97.4,
-            "cached_ms": 34.3,
+            "cold_ms": 215.8,
+            "warm_ms": 84.3,
+            "cached_ms": 31.6,
             "answer": "matches",
-            "cold_gets": 180,
-            "cold_bytes": 74600000,
-            "warm_gets": 108,
-            "warm_bytes": 31800000
+            "cold_gets": 194,
+            "cold_bytes": 80800000,
+            "warm_gets": 130,
+            "warm_bytes": 31700000
           }
         },
         {
@@ -6372,14 +6354,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])09[^A-Za-z0-9]+23[^A-Za-z0-9]+00[^A-Za-z0-9]+24(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, '09 23 00 24')",
           "siglake": {
-            "cold_ms": 323.9,
-            "warm_ms": 195.3,
-            "cached_ms": 98.8,
+            "cold_ms": 290.7,
+            "warm_ms": 188.6,
+            "cached_ms": 89.8,
             "answer": "matches",
-            "cold_gets": 294,
-            "cold_bytes": 163000000,
-            "warm_gets": 203,
-            "warm_bytes": 120100000
+            "cold_gets": 336,
+            "cold_bytes": 169100000,
+            "warm_gets": 247,
+            "warm_bytes": 120000000
           }
         },
         {
@@ -6390,13 +6372,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])cal', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'cal')",
           "siglake": {
-            "cold_ms": 199.6,
-            "warm_ms": 100.6,
-            "cached_ms": 41.0,
+            "cold_ms": 236.4,
+            "warm_ms": 99.9,
+            "cached_ms": 38.2,
             "answer": "matches",
-            "cold_gets": 142,
-            "cold_bytes": 98500000,
-            "warm_gets": 101,
+            "cold_gets": 143,
+            "cold_bytes": 104800000,
+            "warm_gets": 108,
             "warm_bytes": 55700000
           }
         },
@@ -6408,13 +6390,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])appl', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'appl')",
           "siglake": {
-            "cold_ms": 189.4,
-            "warm_ms": 71.3,
-            "cached_ms": 23.3,
+            "cold_ms": 202.7,
+            "warm_ms": 62.6,
+            "cached_ms": 21.1,
             "answer": "matches",
-            "cold_gets": 104,
-            "cold_bytes": 59100000,
-            "warm_gets": 54,
+            "cold_gets": 107,
+            "cold_bytes": 65300000,
+            "warm_gets": 62,
             "warm_bytes": 16200000
           }
         },
@@ -6426,14 +6408,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, 'tion(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_pattern(body, '*tion')",
           "siglake": {
-            "cold_ms": 310.8,
-            "warm_ms": 174.0,
-            "cached_ms": 54.4,
+            "cold_ms": 298.8,
+            "warm_ms": 164.1,
+            "cached_ms": 50.5,
             "answer": "matches",
-            "cold_gets": 1071,
-            "cold_bytes": 117200000,
-            "warm_gets": 992,
-            "warm_bytes": 74300000
+            "cold_gets": 1224,
+            "cold_bytes": 125800000,
+            "warm_gets": 1150,
+            "warm_bytes": 76800000
           }
         },
         {
@@ -6444,13 +6426,13 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND NOT (regexp_matches(body, '(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)', 'i'))",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'valkeycartstore') AND NOT word_terms(body, 'rb')",
           "siglake": {
-            "cold_ms": 153.6,
-            "warm_ms": 93.1,
-            "cached_ms": 50.3,
+            "cold_ms": 177.4,
+            "warm_ms": 93.3,
+            "cached_ms": 47.5,
             "answer": "matches",
-            "cold_gets": 80,
-            "cold_bytes": 86900000,
-            "warm_gets": 56,
+            "cold_gets": 93,
+            "cold_bytes": 93000000,
+            "warm_gets": 66,
             "warm_bytes": 44000000
           }
         },
@@ -6462,14 +6444,14 @@
           "sql": "SELECT count(*) FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i')) AND NOT (regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i'))",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'valkeycartstore read') AND NOT word_terms(body, '116')",
           "siglake": {
-            "cold_ms": 153.6,
-            "warm_ms": 86.8,
-            "cached_ms": 38.7,
+            "cold_ms": 177.3,
+            "warm_ms": 79.4,
+            "cached_ms": 35.8,
             "answer": "matches",
-            "cold_gets": 108,
-            "cold_bytes": 77500000,
-            "warm_gets": 85,
-            "warm_bytes": 34600000
+            "cold_gets": 127,
+            "cold_bytes": 83600000,
+            "warm_gets": 98,
+            "warm_bytes": 34500000
           }
         },
         {
@@ -6480,14 +6462,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'valkeycartstore') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'",
           "siglake": {
-            "cold_ms": 475.7,
-            "warm_ms": 147.6,
-            "cached_ms": 28.4,
+            "cold_ms": 565.3,
+            "warm_ms": 142.9,
+            "cached_ms": 25.9,
             "answer": "matches",
-            "cold_gets": 50,
-            "cold_bytes": 40900000,
-            "warm_gets": 27,
-            "warm_bytes": 26100000
+            "cold_gets": 56,
+            "cold_bytes": 42700000,
+            "warm_gets": 29,
+            "warm_bytes": 23900000
           }
         },
         {
@@ -6498,14 +6480,14 @@
           "sql": "SELECT count(*) FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-11-06 23:59:59' AND '2025-11-07 21:36:00'",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'read') AND timestamp BETWEEN '2025-11-06 23:59:59' AND '2025-11-07 21:36:00'",
           "siglake": {
-            "cold_ms": 557.0,
-            "warm_ms": 195.5,
-            "cached_ms": 59.3,
+            "cold_ms": 568.4,
+            "warm_ms": 187.3,
+            "cached_ms": 57.4,
             "answer": "matches",
-            "cold_gets": 81,
-            "cold_bytes": 48600000,
-            "warm_gets": 47,
-            "warm_bytes": 28200000
+            "cold_gets": 79,
+            "cold_bytes": 51100000,
+            "warm_gets": 46,
+            "warm_bytes": 29300000
           }
         },
         {
@@ -6516,14 +6498,14 @@
           "sql": "SELECT count(*) FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)', 'i')) AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'read 116 36772') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'",
           "siglake": {
-            "cold_ms": 386.1,
-            "warm_ms": 196.1,
-            "cached_ms": 32.5,
+            "cold_ms": 354.0,
+            "warm_ms": 171.0,
+            "cached_ms": 28.4,
             "answer": "matches",
-            "cold_gets": 46,
-            "cold_bytes": 38900000,
-            "warm_gets": 36,
-            "warm_bytes": 24100000
+            "cold_gets": 59,
+            "cold_bytes": 41000000,
+            "warm_gets": 47,
+            "warm_bytes": 22100000
           }
         },
         {
@@ -6534,14 +6516,14 @@
           "sql": "SELECT count(*) FROM logs WHERE service_name = 'svc-stable-2759' AND regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i')",
           "siglake_sql": "SELECT count(*) FROM hippo WHERE service_name = 'svc-stable-2759' AND word_terms(body, 'read')",
           "siglake": {
-            "cold_ms": 146.2,
-            "warm_ms": 67.7,
-            "cached_ms": 20.3,
+            "cold_ms": 121.7,
+            "warm_ms": 56.2,
+            "cached_ms": 18.3,
             "answer": "matches",
-            "cold_gets": 82,
-            "cold_bytes": 52500000,
-            "warm_gets": 59,
-            "warm_bytes": 9600000
+            "cold_gets": 93,
+            "cold_bytes": 58700000,
+            "warm_gets": 66,
+            "warm_bytes": 9700000
           }
         },
         {
@@ -6552,14 +6534,14 @@
           "sql": "SELECT severity_text, count(*) AS cnt FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i')) GROUP BY severity_text ORDER BY cnt DESC",
           "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_any(body, 'valkeycartstore read') GROUP BY severity_text ORDER BY cnt DESC",
           "siglake": {
-            "cold_ms": 258.9,
-            "warm_ms": 196.6,
-            "cached_ms": 90.6,
+            "cold_ms": 239.1,
+            "warm_ms": 191.8,
+            "cached_ms": 84.6,
             "answer": "matches",
-            "cold_gets": 206,
-            "cold_bytes": 158300000,
-            "warm_gets": 181,
-            "warm_bytes": 115500000
+            "cold_gets": 224,
+            "cold_bytes": 164700000,
+            "warm_gets": 202,
+            "warm_bytes": 115700000
           }
         },
         {
@@ -6570,14 +6552,14 @@
           "sql": "SELECT service_name, count(*) AS cnt FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') GROUP BY service_name",
           "siglake_sql": "SELECT service_name, count(*) AS cnt FROM hippo WHERE word_terms(body, 'read') GROUP BY service_name",
           "siglake": {
-            "cold_ms": 288.3,
-            "warm_ms": 248.1,
-            "cached_ms": 261.8,
+            "cold_ms": 290.5,
+            "warm_ms": 240.0,
+            "cached_ms": 258.7,
             "answer": "matches",
-            "cold_gets": 180,
-            "cold_bytes": 138900000,
-            "warm_gets": 154,
-            "warm_bytes": 96100000
+            "cold_gets": 194,
+            "cold_bytes": 145600000,
+            "warm_gets": 166,
+            "warm_bytes": 96600000
           }
         },
         {
@@ -6588,14 +6570,14 @@
           "sql": "SELECT scope_name, count(*) AS cnt FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20",
           "siglake_sql": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_terms(body, 'valkeycartstore') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20",
           "siglake": {
-            "cold_ms": 1053.1,
-            "warm_ms": 964.8,
-            "cached_ms": 477.5,
+            "cold_ms": 1018.2,
+            "warm_ms": 911.8,
+            "cached_ms": 423.7,
             "answer": "matches",
-            "cold_gets": 906,
-            "cold_bytes": 954000000,
-            "warm_gets": 938,
-            "warm_bytes": 911100000
+            "cold_gets": 948,
+            "cold_bytes": 961500000,
+            "warm_gets": 984,
+            "warm_bytes": 912400000
           }
         },
         {
@@ -6606,14 +6588,14 @@
           "sql": "SELECT date_trunc('minute', \"timestamp\") AS minute, count(*) AS cnt FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'valkeycartstore') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake": {
-            "cold_ms": 896.5,
-            "warm_ms": 573.8,
-            "cached_ms": 313.0,
+            "cold_ms": 843.5,
+            "warm_ms": 498.9,
+            "cached_ms": 274.1,
             "answer": "matches",
-            "cold_gets": 210,
-            "cold_bytes": 215900000,
-            "warm_gets": 148,
-            "warm_bytes": 201100000
+            "cold_gets": 204,
+            "cold_bytes": 196300000,
+            "warm_gets": 152,
+            "warm_bytes": 177400000
           }
         },
         {
@@ -6624,14 +6606,14 @@
           "sql": "SELECT date_trunc('minute', \"timestamp\") AS minute, count(*) AS cnt FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'read') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake": {
-            "cold_ms": 721.9,
-            "warm_ms": 540.6,
-            "cached_ms": 296.6,
+            "cold_ms": 649.0,
+            "warm_ms": 491.0,
+            "cached_ms": 256.8,
             "answer": "matches",
-            "cold_gets": 164,
-            "cold_bytes": 238100000,
-            "warm_gets": 154,
-            "warm_bytes": 223200000
+            "cold_gets": 161,
+            "cold_bytes": 211600000,
+            "warm_gets": 157,
+            "warm_bytes": 192800000
           }
         },
         {
@@ -6642,14 +6624,14 @@
           "sql": "SELECT date_trunc('minute', \"timestamp\") AS minute, count(*) AS cnt FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_phrase(body, '49 u003cnil') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute",
           "siglake": {
-            "cold_ms": 784.8,
-            "warm_ms": 537.2,
-            "cached_ms": 292.2,
+            "cold_ms": 713.8,
+            "warm_ms": 505.7,
+            "cached_ms": 258.2,
             "answer": "matches",
-            "cold_gets": 178,
-            "cold_bytes": 216600000,
-            "warm_gets": 174,
-            "warm_bytes": 201700000
+            "cold_gets": 188,
+            "cold_bytes": 196800000,
+            "warm_gets": 182,
+            "warm_bytes": 177900000
           }
         },
         {
@@ -6660,14 +6642,14 @@
           "sql": "SELECT severity_text, service_name, count(*) AS cnt FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)', 'i')) GROUP BY severity_text, service_name",
           "siglake_sql": "SELECT severity_text, service_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'valkeycartstore rb') GROUP BY severity_text, service_name",
           "siglake": {
-            "cold_ms": 774.5,
-            "warm_ms": 725.4,
-            "cached_ms": 713.1,
+            "cold_ms": 740.7,
+            "warm_ms": 713.9,
+            "cached_ms": 698.9,
             "answer": "matches",
-            "cold_gets": 298,
-            "cold_bytes": 257900000,
-            "warm_gets": 282,
-            "warm_bytes": 215000000
+            "cold_gets": 338,
+            "cold_bytes": 264500000,
+            "warm_gets": 309,
+            "warm_bytes": 215500000
           }
         },
         {
@@ -6678,14 +6660,14 @@
           "sql": "SELECT severity_text, count(*) AS cnt FROM logs WHERE service_name = 'svc-stable-2759' AND regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') GROUP BY severity_text ORDER BY cnt DESC",
           "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE service_name = 'svc-stable-2759' AND word_terms(body, 'valkeycartstore') GROUP BY severity_text ORDER BY cnt DESC",
           "siglake": {
-            "cold_ms": 227.5,
-            "warm_ms": 180.7,
-            "cached_ms": 87.8,
+            "cold_ms": 233.0,
+            "warm_ms": 178.9,
+            "cached_ms": 82.3,
             "answer": "matches",
-            "cold_gets": 203,
-            "cold_bytes": 148700000,
-            "warm_gets": 183,
-            "warm_bytes": 105800000
+            "cold_gets": 224,
+            "cold_bytes": 155200000,
+            "warm_gets": 200,
+            "warm_bytes": 106200000
           }
         },
         {
@@ -6696,14 +6678,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'valkeycartstore') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 365.1,
-            "warm_ms": 261.9,
-            "cached_ms": 96.3,
+            "cold_ms": 337.5,
+            "warm_ms": 243.9,
+            "cached_ms": 39.6,
             "answer": "matches",
-            "cold_gets": 63,
-            "cold_bytes": 127100000,
-            "warm_gets": 49,
-            "warm_bytes": 118700000
+            "cold_gets": 71,
+            "cold_bytes": 133700000,
+            "warm_gets": 54,
+            "warm_bytes": 122000000
           }
         },
         {
@@ -6714,14 +6696,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'read') ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 309.9,
-            "warm_ms": 238.9,
-            "cached_ms": 45.9,
+            "cold_ms": 278.3,
+            "warm_ms": 214.4,
+            "cached_ms": 30.1,
             "answer": "matches",
-            "cold_gets": 62,
-            "cold_bytes": 142400000,
-            "warm_gets": 52,
-            "warm_bytes": 136400000
+            "cold_gets": 60,
+            "cold_bytes": 136200000,
+            "warm_gets": 54,
+            "warm_bytes": 133600000
           }
         },
         {
@@ -6732,14 +6714,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)', 'i') ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, '36772') ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 778.9,
-            "warm_ms": 253.7,
-            "cached_ms": 43.5,
+            "cold_ms": 666.3,
+            "warm_ms": 209.9,
+            "cached_ms": 39.6,
             "answer": "matches",
-            "cold_gets": 231,
-            "cold_bytes": 198000000,
-            "warm_gets": 131,
-            "warm_bytes": 103300000
+            "cold_gets": 239,
+            "cold_bytes": 188700000,
+            "warm_gets": 143,
+            "warm_bytes": 90700000
           }
         },
         {
@@ -6750,14 +6732,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)', 'i') ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, '49 u003cnil') ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 280.6,
-            "warm_ms": 224.5,
-            "cached_ms": 37.1,
+            "cold_ms": 257.1,
+            "warm_ms": 205.8,
+            "cached_ms": 24.6,
             "answer": "matches",
-            "cold_gets": 75,
-            "cold_bytes": 146200000,
-            "warm_gets": 66,
-            "warm_bytes": 133900000
+            "cold_gets": 74,
+            "cold_bytes": 137100000,
+            "warm_gets": 67,
+            "warm_bytes": 126400000
           }
         },
         {
@@ -6768,14 +6750,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])appl', 'i') ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_prefix(body, 'appl') ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 317.3,
-            "warm_ms": 248.2,
-            "cached_ms": 50.1,
+            "cold_ms": 286.1,
+            "warm_ms": 218.7,
+            "cached_ms": 35.6,
             "answer": "matches",
-            "cold_gets": 68,
-            "cold_bytes": 151100000,
-            "warm_gets": 57,
-            "warm_bytes": 136700000
+            "cold_gets": 65,
+            "cold_bytes": 140500000,
+            "warm_gets": 59,
+            "warm_bytes": 136600000
           }
         },
         {
@@ -6786,14 +6768,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE (regexp_matches(body, '(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)', 'i') OR regexp_matches(body, '(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$)', 'i')) AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'rb 116 079') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 398.0,
-            "warm_ms": 321.2,
-            "cached_ms": 92.9,
+            "cold_ms": 428.3,
+            "warm_ms": 288.6,
+            "cached_ms": 62.1,
             "answer": "matches",
-            "cold_gets": 72,
-            "cold_bytes": 148200000,
-            "warm_gets": 59,
-            "warm_bytes": 124200000
+            "cold_gets": 86,
+            "cold_bytes": 145900000,
+            "warm_gets": 71,
+            "warm_bytes": 129700000
           }
         },
         {
@@ -6804,14 +6786,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE service_name = 'svc-stable-2759' AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY \"timestamp\" DESC LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'svc-stable-2759' AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY timestamp DESC LIMIT 100",
           "siglake": {
-            "cold_ms": 267.8,
-            "warm_ms": 180.5,
-            "cached_ms": 20.3,
+            "cold_ms": 222.9,
+            "warm_ms": 132.4,
+            "cached_ms": 5.4,
             "answer": "matches",
             "cold_gets": 96,
-            "cold_bytes": 33000000,
-            "warm_gets": 86,
-            "warm_bytes": 11200000
+            "cold_bytes": 27600000,
+            "warm_gets": 82,
+            "warm_bytes": 7700000
           }
         },
         {
@@ -6822,14 +6804,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)', 'i') AND \"timestamp\" BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'valkeycartstore') AND timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' LIMIT 100",
           "siglake": {
-            "cold_ms": 190.8,
-            "warm_ms": 119.4,
-            "cached_ms": 20.7,
+            "cold_ms": 187.9,
+            "warm_ms": 98.9,
+            "cached_ms": 12.3,
             "answer": "matches",
-            "cold_gets": 21,
-            "cold_bytes": 25100000,
-            "warm_gets": 7,
-            "warm_bytes": 3300000
+            "cold_gets": 27,
+            "cold_bytes": 22400000,
+            "warm_gets": 9,
+            "warm_bytes": 2400000
           }
         },
         {
@@ -6840,14 +6822,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)', 'i') LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'read') LIMIT 100",
           "siglake": {
-            "cold_ms": 109.9,
-            "warm_ms": 72.9,
-            "cached_ms": 9.0,
+            "cold_ms": 101.3,
+            "warm_ms": 59.2,
+            "cached_ms": 3.0,
             "answer": "matches",
-            "cold_gets": 18,
-            "cold_bytes": 15400000,
+            "cold_gets": 16,
+            "cold_bytes": 7200000,
             "warm_gets": 6,
-            "warm_bytes": 1100000
+            "warm_bytes": 500000
           }
         },
         {
@@ -6858,14 +6840,14 @@
           "sql": "SELECT \"timestamp\", service_name, severity_text, body FROM logs WHERE regexp_matches(body, '(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)', 'i') LIMIT 100",
           "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, '49 u003cnil') LIMIT 100",
           "siglake": {
-            "cold_ms": 119.9,
-            "warm_ms": 78.9,
-            "cached_ms": 15.3,
+            "cold_ms": 112.9,
+            "warm_ms": 72.5,
+            "cached_ms": 5.0,
             "answer": "matches",
-            "cold_gets": 29,
-            "cold_bytes": 17700000,
-            "warm_gets": 17,
-            "warm_bytes": 3300000
+            "cold_gets": 28,
+            "cold_bytes": 8000000,
+            "warm_gets": 19,
+            "warm_bytes": 1200000
           }
         }
       ]

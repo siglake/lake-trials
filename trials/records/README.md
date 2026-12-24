@@ -847,37 +847,48 @@ published test and are not kept here.
 ## Siglake's request lines
 
 Every request behind the query figures the two pages show of Siglake on the
-log tests, as the asker wrote them on 20 December 2026. The build is release
-1.0.1 as its release page holds it, and each run's settings are in the
-`.environment.txt`.
+log tests, as the asker wrote them on 24 December 2026. The build is release
+1.0.1 as its release page holds it, run on its own defaults, and each run's
+settings are in the `.environment.txt`. [Below](#the-records-these-replaced) is
+what stood here before.
 
 | File | Questions | Rounds | Requests a round | Lines | Settings |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `hippodrome-1b-siglake.samples.jsonl.gz` | 57 | 6 | 3 | 2,052 | `hippodrome-1b-siglake.environment.txt` |
-| `hard-1b-siglake.samples.jsonl.gz` | 16 | 6 | 3 | 576 | `hard-1b-siglake.environment.txt` |
-| `shaped-1b-siglake.samples.jsonl.gz` | 41 | 6 | 3 | 1,476 | the same: one run asked both sets |
+| `hard-1b-siglake.samples.jsonl.gz` | 16 | 3 | 6 | 576 | `hard-1b-siglake.environment.txt` |
+| `shaped-1b-siglake.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same: one run asked both sets |
 | `hard-10b-siglake.samples.jsonl.gz` | 16 | 3 | 6 | 576 | `hard-10b-siglake.environment.txt` |
 | `shaped-10b-siglake.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same table, in rounds of its own |
+| `hard-10b-siglake.second-load.samples.jsonl.gz` | 16 | 3 | 6 | 576 | as `hard-10b-siglake.environment.txt`, but for the table and the hour |
+| `shaped-10b-siglake.second-load.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same second table, in rounds of its own |
 
 ```bash
 python3 lake-trials/scripts/siglake-samples.py            # from the repository's root
 python3 lake-trials/scripts/siglake-samples.py --table    # with each question's figures
 ```
 
-computes each query figure of the Lake Trials page's data from these files
-alone and fails if one is not the page's. The benchmarks page reads the same
-data.
+computes each query figure of the Lake Trials page's data from the first five
+files alone and fails if one is not the page's. The benchmarks page reads the
+same data. The last two are of a second load of the ten billion rows, a repeat
+and no record: no record and no place on either page is taken from them. The
+pages' notes say what that load showed, and a test works those figures out from
+these two files.
 
 A round asks every question of a reader started with `--keep-no-data`, the
 benchmarks' rule (`"reader": "keep-no-data"`), and then every question of one
 started with its defaults (`"defaults"`). For each question the reader's
 process is stopped, the page cache dropped and the process started; then come
 the requests, `seq` 0 first. The lines of a file are in the order they were
-sent.
+sent. On Hippodrome that order is one in every round. On the hard corpus each
+round begins five questions further on in the list than the one before it. At a
+billion rows the list was of both sets together, the 41 first, so the sixteen
+were asked in one order in every round; at ten billion each set has its own.
 
-- Cold is the first request to the first reader, warm the later ones, and
-  fully cached (`"phase": "cached"`) the later ones to the second. The first
-  requests to the second reader are here and in no figure of either page.
+- Cold is the first request to the first reader, warm the later ones, and fully
+  cached (`"phase": "cached"`) the later ones to the second. The first requests
+  to the second reader are as cold, and are in no table or ranking of either
+  page. The notes on the cold means at ten billion rows name figures over the
+  first requests of both readers, six a question.
 - On the hard corpus a figure is the median of its phase over all rounds, and
   so are the GETs and bytes. On Hippodrome the rule is the publisher's: cold
   the median of the first requests, warm and fully cached the lower of the
@@ -893,17 +904,63 @@ sent.
   starting the process until it was ready and until the first answer
   (`launch_to_ready_ms`, `launch_to_first_ms`).
 - `answer` is `matches` where the reply was compared with the reference and
-  equal to it. Only a round's first request was compared: 1,710 of the 6,156,
-  and all of them match. The others say `not compared`: they were answered
-  without an error, and nothing more is known of them. On the hard corpus the
-  other engines' answers were compared at every request.
+  equal to it. Only a round's first request was compared: 1,368 of the 6,156 of
+  the first five files and 342 of the 2,052 of the last two, and all of them
+  match. The others say `not compared`: they were answered without an error, and
+  nothing more is known of them. On the hard corpus the other engines' answers
+  were compared at every request.
 - The asker gave a request 120 s where the hard corpus's rule is 60. The
-  longest took 7.7 s.
+  longest took 7.8 s.
 
 The lines carry no time of day. The billion-row tests' two tables were asked
-turn about in one session, and in each of its rounds also by a third setting
-(`--keep-no-data --questions-memory-mib 0`, no limit on what questions hold in
-memory). Neither page shows a figure of it and its lines are not here.
+turn about in one session.
+
+### The records these replaced
+
+Before the records shown now, the pages showed those of 20 December 2026, of the
+same release on the same type of machine, made with one setting of the server
+off its default: `--index` was given the default list without the values of the
+resource's and the scope's attributes (`resource-attributes`). The records shown
+now are of the release as it runs when nothing is set. Each is of the first load
+that was made for it. A second load of the ten billion rows, made on 24
+December, is a repeat and no record: 3,518.2 seconds to the time shown, 4,373.2
+to the table at rest, 60.2 bytes a row, and cold means of 226.1 and 703.1 ms.
+`siglake-notes.json` holds its figures under `repeat`, and its request lines are
+the two `second-load` files above. The six questions that read far more (H15,
+G14, G24, G25, G30 and G31) were also asked again, of the first table and of the
+one of 20 December, three cold requests each. Two other questions were asked
+with them, and all eight also of the second table, of the billion-row tables,
+and by a reader told to read each index directory whole. Those requests are in
+no figure, and their lines are not here.
+
+| Test | Record of | Load, s | Rows/s | At rest, s | Stored, bytes a row | Latency, ms | The 41, ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hippodrome 1B | 20 December | 213.1 | 4,693,391 | 213.1 | 29.8 | 137.7 / 67.5 / 20.8 |  |
+| Hippodrome 1B | 24 December | 188.7 | 5,300,222 | 188.7 | 33.7 | 129.3 / 63.7 / 20.1 |  |
+| Hard 1B | 20 December | 351.4 | 2,845,547 | 371.0 | 54.1 | 119.3 / 38.7 / 7.5 | 268.7 / 124.9 / 39.4 |
+| Hard 1B | 24 December | 362.8 | 2,756,426 | 394.2 | 61.4 | 115.6 / 24.4 / 6.1 | 257.6 / 112.1 / 31.0 |
+| Hard 10B | 20 December | 3,364.6 | 2,972,098 | 4,061.4 | 53.0 | 197.9 / 88.8 / 10.2 | 673.3 / 439.5 / 107.7 |
+| Hard 10B | 24 December | 3,547.2 | 2,819,162 | 4,394.7 | 60.2 | 218.9 / 88.8 / 11.0 | 702.3 / 444.9 / 106.8 |
+
+The load's time and rate are at the end each test's notes name: on Hippodrome
+the table at rest, on the hard corpus the first moment at which every row was
+committed and no merge of rows just written was under way, with the table at
+rest beside it. The latencies are the means over the queries or the sixteen
+operations, and over the 41, cold, warm and fully cached. At a billion rows the
+hard corpus was asked in six rounds of three requests on 20 December, and in
+three of six on 24 December; the requests of a kind are 15 where they were 12
+for a warm figure, and 3 where they were 6 for a cold one.
+
+No lower figure of 24 December is to be read as a gain of the defaults. Each
+record is of one load, and on the hard corpus at a billion rows a round had six
+requests where it had three: by the first three alone the sixteen's warm mean is
+25.8 ms and the 41's 115.7. Of two lower figures the cause is known: the shorter
+load on Hippodrome, and most of the fall in the sixteen's warm mean at a billion
+rows. The two cold means at ten billion rows are slower than they were.
+`siglake-notes.json` holds what both pages say beside these four, and the
+figures that the pages' words name and their data does not hold. The earlier
+records' request lines and settings are in this repository's history, under the
+names above.
 
 ## Not run, or not over
 

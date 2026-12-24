@@ -4,14 +4,14 @@ SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.1/sigl
 SIGLAKE_RELEASE_SHA256=fd7f29f959f3729ff886ff1c24ab939549c07686c6aa42abb7fd04bd76233970 (checked against the release's .sha256)
 SIGLAKE=siglake 1.0.1 (b61f6bc4f99b)
 SIGLAKE_QUERY=siglake-query 1.0.1 (b61f6bc4f99b)
-RUN_BY=scripts/ten_billion.sh of the tag v1.0.1 of siglake/siglake
-TABLE=s3://<bucket>/runs/rr1td-12200050
-SERVER=siglake ingest --sink s3://<bucket>/runs/rr1td-12200050 --wal-dir /data/wal --scratch-dir /data/scratch --index time-buckets,group-counts,seg3,positions,fields,minutes,keys
+RUN_BY=scripts/ten_billion.sh of the tag v1.0.1 of siglake/siglake, without the --index it gives the server, which so has the release's own default, and with the order of the questions turned from round to round
+TABLE=s3://<bucket>/runs/sgdtd-12241809
+SERVER=siglake ingest --sink s3://<bucket>/runs/sgdtd-12241809 --wal-dir /data/wal --scratch-dir /data/scratch
 SENDER=siglake loadgen --payloads /data/payloads/hard10b.zstd.otlp --connections 16 --wait-committed --wait-merged
-READER=siglake query --table hippo=s3://<bucket>/runs/rr1td-12200050 --listen 127.0.0.1:7280
+READER=siglake query --table hippo=s3://<bucket>/runs/sgdtd-12241809 --listen 127.0.0.1:7280
 READER_KEEP_NO_DATA=the same with --keep-no-data (the lines whose reader is keep-no-data)
 READER_DEFAULTS=the same with no other setting (the lines whose reader is defaults)
-ASKED_BY=scripts/hippo_bench.py --rounds 1 --tries 6 --drop-caches, once a round and reader (the sixteen, then the 41 in rounds of their own with --truth bench/corpus-questions/hard1/truth-10b.json)
+ASKED_BY=scripts/hippo_bench.py --rounds 1 --tries 6 --drop-caches, once a round and reader, a round beginning five questions after the one before it (the sixteen, then the 41 in rounds of their own with --truth bench/corpus-questions/hard1/truth-10b.json)
 ROUNDS=3 of the sixteen, 3 of the 41
 REQUESTS_A_ROUND=6
-ASKED=20 December 2026, 02:12 to 02:38 UTC
+ASKED=24 December 2026, 19:37 to 20:03 UTC

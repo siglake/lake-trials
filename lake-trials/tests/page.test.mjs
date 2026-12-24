@@ -597,7 +597,7 @@ test("the CSV files of a test without a marked record say nothing of marks", asy
 });
 
 /** The Hippodrome test beside a made-up published field, with one engine Lake Trials ran itself or none. */
-function besideTheField(ours, more = {}) {
+function besideTheField(ours, more = {}, own = () => {}) {
   const queries = questionsOf(6, "Q");
   const engine = (label, ms, more = {}) => ({
     label, version: "1.0", measurement_date: "2026-01-02", load_wall: 100 * ms, load_until: "its last merge had ended", throughput: 1e9 / (100 * ms), engine_cpu: 10, rows: 1e9, live_bytes: 1e9 * ms, live_files: 2, layout_units: { kind: "splits", count: 2 },
@@ -612,6 +612,7 @@ function besideTheField(ours, more = {}) {
   const run = { ...engine("Quickwit", 70), id: "quickwit-oss", engine: "Quickwit 9.9", version: "9.9", machine: "test.large", region: "nowhere-3", rule: "a rule of the publisher's", checked: { queries: 6, answers: 18, equal: 18, reference: "a third program" }, notes: ["A note of the run."], ...more };
   const file = { ...fileOf([], { questions: queries, rows: 1e9 }), id: "hippodrome-1b", label: "Hippodrome", unit: "query", published_field: true, ...(ours ? { field_runs: [run] } : {}) };
   file.siglake.cost = { ingest_cost: 1, node_cost: 1, live_cost: 1, search_cost: 1, warm_cost: 1 };
+  own(file.siglake);
   return openPage({ "data/runs.json": { tests: [{ id: file.id, label: file.label, rows: file.rows, unit: file.unit, questions: 6, data: "data/made-up.json" }] }, "data/made-up.json": file, "data/published-field.json": field });
 }
 
@@ -657,6 +658,52 @@ test("a query our run answered wrong is named, has no figure, and leaves the run
   assert.equal(cell(third, "cold_ms"), "");
   assert.notEqual(cell(Object.keys(queries)[0], "cold_ms"), "");
   assert.doesNotMatch(method + page + words(byId("ingest-note")), /undefined|NaN|null/);
+});
+
+test("folds are said to have been due only of a release whose server then made some", () => {
+  const said = (after) => {
+    const file = fileOf([run("Alpha", 200, answers(sixteen, 40))]);
+    Object.assign(file.siglake.load.after, after);
+    renderIngest(view(buildTrial({ meta: {}, data: file, field: null, set: null })));
+    return words(byId("ingest-note")).match(/were at work on 9,000 rows, and (.*?) more rows were due\..* on 7 merges of older files(.*?) and 5 other merges\./).slice(1);
+  };
+  assert.deepEqual(said({}), ["merges and folds of 13,000", ", 3 folds that put 11,000 late rows into their days,"]);
+  assert.deepEqual(said({ folds: 0, fold_rows: 0 }), ["merges of 13,000", ""]);
+});
+
+test("the release's table at rest says whether anything was left to merge after the rows just written", async () => {
+  const said = [];
+  for (const merged of [80, 100.0003]) {
+    await besideTheField(false, {}, (own) => Object.assign(own, { load: { seconds: 100, rows_per_s: 1e7, mib_per_s: 10, until: "its table was at rest, after its last merge", merges_due: { seconds: merged, rows_per_s: 1e9 / merged }, acknowledged_rows_per_s: 1.1e7, acknowledged_mib_per_s: 11, engine_cpu_seconds: 9 } }));
+    said.push(words(byId("ingest-note")).split(" While sending")[0]);
+  }
+  assert.match(said[0], /, 1m 40s in\. Every row was committed and no merge was under way at 1m 20s; the rest is its server's own wait for the table to go quiet and the merging of what was left\.$/);
+  // The two times are one moment, of which the first is rounded to a thousandth of a second.
+  assert.match(said[1], /, 1m 40s in\. Its last merge was one of rows just written, and nothing was left to merge after it\.$/);
+});
+
+test("what is said beside a figure of the release stands under the leaderboard in a few words and whole in its section", () => {
+  const note = (what) => ({ line: "its " + what + " is a made-up one", text: "Its " + what + " is a made-up one, and this is why." });
+  const file = fileOf([run("Alpha", 200, answers(sixteen, 40))], { second: { alpha: answers(forty, 40) } });
+  file.siglake.notes = { load: note("load"), warm: note("warm mean") };
+  file.sets[1].siglake.notes = { cold: note("other cold mean") };
+  const draw = (set, changes) => {
+    const built = buildTrial({ meta: {}, data: file, field: null, set });
+    for (const section of [renderBoard, renderQueries, renderIngest]) section(view(built, changes));
+    return [byId("race-marks").hidden, drawnMarks("race-marks").join(" "), ["group-note", "ingest-note"].map((id) => words(byId(id)).match(/Its [\w ]+ is a made-up one, and this is why\./g) ?? []).flat().join(" ")];
+  };
+  const load = "Its load is a made-up one, and this is why.";
+  assert.deepEqual(draw(null, { attempt: "cold" }), [true, "", load]);
+  assert.deepEqual(draw(null, { attempt: "warm" }), [false, "Siglake 1.0: its warm mean is a made-up one. More in this page's notes on operations.", "Its warm mean is a made-up one, and this is why. " + load]);
+  assert.deepEqual(draw(null, { tab: "ingest" }), [false, "Siglake 1.0: its load is a made-up one. More in this page's notes on ingestion.", load]);
+  assert.deepEqual(draw(null, { tab: "storage" }), [true, "", load]);
+  // The other set has the same load and means of its own.
+  assert.deepEqual(draw("shaped", { attempt: "cold" }), [false, "Siglake 1.0: its other cold mean is a made-up one. More in this page's notes on queries.", "Its other cold mean is a made-up one, and this is why. " + load]);
+  assert.deepEqual(draw("shaped", { attempt: "warm" }), [true, "", load]);
+  // Where the release is not among the engines shown, nothing is said of it.
+  const built = buildTrial({ meta: {}, data: file, field: null, set: null });
+  renderBoard(view(built, { attempt: "warm", entrants: built.entrants.slice(1) }));
+  assert.equal(byId("race-marks").hidden, true);
 });
 
 test("without one the published field stands as it did", async () => {

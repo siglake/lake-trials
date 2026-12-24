@@ -15,21 +15,22 @@ million rows only: [Quickwit](#quickwit) says so in full. Its Hippodrome run is
 Limnion makes Siglake, one of the engines measured, and wrote the hard
 corpus. Siglake was developed against that corpus and against Hippodrome's
 public rows and queries, and its release 1.0.1 was changed after what 1.0.0 did
-on the trace and metric tests; its changelog says how. Before the runs shown,
-earlier builds had loaded
+on the trace and metric tests; its changelog says how. Before 1.0.1 was first
+measured on these tests, on 20 December 2026, earlier builds had loaded
 Hippodrome's billion rows 82 times, the hard corpus's billion 99 times and its
 ten billion 15 times. No other engine was developed against the hard corpus. The
 other engines were set up and run by us, and we have not asked their
 makers to review these runs. A correction to an engine's setup is welcome as an issue
 in this repository.
 
-One setting of Siglake's own server was not its default on these three tests:
-`--index` was given the default list without the values of the resource's and
-the scope's attributes (`resource-attributes`; the `SERVER` line of each
-`records/*-siglake.environment.txt`). No question of the three asks for a
-value among them. By the product's documentation (`docs/running.md` at
-`v1.0.1`) those values cost "5.8% of the load rate and 7.3 bytes a row at ten
-billion rows", which an earlier build measured apart from these tests.
+Siglake's own server ran on the release's defaults on these three tests (the
+`SERVER` line of each `records/*-siglake.environment.txt`). Before the records
+shown now, the pages showed those of 20 December 2026, of the same release, made
+with one setting of the server off its default: `--index` was given the default
+list without the values of the resource's and the scope's attributes
+(`resource-attributes`), for which no question of the three asks. [Both sets of
+figures](records/README.md#the-records-these-replaced) stand side by side in the
+records' README.
 
 There are three tests.
 
@@ -58,9 +59,9 @@ operation with any answer that is not the oracle's has no latency in the
 record. That is the rule every engine but Siglake was timed by. Siglake's runs
 were made by scripts of its own. Each round put each question to two readers,
 one with its data caches off and one with its defaults: 3 requests to each in 6
-rounds at a billion rows, 6 to each in 3 rounds at ten billion. A request had
+rounds on Hippodrome, 6 to each in 3 rounds on the hard corpus. A request had
 120 seconds. Only the first answer of each reader in each round was compared:
-1,710 of the 6,156 requests, Hippodrome's among them
+1,368 of the 6,156 requests, Hippodrome's among them
 ([its request lines](records/README.md#siglakes-request-lines)).
 
 Time is the asker's clock, the asker being one process on the
@@ -597,7 +598,8 @@ that failed or was refused has likewise a `status` other than `passed`, its
 Beside a record are its `.samples.jsonl.gz` (one line a request) and, for a
 table of its own, its `.environment.txt`. Where there was more than one
 asking, the samples of each asking the record's figures are not of have a
-name that says which: `.first-run.`, `.first-forms.`, `.third-asking.`.
+name that says which: `.first-run.`, `.first-forms.`, `.third-asking.`, and
+`.second-load.` of a table loaded again.
 `hard-10b-quickwit.network-counters.txt.gz` is a log of that node's network
 interface counters, every ten seconds, while the ten billion rows were asked.
 Loki's record has three more files beside it: the configuration its

@@ -280,9 +280,10 @@
                 trace and metric tests of
                 <a href="https://benchmarks.siglake.dev">the benchmarks site</a>;
                 its changelog says how.
-                Before the runs shown, earlier builds had loaded Hippodrome's
-                billion rows 82 times, the hard corpus's billion 99 times and
-                its ten billion 15 times. No other engine was developed
+                Before 1.0.1 was first measured on these tests, on 20
+                December 2026, earlier builds had loaded Hippodrome's billion
+                rows 82 times, the hard corpus's billion 99 times and its ten
+                billion 15 times. No other engine was developed
                 against the hard corpus. On the hard corpus the other engines
                 were set up and run by Limnion, with the settings that their
                 records name. Loki's configuration was written for this
@@ -350,7 +351,7 @@
                 has a part, Records with a mark, with what the record says of
                 it: what differed, why, which of its figures are ranked, and
                 the file of an earlier attempt where there was one. Siglake's
-                own records carry one on all three log tests.
+                own records, which are of its defaults, carry none.
               </p>
 
               <h2>Cold, warm and fully cached</h2>
@@ -386,31 +387,45 @@
                 to its write-ahead log before replying.
               </p>
               <p>
-                One setting of that server was not the default, on all three
-                tests: <code>--index</code> was given the default list
-                without the values of the resource's and the scope's
-                attributes (<code>resource-attributes</code>). No question of
-                these tests asks for a value among them; the service and the
-                scope's name, which some ask for, are columns of their own
-                and in the index. By the product's documentation those values
-                cost “5.8% of the load rate and 7.3 bytes a row at ten
-                billion rows”, which an earlier build measured apart from
-                these tests. On its defaults Siglake loads slower and stores
-                more than is shown here.
+                The server ran on the release's own defaults, and so did the
+                reader of the fully cached figure. The reader of the cold and
+                warm figures had its data caches off
+                (<code>--keep-no-data</code>), which is the rule of those
+                figures. Before the records shown now, this page showed those
+                of 20 December 2026, of the same release, made with one
+                setting of the server off its default: <code>--index</code>
+                was given the default list without the values of the
+                resource's and the
+                scope's attributes (<code>resource-attributes</code>), for
+                which no question of these tests asks. On its defaults
+                Siglake stores more, 33.7, 61.4 and 60.2 bytes a row on the
+                three tests, where it stored 29.8, 54.1 and 53.0. On the hard
+                corpus it loads slower too: the time shown is 362.8 seconds
+                at a billion rows and 3,547.2 at ten billion, where it was
+                351.4 and 3,364.6. At a billion rows both times hold one
+                merge that was under way when the last row was committed,
+                14.7 seconds of it in the earlier and 3.9 in this one.
+                Counted until every row was in the table,
+                the two are 336.7 and 358.9 seconds.
+                <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#the-records-these-replaced">The records' README</a>
+                sets the two records of each test side by side.
               </p>
               <p>
-                The queries were then
-                asked of the table the server left: each one three times, in
-                six rounds, and at ten billion rows six times, in three
-                rounds, of a reader just started with the page cache dropped,
-                for the cold and warm figures, and as often of a second one
-                on its defaults for the fully cached figure. The order was
-                the same in every round. A figure is taken over all the
-                rounds by the rule of the test it stands in: on Hippodrome
-                the publisher's, which is the median of the cold requests and
-                the lower of the medians of the two warm ones, and on the
-                hard corpus the median of the cold requests and the median of
-                every warm one.
+                The queries were then asked of the table the server left: on
+                Hippodrome each one three times, in six rounds, and on the
+                hard corpus six times, in three rounds, of a reader just
+                started with the page cache dropped, for the cold and warm
+                figures, and as often of a second one on its defaults for the
+                fully cached figure. On Hippodrome the order was the same in
+                every round. On the hard corpus each round began five
+                questions further on in the list than the one before it; at a
+                billion rows the list was of both sets together, the 41
+                first, so the sixteen were asked in one order in every round.
+                A figure is taken over all the rounds by the rule of the test
+                it stands in: on Hippodrome the publisher's, which is the
+                median of the cold requests and the lower of the medians of
+                the two warm ones, and on the hard corpus the median of the
+                cold requests and the median of every warm one.
               </p>
               <p>
                 Every request behind those query figures is a line of a file in
@@ -418,7 +433,11 @@
                 and, for the hard corpus, <code>hard-1b-</code>,
                 <code>shaped-1b-</code>, <code>hard-10b-</code> and
                 <code>shaped-10b-siglake.samples.jsonl.gz</code>, beside the
-                other engines' samples.
+                other engines' samples. Those of the second load of the ten
+                billion rows, which the notes on the queries tell of, are in
+                <code>hard-10b-siglake.second-load.samples.jsonl.gz</code>
+                and
+                <code>shaped-10b-siglake.second-load.samples.jsonl.gz</code>.
                 <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#siglakes-request-lines">The records' README</a>
                 says what a line holds and names the program that computes
                 each figure from them.
@@ -427,15 +446,21 @@
                 The ingestion rate is the rows divided by the time from the
                 first request to the end that the test's notes name. On
                 Hippodrome that end is the table at rest, after its last
-                merge of any kind, 213.1 seconds after the first request:
-                once a table has gone quiet the server waits and then merges
-                what is left, and both that wait and those merges are in the
-                time. The 15 seconds for which the run then watched, to see
-                that nothing more was merged, are not. On the hard corpus the
-                time shown ends earlier, when every row was committed and no
-                merge of rows just written was under way: 351.4 seconds at a
-                billion rows, with the table at rest at 371.0, and 3,364.6 at
-                ten billion, with the table at rest at 4,061.4. Merges of
+                merge of any kind, 188.7 seconds after the first request. The
+                15 seconds for which the run then watched, to see that
+                nothing more was merged, are not in the time. The merge of
+                its last rows began as they were committed. In the record of
+                20 December, which ended at 213.1 seconds, the last 9.1
+                million rows first waited 30 seconds for the table to go
+                quiet, and that wait and their merge are in its time. So the
+                shorter time is not a gain of the defaults: counted until
+                every row was in the table this load is the slower one, 185.1
+                seconds and 5,403,537 rows a second where the earlier had
+                180.6 and 5,536,976. On the hard corpus
+                the time shown ends earlier, when every row was committed and
+                no merge of rows just written was under way: 362.8 seconds at
+                a billion rows, with the table at rest at 394.2, and 3,547.2
+                at ten billion, with the table at rest at 4,394.7. Merges of
                 older files were still going on at both sizes. The questions
                 were asked of the table at rest. MiB/s restates a rate in
                 mebibytes of the same rows as uncompressed OTLP protobuf.
@@ -526,18 +551,19 @@
               <p>
                 Siglake 1.0's own requests had 120 seconds, here and on
                 Hippodrome, where those of the other engines had 60. The
-                longest of them took 7.7 seconds, so no answer turned on it.
+                longest of them took 7.8 seconds, so no answer turned on it.
               </p>
               <p>
                 Each load's time ends at a moment of its own, which the
                 ingestion notes name. Siglake's ends when every row was
                 committed and no merge of rows just written was under way.
                 Merges of older files were still going on: at ten billion
-                rows 4 were at work on 200,136,205 rows and merges and folds
-                of 1,145,738,227 more rows were due, and at a billion 3 were
-                at work on 152,142,545 rows. The table was at rest 697
-                seconds later at ten billion and 20 seconds later at a
-                billion. Quickwit's and ClickHouse's times also end with
+                rows 4 were at work on 187,441,990 rows and merges and folds
+                of 1,966,543,245 more rows were due, and at a billion 4 were
+                at work on 190,956,909 rows and merges of 45,391,375 more
+                were due. The table was at rest 848 seconds later at ten
+                billion and 31 seconds later at a billion. Quickwit's and
+                ClickHouse's times also end with
                 merges still going on, and Loki's with its index still being
                 written. Quickwit's ends when every row could be searched,
                 and its merges ended 73 seconds later at ten billion and 94
@@ -554,12 +580,12 @@
                 The server's own wait before it merges what a quiet table has
                 left is in that time, and what the sender and the run's
                 script then waited is not, since nothing was merged in it. At
-                a billion rows the table was at rest after 371.0 seconds,
-                which is 2,695,640 rows a second. At ten billion the server
-                worked 697 seconds more than the time shown, on 20 merges of
-                older files, 30 folds that put 348,428,708 late rows into
-                their days, and 143 other merges: at rest after 4,061.4
-                seconds, 2,462,222 rows a second.
+                a billion rows the table was at rest after 394.2 seconds,
+                which is 2,537,032 rows a second. At ten billion the server
+                worked 848 seconds more than the time shown, on 39 merges of
+                older files, 30 folds that put 340,316,805 late rows into
+                their days, and 145 other merges: at rest after 4,394.7
+                seconds, 2,275,488 rows a second.
               </p>
               <p>
                 The 41 queries are asked by the same rule, of the table an
@@ -581,23 +607,46 @@
                 otherwise.
               </p>
               <p>
-                Three of Siglake's figures at one billion rows are of what
-                the end of its load left in the table. The smallest file it
-                left is one of late rows, 76,173 rows, whose index does not
-                list the word of <code>scattered_word</code> or of
-                <code>clustered_word</code> in its directory. Under the warm
-                rule, which keeps no dictionary block, each asking of those
-                two reads one block of that file from the store: one request,
-                and 23 and 27 ms. The table release 1.0.0 was measured on had
-                no file under 3,258,272 rows, and there the two asked nothing
-                of the store and took 1.3 ms. The row group that holds the
-                newest row is 500,979 rows, where it was 92,004 in that
-                table. <code>latest_25</code> reads its timestamp and body
-                columns whole, and each is longer than the 1,024 KiB of a
-                data file that a reader keeps, so fully cached it makes two
-                requests at every asking and takes 131 ms, where it made one
-                and took 41 ms. The reader of release 1.0.0, asked of this
-                table, makes the same requests and takes as long.
+                Siglake's warm mean of the sixteen operations at a billion
+                rows is not to be read as a gain of the defaults. It is 24.4
+                ms, where it was 38.7 in the record of 20 December, and most
+                of that is two operations, <code>scattered_word</code> and
+                <code>clustered_word</code>: 22.8 and 26.6 ms then, 1.0 ms
+                each here. The end of that load had left a file of 76,173
+                late rows, whose index does not list the word of either in
+                its directory. Under the warm rule, which keeps no dictionary
+                block, each asking read one block of that file from the
+                store. The smallest file this load left holds 1,399,223 rows,
+                and the two ask nothing of the store. Over the other fourteen
+                the mean is 38.4 ms and was 41.3. <code>latest_25</code>,
+                fully cached, goes with how a load ended too: the newest row
+                lies in a row group of 235,303 rows here, and each asking
+                makes one request and takes 51.9 ms; it lay in one of 500,979
+                rows then, and each asking made two and took 130.6.
+              </p>
+              <p>
+                At ten billion rows Siglake's cold means are slower than
+                those of the record of 20 December: 218.9 ms over the sixteen
+                operations, where it was 197.9, and 702.3 over the 41
+                queries, where it was 673.3. Six questions read far more than
+                they did: <code>top_services</code> (H15) and the queries
+                G14, G24, G25, G30 and G31, between them 10.2 GB cold, where
+                it was 6.9. The notes on each set give their figures. The
+                second reader's first requests are as cold and are in the
+                request lines: over the six of both readers the means are
+                5.3% and 3.9% slower. Without H15 the sixteen's is level,
+                185.6 ms where it was 185.7, but one of the others is slower
+                too: <code>archived_hour</code> (H06) takes 115.6 ms where it
+                took 87.0, and reads 9.8 MB where it read 1.1. Asked again on
+                24 December, each table read as many megabytes for the six as
+                before, so the difference is the table's. A second load on
+                the defaults, made that day as a repeat, read 1 to 2% more
+                than the first in each of the six, 10.3 GB cold between them,
+                with cold means of 226.1 and 703.1 ms. In it the sixteen are
+                slower without H15 too: 193.9 ms over both readers, 4.4% more
+                than on 20 December, all of it H06, at 190.5. With the
+                earlier setting there is one table of this size. The record
+                is the first load.
               </p>
               <p>
                 OpenSearch stands apart in two ways. What its cold request

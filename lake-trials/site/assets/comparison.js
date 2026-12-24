@@ -203,9 +203,11 @@ export function markLines(entrants, cls) {
     }),
   );
 }
-/** The same under a table whose columns or lines are these engines'. */
-export function renderMarks(id, entrants) {
-  const lines = markLines(entrants);
+/** What is said beside a figure of the release that is not to be read alone: of its load, or of a mean cold or warm. */
+const ownNote = (next, kind) => next?.own.notes?.[kind] ?? null;
+/** The marks under a table whose columns or lines are these engines', and other lines after them. */
+export function renderMarks(id, entrants, others = []) {
+  const lines = [...markLines(entrants), ...others];
   byId(id).replaceChildren(...lines);
   byId(id).hidden = !lines.length;
 }
@@ -502,7 +504,10 @@ export function renderBoard(view) {
   const said = [partial.length && !leader ? "No engine shown has a figure over all " + countOf(trial) + "." : "", partial.length ? rule : "", apartRule(apart), unloadedRule(rest)].filter(Boolean).join(" ");
   byId("race-rule").textContent = said;
   for (const [id, empty] of [["race-ranks", !byId("race-ranks").childNodes.length], ["race-rest", !rest.length], ["race-rule", !said]]) byId(id).hidden = empty;
-  renderMarks("race-marks", entrants);
+  // In a few words here, and whole in the notes of the section the figure is of.
+  const next = entrants.find((entrant) => entrant.id === "siglake-next"),
+    note = tab === "ingest" ? ownNote(next, "load") : tab === "query" ? ownNote(next, view.attempt) : null;
+  renderMarks("race-marks", entrants, note ? [element("p", next.label + ": " + note.line + ". More in this page's notes on " + (tab === "ingest" ? "ingestion" : trial.units) + ".")] : []);
 }
 
 // -------------------------------------------------------------------- queries
@@ -822,6 +827,8 @@ export function renderQueries(view) {
         ? "What an engine keeps between requests differs. " + next.full + " keeps each file's index directory and Parquet footer, which include a list of the file's commonest terms. By the publisher's account Datadog BYOC keeps split footers, ClickHouse its marks, primary index and text-index headers, and DuckDB Parquet footers, and OpenSearch's warm requests read its file cache on local disk and not S3."
         : "Between warm requests " + next.full + " keeps each file's index directory and Parquet footer, which include a list of the file's commonest terms.",
     );
+  const beside = ownNote(next, attempt);
+  if (beside) notes.push(next.full + ": " + beside.text);
   for (const entrant of columns)
     if (!entrant.perQuestion)
       notes.push(entrant.full + ": its published dataset holds the geometric means for this run and no figure for each " + trial.unit + ", so those cells are empty.");
@@ -962,16 +969,18 @@ export function renderIngest(view) {
   if (next) {
     const load = next.own.load;
     notes.push(
-      next.full + ": rows sent as OTLP by a load generator on the same machine, timed from the first request until " + load.until + ", " + reading(load.seconds, "s") + " in. " + (load.merges_due
+      next.full + ": rows sent as OTLP by a load generator on the same machine, timed from the first request until " + load.until + ", " + reading(load.seconds, "s") + " in. " + (!load.merges_due ? "" : load.merges_due.seconds < load.seconds - 0.001
           ? "Every row was committed and no merge was under way at " + reading(load.merges_due.seconds, "s") + "; the rest is its server's own wait for the table to go quiet and the merging of what was left. "
-          : "") + "While sending it acknowledged " +
+          : "Its last merge was one of rows just written, and nothing was left to merge after it. ") + "While sending it acknowledged " +
         reading(load.acknowledged_rows_per_s, "rows/s") + " (" + reading(load.acknowledged_mib_per_s, "MiB/s") + "), each request synced to its write-ahead log first.",
     );
+    const beside = ownNote(next, "load");
+    if (beside) notes.push(next.full + ": " + beside.text);
     if (load.at_rest) {
       // What the server merges once a table is quiet. Its own waits before that are in the time, and what the run then watched is not.
       notes.push(
         "The time shown is not the end of all merging. Merges of older files were still going on: " + decimal(load.left.old_merges_at_work, 0) + " were at work on " + decimal(load.left.rows_at_work, 0) + " rows" +
-          (load.left.rows_due ? ", and merges and folds of " + decimal(load.left.rows_due, 0) + " more rows were due" : ", and no more were due") + ". The server went on for " + reading(load.at_rest.seconds - load.seconds, "s") + " more, its own wait for the table to go quiet included, on " +
+          (load.left.rows_due ? ", and merges" + (load.after.folds ? " and folds" : "") + " of " + decimal(load.left.rows_due, 0) + " more rows were due" : ", and no more were due") + ". The server went on for " + reading(load.at_rest.seconds - load.seconds, "s") + " more, its own wait for the table to go quiet included, on " +
           decimal(load.after.old_merges, 0) + " merges of older files" + (load.after.folds ? ", " + decimal(load.after.folds, 0) + " folds that put " + decimal(load.after.fold_rows, 0) + " late rows into their days," : "") +
           " and " + decimal(load.after.merges, 0) + " other merges" +
           ". The table was at rest " + reading(load.at_rest.seconds, "s") + " after the first request, which is " + reading(load.at_rest.rows_per_s, "rows/s") + " (" +

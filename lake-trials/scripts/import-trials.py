@@ -307,7 +307,8 @@ def siglake_block(row, label, cost_model, asked=(), counted=None, at_rest=False)
         close(row[mib], row[rate] * per_row / MIB, 0.005, mib)
     rested, rested_rate = number(row["settled_seconds"], "seconds to the table at rest"), number(row["settled_rows_per_s"], "rate to the table at rest")
     close(rested_rate, rows / rested, 1e-5, "rate to the table at rest")
-    require(rested >= rows / merged * (1 - 1e-6), "the table was at rest before the time the load is given")
+    # The dataset rounds this time to a thousandth of a second, and the last merge can have been one of the rows just written.
+    require(rested >= rows / merged - 0.0005, "the table was at rest before the time the load is given")
     # Derived: the rows over the dataset's rate.
     due = {"seconds": rows / merged, "rows_per_s": merged}
     rest = {"seconds": rested, "rows_per_s": rested_rate}
@@ -688,6 +689,31 @@ def siglake_marks(trials, spec, release, operations):
                  "On its defaults Siglake loads slower and stores more than is shown here",
         "why": "the figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like",
     }}, operations, {})
+
+
+# What stands beside a figure of the release's own on both pages, where it is not to be read alone: said of its load, or of a
+# set's cold or warm figures. The sets are named by their request lines: hard-10b, shaped-10b.
+SIGLAKE_NOTES = "siglake-notes.json"
+
+
+def siglake_notes(trials, spec):
+    """The notes on the release's figures of one test: of its first set and its load, of its second set, and the file's bytes."""
+    path = trials / SIGLAKE_NOTES
+    if not path.is_file():
+        return {}, {}, None
+    contents = path.read_bytes()
+    held = json.loads(contents)["notes"]
+    known = {stem for test in TESTS for stem in (test["id"], test.get("second")) if stem}
+    require(set(held) <= known, f"{SIGLAKE_NOTES}: {', '.join(sorted(set(held) - known))} is no set of a test here")
+    first, second = held.get(spec["id"], {}), held.get(spec.get("second"), {})
+    for stem, notes, kinds in ((spec["id"], first, {"load", "cold", "warm"}), (spec.get("second"), second, {"cold", "warm"})):
+        require(set(notes) <= kinds, f"{SIGLAKE_NOTES}: {stem} has a note of {', '.join(sorted(set(notes) - kinds))}, which is no figure of it")
+        for kind, note in notes.items():
+            # In a few words under the leaderboard, and whole where the section says how its figures were taken.
+            require(set(note) == {"line", "text"} and all(isinstance(said, str) and said.strip() == said and said for said in note.values()),
+                    f"{SIGLAKE_NOTES}: the {kind} note of {stem} is not a line and a text")
+            require(not note["line"].endswith(".") and note["text"].endswith("."), f"{SIGLAKE_NOTES}: the {kind} note of {stem} is not a line without its full stop and a text with it")
+    return first, second, contents if first or second else None
 
 
 def loaded(block):
@@ -1485,6 +1511,9 @@ def build(source, trials, label, field):
         marks = siglake_marks(trials, spec, block["release"], [(q["id"], q.get("name")) for q in questions])
         if marks:
             block["marks"] = marks
+        beside, beside_second, noted = siglake_notes(trials, spec)
+        if beside:
+            block["notes"] = beside
         used = [r for r in data["questions"]["rows"] if r["id"].startswith(spec["prefix"])]
         kept, records, passed = ({}, {}, []) if published else load_records(trials, spec)
         ours = []
@@ -1515,6 +1544,9 @@ def build(source, trials, label, field):
             if lines is None:
                 lines = result_lines(source, {q["id"] for q in data["hard_queries"]})
             second, read, told = second_set(spec, data, row, {r["q"]: r for r in used}, lines, source, trials, blocks)
+            if beside_second:
+                require(second["siglake"], f"{SIGLAKE_NOTES}: {spec['second']} has a note and the release was not asked it")
+                second["siglake"]["notes"] = beside_second
             # The first set is the file's own: its questions, its figures and its engines' operations above.
             # The second carries its own, and no figure of the file joins the two.
             trial["sets"] = [{"id": FIRST_SET, "unit": spec["unit"], "count": len(questions), "default": True}, second]
@@ -1525,6 +1557,8 @@ def build(source, trials, label, field):
             block["asks"] = read["asks"]
             trial["source"]["files_sha256"].update(read["files"])
             kept = {**kept, **read["records"]}
+        if noted:
+            kept = {**kept, SIGLAKE_NOTES: noted}
         if kept:
             # The trials tree's records and the settings files beside them, named whole.
             trial["source"]["records_sha256"] = {name: digest(contents) for name, contents in kept.items()}

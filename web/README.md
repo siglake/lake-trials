@@ -84,7 +84,7 @@ sets {<set>: {rounds, latency {asked, of, cold_ms, warm_ms, cached_ms}, families
 `checked` counts questions for every engine: `right` of the set's `of`
 questions, a question being right when every answer of it that was compared
 equalled the truth. Every answer is compared, but for Siglake's on the
-Hippodrome and hard log tests: there the first answer of each round is, 1,710
+Hippodrome and hard log tests: there the first answer of each round is, 1,368
 of its 6,156 requests, and the later ones are checked for errors only.
 `requests` and `equal` are the requests behind the count, shown in the opened
 record; Siglake's records of those two tests have neither. `checked` is `null`

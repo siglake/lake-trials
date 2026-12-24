@@ -31,6 +31,25 @@ class TheTrackedFiles(unittest.TestCase):
         _, differing, _, _ = samples.compare(RECORDS, data)
         self.assertEqual([said.split(":")[0] for said in differing], ["hippodrome-1b mean cold_ms", "hard-1b H02 warm_gets"])
 
+    def test_the_records_readme_says_what_each_file_holds(self):
+        readme, compared = (RECORDS / "README.md").read_text(), {}
+        for stem in (*samples.FILES, *samples.SECOND_LOAD):
+            questions, _ = samples.questions_of(self.data, stem)
+            held = samples.read(RECORDS, stem, questions)
+            rounds = [of for asked in held.values() for of in asked.values()]
+            lines = [line for of in rounds for asked in of.values() for line in asked]
+            self.assertIn(f"| `{samples.sample_path(RECORDS, stem).name}` | {len(questions)} | {len(rounds[0])} | {len(rounds[0][0])} | {len(lines):,} |", readme)
+            said = compared.setdefault("." in stem, {"first": 0, "lines": 0})
+            said["first"] += sum(line["answer"] == "matches" for line in lines)
+            said["lines"] += len(lines)
+            self.assertEqual({line["answer"] for line in lines if line["seq"] == 0}, {"matches"})
+        self.assertIn("was compared: {first:,} of the {lines:,} of the first five files and ".format(**compared[False]) + "{first:,} of the {lines:,} of the last two, and all of them match.".format(**compared[True]), " ".join(readme.split()))
+
+    def test_a_run_is_written_to_its_own_files(self):
+        self.assertEqual([samples.sample_path(RECORDS, stem).name for stem in ("hard-10b", "hard-10b.second-load")], ["hard-10b-siglake.samples.jsonl.gz", "hard-10b-siglake.second-load.samples.jsonl.gz"])
+        with self.assertRaisesRegex(ValueError, "--write needs a run for each of"):
+            samples.write(RECORDS, RECORDS, {"hard-10b": "made-up", "hard-10b.second-load": "made-up"}, self.data)
+
     def test_a_line_holds_what_its_result_line_held(self):
         raw = {"label": "run-meta-2", "id": "H01", "round": 1, "try": 1, "ms": 2.5, "rows": 1, "launch_to_ready_ms": 9.5,
                "stats": {"gets": 3, "bytes": 40, "plan_ms": 1.5}}

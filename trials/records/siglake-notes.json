@@ -1,0 +1,255 @@
+{
+ "what": "What the Lake Trials page and the benchmarks page say beside those of Siglake's figures that are not to be read alone (notes). What these and the pages' words name of its earlier records of the same three tests (earlier), and of the records shown what the pages' data does not hold (shown): when the last row was committed, the last merge, and what the end of a load left. And those of a second load of the ten billion rows on the defaults, a repeat and no record (repeat). README.md, Siglake's request lines, says what the two sets of records are.",
+ "earlier": {
+  "measured": "2026-12-20",
+  "release": "1.0.1",
+  "index": "time-buckets,group-counts,seg3,positions,fields,minutes,keys",
+  "hippodrome-1b": {
+   "load": {
+    "seconds": 213.066,
+    "rows_per_s": 4693391,
+    "committed": {
+     "seconds": 180.604,
+     "rows_per_s": 5536976
+    },
+    "last_merge_rows": 9101598,
+    "last_merge_waited_ms": 30000
+   },
+   "stored_bytes_per_row": 29.8,
+   "latency": {
+    "cold_ms": 137.7,
+    "warm_ms": 67.5,
+    "cached_ms": 20.8
+   }
+  },
+  "hard-1b": {
+   "load": {
+    "seconds": 351.426,
+    "rows_per_s": 2845547,
+    "at_rest": {
+     "seconds": 370.969,
+     "rows_per_s": 2695640
+    },
+    "committed": {
+     "seconds": 336.686,
+     "rows_per_s": 2970122
+    }
+   },
+   "stored_bytes_per_row": 54.1,
+   "latency": {
+    "cold_ms": 119.3,
+    "warm_ms": 38.7,
+    "cached_ms": 7.5
+   },
+   "smallest_file_rows": 76173,
+   "newest_row_group_rows": 500979,
+   "questions": {
+    "H02": {
+     "warm_ms": 22.8,
+     "warm_gets": 1
+    },
+    "H03": {
+     "warm_ms": 26.6,
+     "warm_gets": 1
+    },
+    "H16": {
+     "cached_ms": 130.6
+    }
+   },
+   "warm_ms_without_these": 41.3
+  },
+  "shaped-1b": {
+   "latency": {
+    "cold_ms": 268.7,
+    "warm_ms": 124.9,
+    "cached_ms": 39.4
+   }
+  },
+  "hard-10b": {
+   "load": {
+    "seconds": 3364.627,
+    "rows_per_s": 2972098,
+    "at_rest": {
+     "seconds": 4061.372,
+     "rows_per_s": 2462222
+    }
+   },
+   "stored_bytes_per_row": 53.0,
+   "latency": {
+    "cold_ms": 197.9,
+    "warm_ms": 88.8,
+    "cached_ms": 10.2
+   },
+   "questions": {
+    "H15": {
+     "cold_ms": 375.0,
+     "cold_bytes": 116000000
+    }
+   },
+   "first_requests_of_both_readers": {
+    "cold_ms": 194.054,
+    "cold_ms_without_these": 185.73,
+    "cold_ms_without_these_and_H06": 196.062,
+    "H06": {
+     "cold_ms": 87.042,
+     "cold_bytes": 1083452
+    }
+   }
+  },
+  "shaped-10b": {
+   "latency": {
+    "cold_ms": 673.3,
+    "warm_ms": 439.5,
+    "cached_ms": 107.7
+   },
+   "questions": {
+    "G14": {
+     "cold_ms": 1330.6,
+     "cold_bytes": 1359600000
+    },
+    "G24": {
+     "cold_ms": 1187.7,
+     "cold_bytes": 1290000000
+    },
+    "G25": {
+     "cold_ms": 1299.3,
+     "cold_bytes": 887700000
+    },
+    "G30": {
+     "cold_ms": 4173.2,
+     "cold_bytes": 2042600000
+    },
+    "G31": {
+     "cold_ms": 1081.3,
+     "cold_bytes": 1207200000
+    }
+   },
+   "first_requests_of_both_readers": {
+    "cold_ms": 676.668,
+    "cold_ms_without_these": 595.034
+   }
+  }
+ },
+ "shown": {
+  "measured": "2026-12-24",
+  "release": "1.0.1",
+  "hippodrome-1b": {
+   "load": {
+    "committed": {
+     "seconds": 185.064,
+     "rows_per_s": 5403537
+    },
+    "last_merge_rows": 11038990,
+    "last_merge_waited_ms": 0
+   }
+  },
+  "hard-1b": {
+   "load": {
+    "committed": {
+     "seconds": 358.877,
+     "rows_per_s": 2786473
+    }
+   },
+   "smallest_file_rows": 1399223,
+   "newest_row_group_rows": 235303
+  }
+ },
+ "repeat": {
+  "measured": "2026-12-24",
+  "release": "1.0.1",
+  "hard-10b": {
+   "load": {
+    "seconds": 3518.245,
+    "rows_per_s": 2842326,
+    "at_rest": {
+     "seconds": 4373.164,
+     "rows_per_s": 2286674
+    },
+    "committed": {
+     "seconds": 3518.245,
+     "rows_per_s": 2842326
+    }
+   },
+   "stored_bytes_per_row": 60.2,
+   "latency": {
+    "cold_ms": 226.1,
+    "warm_ms": 89.5,
+    "cached_ms": 11.6
+   },
+   "questions": {
+    "H15": {
+     "cold_ms": 858.6,
+     "cold_bytes": 717200000
+    }
+   },
+   "first_requests_of_both_readers": {
+    "cold_ms": 212.854,
+    "cold_ms_without_these": 193.922,
+    "cold_ms_without_these_and_H06": 194.171,
+    "H06": {
+     "cold_ms": 190.468,
+     "cold_bytes": 9621648
+    }
+   }
+  },
+  "shaped-10b": {
+   "latency": {
+    "cold_ms": 703.1,
+    "warm_ms": 446.0,
+    "cached_ms": 111.9
+   },
+   "questions": {
+    "G14": {
+     "cold_ms": 1617.3,
+     "cold_bytes": 1720400000
+    },
+    "G24": {
+     "cold_ms": 1622.8,
+     "cold_bytes": 1893500000
+    },
+    "G25": {
+     "cold_ms": 1732.7,
+     "cold_bytes": 1500100000
+    },
+    "G30": {
+     "cold_ms": 5283.5,
+     "cold_bytes": 2652200000
+    },
+    "G31": {
+     "cold_ms": 1550.3,
+     "cold_bytes": 1814100000
+    }
+   },
+   "first_requests_of_both_readers": {
+    "cold_ms": 696.332,
+    "cold_ms_without_these": 594.689
+   }
+  }
+ },
+ "notes": {
+  "hippodrome-1b": {
+   "load": {
+    "line": "this load ended sooner than that of its record of 20 December, which is not a gain of its defaults",
+    "text": "This time is shorter than the 213.1 seconds (4,693,391 rows a second) of the record this one replaced, of 20 December 2026, and that is not a gain of the defaults. In that load no merge was under way when the last row was committed, at 180.6 seconds. The last 9.1 million rows then waited 30 seconds, until the server took the table to be quiet, before they were merged. In this one the merge of the last rows began as they were committed. Counted until every row was in the table, this load is the slower one: 185.1 seconds and 5,403,537 rows a second, where the earlier had 180.6 and 5,536,976."
+   }
+  },
+  "hard-1b": {
+   "warm": {
+    "line": "this warm mean is lower than that of its record of 20 December, which is not to be read as a gain of its defaults",
+    "text": "This warm mean is lower than the 38.7 ms of the record this one replaced, of 20 December 2026, and that is not to be read as a gain of the defaults. Most of it is two of the sixteen, scattered_word (H02) and clustered_word (H03): 22.8 and 26.6 ms then, with one request of the store each, and 1.0 ms each here with none. The end of that load had left a file of 76,173 late rows, whose index does not list the word of either in its directory, and that request was for a block of it. The smallest file this load left holds 1,399,223 rows. Over the other fourteen the mean is 38.4 ms here and was 41.3."
+   }
+  },
+  "hard-10b": {
+   "cold": {
+    "line": "this cold mean is 10.6% slower than that of its record of 20 December, and one operation, H15, reads far more",
+    "text": "This cold mean is 10.6% slower than that of the record this one replaced, of 20 December 2026: 218.9 ms where it was 197.9. One of the sixteen reads far more: top_services (H15), 703.3 MB in 858.5 ms where it was 116.0 in 375.0. Over the first requests of both readers, which are as cold and are in the request lines, the mean is 5.3% slower. Without H15 it is level, 185.6 ms where it was 185.7, but archived_hour (H06) is slower too: 115.6 ms where it took 87.0, reading 9.8 MB where it read 1.1. Asked again on 24 December, each table gave its own figures for H15, so the difference is the table's. A second load on the defaults, made that day as a repeat, read 717.2 MB in 858.6 ms for H15. Its cold mean is 226.1 ms. Without H15 it is 193.9 over both readers, 4.4% slower than on 20 December, all of it H06, at 190.5. With the earlier setting there is one table of this size. The record is the first load."
+   }
+  },
+  "shaped-10b": {
+   "cold": {
+    "line": "this cold mean is 4.3% slower than that of its record of 20 December, and five queries, G14, G24, G25, G30 and G31, read far more",
+    "text": "This cold mean is 4.3% slower than that of the record this one replaced, of 20 December 2026: 702.3 ms where it was 673.3. Five of the 41 read far more: G14, 1,702.6 MB in 1,620.4 ms where it was 1,359.6 in 1,330.6; G24, 1,876.7 MB in 1,647.2 ms where it was 1,290.0 in 1,187.7; G25, 1,482.6 MB in 1,752.0 ms where it was 887.7 in 1,299.3; G30, 2,635.3 MB in 5,016.8 ms where it was 2,042.6 in 4,173.2; G31, 1,795.0 MB in 1,547.3 ms where it was 1,207.2 in 1,081.3. The second reader's first requests are as cold and are in the request lines: over the six of both readers the mean is 3.9% slower, and without these five it is 603.3 ms and was 595.0. Asked again on 24 December, each table read as many megabytes for the five as before, so the difference is the table's. A second load on the defaults, made that day as a repeat, read about 1% more: G14, 1,720.4 MB in 1,617.3 ms; G24, 1,893.5 MB in 1,622.8 ms; G25, 1,500.1 MB in 1,732.7 ms; G30, 2,652.2 MB in 5,283.5 ms; G31, 1,814.1 MB in 1,550.3 ms. Its cold mean is 703.1 ms; over the six of both readers, without these five, it is 594.7. With the earlier setting there is one table of this size. The record is the first load."
+   }
+  }
+ }
+}

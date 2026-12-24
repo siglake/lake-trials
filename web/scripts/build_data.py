@@ -221,8 +221,12 @@ def siglake_set(source, questions, object_reads, declared):
                              for family, figures in source["families"].items()}
     else:
         entry["families"] = family_means(questions, answers)
+    # What the file says beside a mean that is not to be read alone, and that a set was asked apart.
+    notes = [source["notes"][kind]["text"] for kind in ("cold", "warm") if kind in (source.get("notes") or {})]
     if source.get("apart"):
-        entry["notes"] = ["This set was asked in rounds of its own, apart from the other set of the same table."]
+        notes.append("This set was asked in rounds of its own, apart from the other set of the same table.")
+    if notes:
+        entry["notes"] = notes
     stated, mine = entry["latency"]["cold_ms"], geomean([a.get("cold_ms") for a in answers.values()])
     if number(stated) and mine and latency["questions"] == len(answers):
         require(abs(mine - stated) / stated < 0.02, "the stated cold mean %s is not the mean of the questions' %s" % (stated, round(mine, 1)))
@@ -269,7 +273,7 @@ def siglake_record(definitions, data, per_unit_bytes):
         },
         "counted": (own.get("checked") or {}).get("counted_rows"),
         "sets": {},
-        "notes": [],
+        "notes": [own["notes"]["load"]["text"]] if "load" in (own.get("notes") or {}) else [],
         **({"marked": [marked(mark) for mark in own["marks"]]} if own.get("marks") else {}),
     }
 

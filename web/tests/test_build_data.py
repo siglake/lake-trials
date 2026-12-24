@@ -369,6 +369,31 @@ def an_attempt(engine, rows):
     return make
 
 
+class WhatIsSaidBesideSiglakesFigures(unittest.TestCase):
+    def test_a_note_of_the_load_is_the_records_and_one_of_a_mean_is_its_sets(self):
+        name = "hard-10b"
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as empty:
+            tests = build_data.read_json(os.path.join(LAKE_TRIALS, "runs.json"))["tests"]
+            for file in ["runs.json", "published-field.json", *(os.path.basename(test["data"]) for test in tests)]:
+                shutil.copy(os.path.join(LAKE_TRIALS, file), root)
+            path = os.path.join(root, os.path.basename(next(test["data"] for test in tests if test["id"] == name)))
+            held = build_data.read_json(path)
+            said = lambda what: {"line": what, "text": "Of its %s." % what}
+            held["siglake"]["notes"] = {"load": said("load"), "warm": said("warm mean")}
+            held["sets"][1]["siglake"]["notes"] = {"cold": said("cold mean")}
+            # A mark of Siglake's own record is one as another engine's is.
+            held["siglake"]["marks"] = next(engine["marks"] for engine in held["engines"] if engine["id"] == "quickwit-oss")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(held, handle)
+            files = build_data.built(DEFINITIONS, {"lake-trials": root, "agent-traces": empty, "hard-metrics": empty})
+        hard = json.loads(files["hard-logs.json"])
+        record = next(record for record in next(size for size in hard["sizes"] if size["id"] == "10b")["records"] if record["engine"] == "siglake")
+        self.assertEqual((record["notes"], record["sets"]["operations"]["notes"]), (["Of its load."], ["Of its warm mean."]))
+        self.assertEqual([mark["kind"] for mark in record["marked"]], ["settings_apart"])
+        self.assertEqual(next(row["mark"] for row in csv.DictReader(io.StringIO(files["hard-logs-10b-records.csv"], newline="")) if row["engine"] == "siglake"), record["marked"][0]["text"])
+        self.assertEqual(record["sets"]["shaped"]["notes"], ["Of its cold mean.", "This set was asked in rounds of its own, apart from the other set of the same table."])
+
+
 class RecordsWithAMark(unittest.TestCase):
     """The billion's records of three engines, each given a made-up mark of one kind."""
 
@@ -390,7 +415,7 @@ class RecordsWithAMark(unittest.TestCase):
     def test_each_is_its_engines_one_record_with_its_mark(self):
         self.assertEqual(list(self.records), list(self.tracked))
         self.assertEqual({engine: [mark["kind"] for mark in record.get("marked", [])] for engine, record in self.records.items() if "marked" in record},
-                         {"siglake": ["settings_apart"], "quickwit-oss": ["settings_apart"], "duckdb": ["load_machine_changed"], "opensearch": ["adapter_wait_not_kept"], "loki": ["settings_changed", "own_configuration"]})
+                         {"quickwit-oss": ["settings_apart"], "duckdb": ["load_machine_changed"], "opensearch": ["adapter_wait_not_kept"], "loki": ["settings_changed", "own_configuration"]})
         self.assertEqual({engine: record["name"] for engine, record in self.records.items()}, {engine: record["name"] for engine, record in self.tracked.items()})
         self.assertEqual(self.records["loki"]["marked"][0]["line"], "two settings differ from its first configuration")
         self.assertNotIn("marked", self.records["clickhouse"])
@@ -452,9 +477,9 @@ class RecordsWithAMark(unittest.TestCase):
             if "load_ranked" in header:
                 self.assertEqual(header[-2], "load_ranked", name)
                 self.assertEqual({row["engine"]: row["load_ranked"] for row in rows}, {engine: "false" if engine == "duckdb" else "true" for engine in self.records}, name)
-        # On Hippodrome Siglake's own record and our run of Quickwit have a mark, and its publisher's have none. A size without a marked record has no such column.
+        # On Hippodrome our run of Quickwit has a mark, and Siglake's own record, which is of its defaults, and the publisher's have none. A size without a marked record has no such column.
         for name, (header, rows) in {name: parsed(text) for name, text in self.files.items() if name.startswith("hippodrome-1b") and name.endswith(".csv")}.items():
-            self.assertEqual({row["engine"] for row in rows if row["mark"]}, {"siglake", "quickwit-oss"}, name)
+            self.assertEqual({row["engine"] for row in rows if row["mark"]}, {"quickwit-oss"}, name)
         unmarked = []
         for name in sorted(os.listdir(TRACKED)):
             if name.startswith(("agent-traces", "hard-metrics")) and name.endswith(".csv"):
@@ -1452,8 +1477,15 @@ class TheTrackedFiles(unittest.TestCase):
             rows = list(csv.DictReader(io.StringIO(self.files[name])))
             self.assertEqual({row["warm_from_local_disk"] for row in rows}, column, name)
 
+    def test_the_lines_of_siglakes_second_load_are_no_record(self):
+        self.assertEqual(sorted(name for name in os.listdir(TRIAL_RECORDS) if ".second-load." in name), ["hard-10b-siglake.second-load.samples.jsonl.gz", "shaped-10b-siglake.second-load.samples.jsonl.gz"])
+        with tempfile.TemporaryDirectory() as root:
+            without = hard_logs(a_records_tree(root))
+        self.assertEqual(without, hard_logs(TRIAL_RECORDS))
+        self.assertEqual([[record["engine"] for record in size["records"]].count("siglake") for size in without["sizes"]], [1, 1])
+
     def test_the_rule_says_how_siglake_was_asked_at_each_size(self):
-        asked = {}
+        asked, turned = {}, {}
         for stem in ("hard-1b", "shaped-1b", "hard-10b", "shaped-10b"):
             rounds, order = {}, {}
             with gzip.open(os.path.join(os.path.dirname(WEB), "trials", "records", stem + "-siglake.samples.jsonl.gz"), "rt", encoding="utf-8") as lines:
@@ -1461,16 +1493,21 @@ class TheTrackedFiles(unittest.TestCase):
                     if "ms" in line:
                         rounds.setdefault((line["round"], line["reader"], line["id"]), []).append(line["phase"])
                         order.setdefault((line["round"], line["reader"]), {})[line["id"]] = None
-            self.assertEqual(len({tuple(questions) for questions in order.values()}), 1, stem)
+            # Each round takes the list from where it begins, round to its start again.
+            listed = sorted(order[0, "keep-no-data"])
+            for questions in map(list, order.values()):
+                begins = listed.index(questions[0])
+                self.assertEqual(questions, listed[begins:] + listed[:begins], stem)
+            turned[stem] = [next(iter(order[number, "keep-no-data"])) for number in sorted({number for number, _ in order})]
             kept_nothing = {tuple(phases) for (_, reader, _), phases in rounds.items() if reader == "keep-no-data"}
             self.assertEqual(len(kept_nothing), 1, stem)
             asked[stem] = (len({number for number, _, _ in rounds}), kept_nothing.pop())
-        self.assertEqual(asked["hard-1b"], (6, ("cold",) + ("warm",) * 2))
-        self.assertEqual(asked["hard-10b"], (3, ("cold",) + ("warm",) * 5))
-        self.assertEqual((asked["shaped-1b"], asked["shaped-10b"]), (asked["hard-1b"], asked["hard-10b"]))
+        self.assertEqual(asked, dict.fromkeys(asked, (3, ("cold",) + ("warm",) * 5)))
+        # Five questions further on a round: at a billion rows in one list of the 41 and the sixteen after them, at ten billion in each set's own.
+        self.assertEqual(turned, {"hard-1b": ["H01"] * 3, "shaped-1b": ["G01", "G06", "G11"], "hard-10b": ["H01", "H06", "H11"], "shaped-10b": ["G01", "G06", "G11"]})
         sets = json.loads(self.files["hard-logs.json"])["sets"]
-        self.assertIn("At a billion rows it had six rounds of one cold request and two warm ones", sets[0]["rule"])
-        self.assertIn("at a billion rows six rounds of one cold request and two warm ones", sets[1]["rule"])
+        self.assertIn("Siglake had the same three rounds of one cold request and five warm ones at both sizes, each round beginning five questions further on in the list than the one before it; at a billion rows the list was of both sets together, the 41 first, so the sixteen were asked in one order in every round.", sets[0]["rule"])
+        self.assertIn("Siglake was asked as it was asked the sixteen: three rounds of one cold request and five warm ones", sets[1]["rule"])
 
     def test_the_definitions_of_the_published_figures_are_not_called_the_publishers(self):
         with open(os.path.join(WEB, "site", "assets", "app.js"), encoding="utf-8") as handle:

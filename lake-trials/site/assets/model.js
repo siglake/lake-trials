@@ -381,6 +381,8 @@ function setData(file, set) {
       families: own?.families ?? null,
       all_questions: null,
       cost: null,
+      // What is said beside the load is of both sets, and what is said beside a mean is of one.
+      notes: { load: file.siglake.notes?.load, ...(own?.notes ?? {}) },
     },
     engines: file.engines.map((run) => {
       const asked = set.engines.find((entry) => entry.id === run.id);

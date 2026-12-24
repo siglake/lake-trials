@@ -27,6 +27,14 @@ the run named for it, and then compares as above:
   python3 lake-trials/scripts/siglake-samples.py --records DIR --write \\
       hippodrome-1b=RUN hard-1b=RUN shaped-1b=RUN hard-10b=RUN shaped-10b=RUN
 
+The ten billion rows were loaded a second time, a repeat and no record. Its lines
+are in hard-10b-siglake.second-load.samples.jsonl.gz and
+shaped-10b-siglake.second-load.samples.jsonl.gz, and no record and no place on the
+page is taken from them. They are made in the same way, by themselves:
+
+  python3 lake-trials/scripts/siglake-samples.py --records DIR --write \\
+      hard-10b.second-load=RUN shaped-10b.second-load=RUN
+
 What a line holds is in trials/records/README.md ("Siglake's request lines").
 """
 
@@ -48,6 +56,8 @@ FILES = {
     "hard-1b": ("hard-1b", None), "shaped-1b": ("hard-1b", "shaped"),
     "hard-10b": ("hard-10b", None), "shaped-10b": ("hard-10b", "shaped"),
 }
+# The second load of the ten billion rows, a repeat: its files are written and read as the others are, and compared with nothing here.
+SECOND_LOAD = ("hard-10b.second-load", "shaped-10b.second-load")
 # The two ways the reader was started, by the flag it was given, and the arm of the rewrite's runs that each is.
 READERS = {"meta": "keep-no-data", "kept": "defaults"}
 # The rewrite's result lines, as import-trials.py reads them: a line a request, and a line a question and turn.
@@ -68,7 +78,8 @@ def geomean(values):
 
 
 def sample_path(trials, stem):
-    return trials / f"{stem}-siglake.samples.jsonl.gz"
+    stem, dot, which = stem.partition(".")
+    return trials / f"{stem}-siglake{dot}{which}.samples.jsonl.gz"
 
 
 def page_data(directory):
@@ -79,7 +90,7 @@ def page_data(directory):
 
 def questions_of(data, stem):
     """The questions of the page's data that a sample file holds, with what the data says of Siglake over them."""
-    test, chosen = FILES[stem]
+    test, chosen = FILES[stem.partition(".")[0]]
     data = data[test]
     if chosen:
         data = next(s for s in data["sets"] if s["id"] == chosen)
@@ -106,7 +117,7 @@ def one_line(raw, turn, reader, name, answer):
 
 def write(source, trials, runs, data):
     """The sample files from the result lines of the runs named, in the order the questions were asked."""
-    require(set(runs) == set(FILES), f"--write needs a run for each of {', '.join(FILES)}")
+    require(set(runs) in (set(FILES), set(SECOND_LOAD)), f"--write needs a run for each of {', '.join(FILES)}, or for each of {' and '.join(SECOND_LOAD)}")
     label = re.compile(r"(%s)-(%s)-(\d+)" % ("|".join(sorted({re.escape(r) for r in runs.values()}, key=len, reverse=True)), "|".join(READERS)))
     found = {}
     for key, path in RESULTS.items():
