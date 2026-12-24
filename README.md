@@ -101,5 +101,6 @@ Questions are welcome as issues too.
 
 ## Licence
 
-The licence of this repository's own files has not been stated yet. Third-party
-material here keeps its own terms, which [`NOTICE`](NOTICE) lists.
+What is ours here is under the Apache License, Version 2.0: see
+[`LICENSE`](LICENSE). [`NOTICE`](NOTICE) lists what is not ours, with its
+licences.
