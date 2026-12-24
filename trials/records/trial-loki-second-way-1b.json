@@ -1,0 +1,876 @@
+{
+ "what": "The second way with late records run on the billion, beside hard-1b-loki.json and shaped-1b-loki.json and in the place of neither: Loki 3.7.11 as there but with limits_config.shard_streams.time_sharding_enabled false and ingester.max_chunk_age 2400h, the two settings of the ten billion's record (LOKI_TIME_SHARDING=false LOKI_MAX_CHUNK_AGE=2400h bash trials/hard/loki.sh ..., run lt10l-c2-1b-12241443), one m8gd.4xlarge, the same payload, 24 December 2026. One load. Neither page shows its figures as a record; the ten billion's mark settings_changed gives them.",
+ "settings": {
+  "LOKI_TIME_SHARDING": {
+   "in hard-1b-loki.json": "true",
+   "here": "false"
+  },
+  "LOKI_MAX_CHUNK_AGE": {
+   "in hard-1b-loki.json": "336h",
+   "here": "2400h"
+  }
+ },
+ "machine": "m8gd.4xlarge",
+ "region": "us-west-2",
+ "rows": 1000000000,
+ "load": {
+  "visible_seconds": 6490.857199430466,
+  "settled_seconds": 9027.476125717163,
+  "quiet_seconds": 1200,
+  "wall_seconds": 9027.476125717163,
+  "live_splits": 944940,
+  "live_unit": "chunks",
+  "live_bytes": 111564038145,
+  "physical_bytes_including_history": 111564038145,
+  "s3_objects": 945030,
+  "input_files": 100,
+  "input_bytes": 45487836263,
+  "input": "the corpus's rows as OTLP requests (the payload file Siglake's loads are sent: at most 2,000 records a request, zstd), in arrival order through /otlp/v1/logs",
+  "rows_per_second": 154063,
+  "mib_per_second": 6.7,
+  "s3_bytes_after_queries": 111564038145,
+  "s3_objects_after_queries": 945030,
+  "sent_seconds": 6405.516770124435,
+  "otlp_requests": 504567,
+  "otlp_bytes": 822778739070,
+  "otlp_bytes_sent_zstd": 69803538136,
+  "connections": 16,
+  "otlp_mib_per_second": 120.9,
+  "rows_per_second_while_sending": 156115,
+  "otlp_mib_per_second_while_sending": 122.5,
+  "chunk_objects": 944940,
+  "chunk_bytes": 111209345052,
+  "index_objects": 90,
+  "index_bytes": 354693093,
+  "statuses": {
+   "204": 504567
+  },
+  "lines_received": 1000000000.0,
+  "discarded_samples": {},
+  "streams_created": 17458.0,
+  "open_streams_at_most": 15406,
+  "resident_memory_at_most_bytes": 52583477250
+ },
+ "count": {
+  "rows": 1000000000,
+  "how": "Asked as one request with no limit on its time, the count of every row ended Loki at the container's 56 GiB (24 December, 17:20:02 UTC). In 223 pieces of services and weeks that share no row and leave none out it came to 1,000,000,000, every one of the 17,409 services counted (trial-loki-second-way-1b.count-pieces.jsonl.gz, a line a piece).",
+  "requests": 223,
+  "seconds": 2359.7
+ },
+ "sixteen": {
+  "asked": 15,
+  "with_a_figure": 2,
+  "in_the_record": 4,
+  "queries": [
+   {
+    "id": "H01",
+    "name": "all_rows",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H02",
+    "name": "scattered_word",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H03",
+    "name": "clustered_word",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H04",
+    "name": "exact_phrase",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H05",
+    "name": "hot_tenant_scattered",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H06",
+    "name": "archived_hour",
+    "requests": 18,
+    "answers_equal_to_oracle": 0,
+    "status": "failed",
+    "statuses": {
+     "failed": 18
+    },
+    "reason": "in each of the three rounds its cold request took Loki past the container's 56 GiB and the kernel killed it (24 December, 18:43:18, 18:58:10 and 19:36:06 UTC); its warm requests were refused, since Loki was down"
+   },
+   {
+    "id": "H07",
+    "name": "recent_hour",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "status": "passed",
+    "cold_ms": 12857.9,
+    "cold_p95_ms": 13553.5,
+    "warm_ms": 12152.7,
+    "warm_p95_ms": 12630.5,
+    "cold_whole_ms": 12858.0,
+    "warm_whole_ms": 12152.8,
+    "cold_gets": 11243,
+    "cold_bytes": 354977843,
+    "warm_gets": 11243,
+    "warm_bytes": 354977843,
+    "warm_cpu_seconds": 19.094,
+    "ready_seconds": 16.0
+   },
+   {
+    "id": "H08",
+    "name": "archived_tenant_day",
+    "requests": 18,
+    "answers_equal_to_oracle": 0,
+    "status": "failed",
+    "statuses": {
+     "failed": 18
+    },
+    "reason": "in each of the three rounds its cold request took Loki past the container's 56 GiB and the kernel killed it (24 December, 18:45:23, 19:00:12 and 19:38:13 UTC); its warm requests were refused, since Loki was down"
+   },
+   {
+    "id": "H09",
+    "name": "recent_tenant_day",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H10",
+    "name": "historical_backfill",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H11",
+    "name": "last_day_phrase",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "status": "passed",
+    "cold_ms": 35560.1,
+    "cold_p95_ms": 35627.6,
+    "warm_ms": 34874.7,
+    "warm_p95_ms": 35280.1,
+    "cold_whole_ms": 35560.2,
+    "warm_whole_ms": 34874.8,
+    "cold_gets": 15845,
+    "cold_bytes": 759411416,
+    "warm_gets": 15845,
+    "warm_bytes": 759411416,
+    "warm_cpu_seconds": 46.209,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "H12",
+    "name": "long_document_tail",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H13",
+    "name": "absent_word",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H14",
+    "name": "distinct_tenants",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H15",
+    "name": "top_services",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "H16",
+    "name": "latest_25",
+    "status": "unsupported",
+    "reason": "Loki's OTLP endpoint keeps a record's SpanId as the structured metadata span_id and keeps a log attribute named span_id under the same name; 13.5% of the corpus's records carry such an attribute, with a value that is never their SpanId, and for those a query returns the attribute's value (on the ten-million-row table: one of the newest 25 rows), so the answer's SpanIds cannot be read back exactly. The times of the 25 rows were the oracle's"
+   }
+  ]
+ },
+ "shaped": {
+  "asked": 41,
+  "with_a_figure": 8,
+  "in_the_record": 14,
+  "truth": "truth-1b-ascii-words.json.gz",
+  "families": {
+   "count": {
+    "questions": 23,
+    "asked": 23,
+    "equal": 1,
+    "cold_geomean_ms": 1060.9,
+    "warm_geomean_ms": 70.8,
+    "cold_request_geomean_ms": 1060.8,
+    "warm_request_geomean_ms": 70.7
+   },
+   "group_by": {
+    "questions": 8,
+    "asked": 8,
+    "equal": 1,
+    "cold_geomean_ms": 1058.8,
+    "warm_geomean_ms": 58.7,
+    "cold_request_geomean_ms": 1058.6,
+    "warm_request_geomean_ms": 58.6
+   },
+   "recent": {
+    "questions": 10,
+    "asked": 10,
+    "equal": 6,
+    "cold_geomean_ms": 4033.7,
+    "warm_geomean_ms": 2387.7,
+    "cold_request_geomean_ms": 4026.1,
+    "warm_request_geomean_ms": 2373.5
+   },
+   "all": {
+    "questions": 41,
+    "asked": 41,
+    "equal": 8,
+    "cold_geomean_ms": 2888.0,
+    "warm_geomean_ms": 967.9,
+    "cold_request_geomean_ms": 2883.7,
+    "warm_request_geomean_ms": 963.2
+   }
+  },
+  "queries": [
+   {
+    "id": "G01",
+    "name": "a common word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G02",
+    "name": "a middling word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G03",
+    "name": "a rare word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G04",
+    "name": "a word no row holds",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G05",
+    "name": "two common words together",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G06",
+    "name": "a common and a middling word together",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G07",
+    "name": "two middling words together",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G08",
+    "name": "a middling and a rare word together",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G09",
+    "name": "either of two common words",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G10",
+    "name": "any of three middling words",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G11",
+    "name": "any of three rare words",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G12",
+    "name": "the commonest pair of words, as a phrase",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G13",
+    "name": "a middling pair of words, as a phrase",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G14",
+    "name": "four words of one row, as a phrase",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G15",
+    "name": "words that begin like a common word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G16",
+    "name": "words that begin like a middling word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G17",
+    "name": "words that end like a middling word",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G18",
+    "name": "a common word without another",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G19",
+    "name": "either of two words without a third",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G20",
+    "name": "a common word in the last tenth of the time",
+    "family": "count",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G21",
+    "name": "a middling word in a hundredth of the time",
+    "family": "count",
+    "requests": 18,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "error",
+    "statuses": {
+     "error": 18
+    },
+    "reason": "in each of the three rounds its cold request took Loki past the container's 56 GiB and the kernel killed it (24 December, 20:11:47, 20:56:49 and 21:40:23 UTC); its warm requests were refused, since Loki was down"
+   },
+   {
+    "id": "G22",
+    "name": "any of three words in the last tenth of the time",
+    "family": "count",
+    "requests": 6,
+    "answers_equal_to_oracle": 3,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "passed": 3,
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G23",
+    "name": "a middling word in one service",
+    "family": "count",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 1060.9,
+    "cold_p95_ms": 1079.7,
+    "warm_ms": 70.8,
+    "warm_p95_ms": 94.7,
+    "cold_request_ms": 1060.8,
+    "warm_request_ms": 70.7,
+    "cold_request_p95_ms": 1079.6,
+    "warm_request_p95_ms": 94.6,
+    "cold_gets": 631,
+    "cold_bytes": 20633395,
+    "warm_gets": 631,
+    "warm_bytes": 20633395,
+    "warm_cpu_seconds": 0.857,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "G24",
+    "name": "by severity: either of two words",
+    "family": "group_by",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G25",
+    "name": "by service: a middling word",
+    "family": "group_by",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G26",
+    "name": "by scope: a common word, the twenty largest",
+    "family": "group_by",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G27",
+    "name": "by minute: a common word",
+    "family": "group_by",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G28",
+    "name": "by minute: a middling word",
+    "family": "group_by",
+    "requests": 4,
+    "answers_equal_to_oracle": 1,
+    "answers_equal_to_other_truth": 1,
+    "status": "timeout",
+    "statuses": {
+     "passed": 1,
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G29",
+    "name": "by minute: a phrase",
+    "family": "group_by",
+    "requests": 4,
+    "answers_equal_to_oracle": 1,
+    "answers_equal_to_other_truth": 1,
+    "status": "timeout",
+    "statuses": {
+     "passed": 1,
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G30",
+    "name": "by severity and service: either of two common words",
+    "family": "group_by",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G31",
+    "name": "by severity: a common word in one service",
+    "family": "group_by",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 1058.8,
+    "cold_p95_ms": 1090.4,
+    "warm_ms": 58.7,
+    "warm_p95_ms": 71.7,
+    "cold_request_ms": 1058.6,
+    "warm_request_ms": 58.6,
+    "cold_request_p95_ms": 1090.2,
+    "warm_request_p95_ms": 71.6,
+    "cold_gets": 631,
+    "cold_bytes": 20633395,
+    "warm_gets": 631,
+    "warm_bytes": 20633395,
+    "warm_cpu_seconds": 0.745,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "G32",
+    "name": "latest rows with a common word, in the last tenth of the time",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 3147.2,
+    "cold_p95_ms": 3501.9,
+    "warm_ms": 3995.5,
+    "warm_p95_ms": 5999.3,
+    "cold_request_ms": 3145.3,
+    "warm_request_ms": 3993.5,
+    "cold_request_p95_ms": 3500.0,
+    "warm_request_p95_ms": 5997.5,
+    "cold_gets": 2700,
+    "cold_bytes": 55726949,
+    "warm_gets": 2850,
+    "warm_bytes": 55726949,
+    "warm_cpu_seconds": 57.121,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "G33",
+    "name": "latest rows with a middling word",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 18103.3,
+    "cold_p95_ms": 27076.7,
+    "warm_ms": 7992.4,
+    "warm_p95_ms": 40394.8,
+    "cold_request_ms": 18100.9,
+    "warm_request_ms": 7990.3,
+    "cold_request_p95_ms": 27074.0,
+    "warm_request_p95_ms": 40392.5,
+    "cold_gets": 5350,
+    "cold_bytes": 111725003,
+    "warm_gets": 5350,
+    "warm_bytes": 111725003,
+    "warm_cpu_seconds": 112.256,
+    "ready_seconds": 16.2
+   },
+   {
+    "id": "G34",
+    "name": "latest rows with a rare word",
+    "family": "recent",
+    "requests": 3,
+    "answers_equal_to_oracle": 0,
+    "answers_equal_to_other_truth": 0,
+    "status": "timeout",
+    "statuses": {
+     "timeout": 3
+    }
+   },
+   {
+    "id": "G35",
+    "name": "latest rows with a phrase",
+    "family": "recent",
+    "requests": 13,
+    "answers_equal_to_oracle": 12,
+    "answers_equal_to_other_truth": 12,
+    "status": "timeout",
+    "statuses": {
+     "passed": 12,
+     "timeout": 1
+    }
+   },
+   {
+    "id": "G36",
+    "name": "latest rows with words that begin alike",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 24602.5,
+    "cold_p95_ms": 28796.2,
+    "warm_ms": 5851.4,
+    "warm_p95_ms": 43087.1,
+    "cold_request_ms": 24600.0,
+    "warm_request_ms": 5849.3,
+    "cold_request_p95_ms": 28793.1,
+    "warm_request_p95_ms": 43085.0,
+    "cold_gets": 4849,
+    "cold_bytes": 96087924,
+    "warm_gets": 4799,
+    "warm_bytes": 96087924,
+    "warm_cpu_seconds": 76.357,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "G37",
+    "name": "latest rows with any of three words, in the last tenth of the time",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 4359.3,
+    "cold_p95_ms": 4909.5,
+    "warm_ms": 4387.1,
+    "warm_p95_ms": 6767.3,
+    "cold_request_ms": 4356.9,
+    "warm_request_ms": 4384.3,
+    "cold_request_p95_ms": 4906.9,
+    "warm_request_p95_ms": 6765.4,
+    "cold_gets": 4999,
+    "cold_bytes": 98144224,
+    "warm_gets": 4950,
+    "warm_bytes": 98144224,
+    "warm_cpu_seconds": 59.094,
+    "ready_seconds": 16.1
+   },
+   {
+    "id": "G38",
+    "name": "latest rows of one service, in the last tenth of the time",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 204.3,
+    "cold_p95_ms": 223.2,
+    "warm_ms": 62.9,
+    "warm_p95_ms": 67.4,
+    "cold_request_ms": 202.3,
+    "warm_request_ms": 60.8,
+    "cold_request_p95_ms": 221.2,
+    "warm_request_p95_ms": 65.4,
+    "cold_gets": 12,
+    "cold_bytes": 300231,
+    "warm_gets": 12,
+    "warm_bytes": 300231,
+    "warm_cpu_seconds": 0.087,
+    "ready_seconds": 16.2
+   },
+   {
+    "id": "G39",
+    "name": "any hundred rows with a common word, in the last tenth of the time",
+    "family": "recent",
+    "requests": 18,
+    "answers_equal_to_oracle": 18,
+    "answers_equal_to_other_truth": 18,
+    "status": "passed",
+    "cold_ms": 3450.6,
+    "cold_p95_ms": 6890.1,
+    "warm_ms": 3594.1,
+    "warm_p95_ms": 4683.3,
+    "cold_request_ms": 3450.0,
+    "warm_request_ms": 3593.4,
+    "cold_request_p95_ms": 6889.4,
+    "warm_request_p95_ms": 4682.5,
+    "cold_gets": 2700,
+    "cold_bytes": 55726949,
+    "warm_gets": 2750,
+    "warm_bytes": 55726949,
+    "warm_cpu_seconds": 52.834,
+    "ready_seconds": 16.2
+   },
+   {
+    "id": "G40",
+    "name": "any hundred rows with a middling word",
+    "family": "recent",
+    "requests": 13,
+    "answers_equal_to_oracle": 12,
+    "answers_equal_to_other_truth": 12,
+    "status": "timeout",
+    "statuses": {
+     "passed": 12,
+     "timeout": 1
+    }
+   },
+   {
+    "id": "G41",
+    "name": "any hundred rows with a phrase",
+    "family": "recent",
+    "requests": 8,
+    "answers_equal_to_oracle": 6,
+    "answers_equal_to_other_truth": 6,
+    "status": "timeout",
+    "statuses": {
+     "passed": 6,
+     "timeout": 2
+    }
+   }
+  ]
+ }
+}

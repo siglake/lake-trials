@@ -9,9 +9,10 @@ keeps the forms of the engines named in ENGINES and of no other.
 
 Quickwit is asked the sixteen operations through its Elasticsearch-compatible
 API by the harness's adapter for that API
-(`bench/hippodrome_stress/scale_query_adapters.py`), which ops.py does not
-print. Its requests are taken by calling that adapter with a sender that
-keeps what it is given, and they are kept under Quickwit's name alone.
+(`bench/hippodrome_stress/scale_query_adapters.py`). ops.py prints them too,
+since 24 December 2026; here they are taken, as before, by calling that adapter
+with a sender that keeps what it is given, and they are kept under Quickwit's
+name alone.
 
     python3 web/scripts/collect_engine_queries.py --trials trials
     python3 web/scripts/collect_engine_queries.py --trials trials --check

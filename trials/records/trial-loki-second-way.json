@@ -1,5 +1,5 @@
 {
- "what": "The second way with late records, checked and not run on the billion: Loki 3.7.11 as in hard-1b-loki.json but with limits_config.shard_streams.time_sharding_enabled false and ingester.max_chunk_age 2400h (LOKI_TIME_SHARDING=false LOKI_MAX_CHUNK_AGE=2400h LOKI_SPLIT=168h bash trials/hard/loki.sh ...), the same machine, 19 December 2026.",
+ "what": "The second way with late records, checked on smaller tables on 19 December 2026 and run on the billion on 24 December (trial-loki-second-way-1b.json). The checks: Loki 3.7.11 as in hard-1b-loki.json but with limits_config.shard_streams.time_sharding_enabled false and ingester.max_chunk_age 2400h (LOKI_TIME_SHARDING=false LOKI_MAX_CHUNK_AGE=2400h LOKI_SPLIT=168h bash trials/hard/loki.sh ...), the same machine, 19 December 2026.",
  "fifty_million_rows": {
   "rows": "the first 50,000,000 rows of the billion's payload file (LOAD_ROWS=50000000)",
   "load": {

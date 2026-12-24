@@ -2,12 +2,10 @@
 
 Log, trace and metric tests of database engines over object storage: the
 records of the runs, the scripts that most of them were made with, and the
-pages that show them. This repository is the project's home, and two sites are
-built from it:
-
-- https://trials.limnion.ai, the Lake Trials page, from `lake-trials/`
-- https://benchmarks.siglake.dev, a page for each test with its records, from
-  `web/`
+pages that show them. This repository is the project's home. It holds what
+https://trials.limnion.ai shows: the Lake Trials page is in `lake-trials/`, and
+the records of our runs on it are in `trials/records/`. `web/` holds the sources
+of the per-test pages shown at https://benchmarks.siglake.dev.
 
 Limnion makes Siglake, one of the engines measured. Limnion also wrote the
 generators of the hard log corpus and the metric corpus, the converter that

@@ -541,8 +541,8 @@ Without a figure, 27:
 ### The other documented way with late records, checked
 
 No time sharding and `ingester.max_chunk_age` 2400h (one stream a service and
-an out-of-order window of 50 days), on the same machine, 19 December. Not run
-on the billion.
+an out-of-order window of 50 days), on the same machine, 19 December. It was
+run on the billion on 24 December, which is the next part.
 
 | | The record's way (week buckets) | The other way |
 | --- | ---: | ---: |
@@ -563,7 +563,47 @@ ninety days, the other way's answers were equal for 15 of the 15
 operations asked and 41 of the 41 shaped questions; its chunks span
 568.3 hours on average (the record's billion: 67.1), and its count of
 every row read 21,002,674 lines for the table's 10,000,000 in 25.4 s.
-What it does on the billion is not known.
+
+### The other way, run on the billion
+
+On 24 December 2026, after the ten billion rows had been loaded this way: the
+same payload, machine type, image and memory as the record's, loaded once and
+asked both sets by the same rule. It stands beside the record and not in its
+place, and neither page shows it as a record.
+
+By its own default Loki stops taking writes when the disk of its write-ahead
+log is 90% full (`ingester.wal-disk-full-threshold`), and ours still held the
+ten billion's files: an earlier start ended so after 63,880,720 rows, by our
+placing of files. In the run told here the payload lay on the machine's other
+disk, and the disk Loki wrote to was 78 to 87% full while the rows were sent.
+
+| | The record's way (week buckets) | The other way |
+| --- | ---: | ---: |
+| sending, s | 12,737 | 6,406 |
+| every row searchable after, s | 12,847 | 6,491 |
+| rows/s | 77,837 | 154,063 |
+| MiB/s of OTLP | 61.1 | 120.9 |
+| stored, bytes | 113,638,487,349 | 111,564,038,145 |
+| chunks | 1,093,807 | 944,940 |
+| rows counted | 1,000,000,000 | 1,000,000,000 |
+| of the 15 operations asked, with a figure | 4 | 2 |
+| of the 41 shaped questions, with a figure | 14 | 8 |
+
+Every answer that came within the 60 s is the truth's. `archived_hour`,
+`archived_tenant_day` and G21 have figures in the record and none here: in each
+of the three rounds the cold request took Loki past the container's 56 GiB and
+the kernel killed it. So did the count of every row asked as one request, which
+the record's way answered, and the rows were counted in 223 pieces. G28, G29,
+G35, G40 and G41 have figures in the record too, and here at least one request
+of each had no reply within the 60 s.
+
+| File | What it is |
+| --- | --- |
+| `trial-loki-second-way-1b.json` | the load, the count, and a line for each question of both sets |
+| `trial-loki-second-way-1b.samples.jsonl.gz`, `.shaped.samples.jsonl.gz` | every request of the sixteen, and of the forty-one |
+| `trial-loki-second-way-1b.count-pieces.jsonl.gz` | the count of every row, a line a piece |
+| `trial-loki-second-way-1b.environment.txt`, `.loki.yaml` | the settings `loki.sh` ran with, and Loki's configuration as the container read it; its comment that this way was not run on the billion was written before this run |
+| `trial-loki-second-way-1b.send-log.txt`, `.load-watch.txt` | the sender's progress, and a line a minute of Loki during the load |
 
 ### The ten-million-row table
 
@@ -601,12 +641,15 @@ Four engines have their records at this size here. A record
   shaped questions have: the others had no reply within the rule's 60 s, or
   took Loki past the memory limit of its container, and the record says which.
   Its own count of its rows is 9,999,999,927, 73 short of the ten billion it
-  was sent and accepted, which is not explained and is the third mark of its
-  record (`hard-10b-loki.count-pieces.jsonl.gz` is how they were counted). The
-  likely reason, which is not proven for these rows, is in the record's note
-  on the count: by SearchBench's README Loki "deduplicates samples across
-  chunks by line hash and ignores metadata", and the corpus has rows alike in
-  time, service and text.
+  was sent and accepted, which is explained in part and is the third mark of
+  its record (`hard-10b-loki.count-pieces.jsonl.gz` is how they were counted).
+  The corpus has rows alike in time, service and text. For one such pair, sent
+  far apart, it is shown that Loki holds both rows and its count leaves one
+  out; for the other three rows missing outside the hot service, both rows of a
+  pair sent far apart were seen in the table; for the hot service's 69 it is
+  inferred. `hard-10b-loki.rows-alike.jsonl` has the twenty requests this rests
+  on, a line each, and the record's note on the count says what Loki's source
+  does.
 
 What follows is of Quickwit's run alone. The figures of the others are in
 their records, whose notes tell each run.
@@ -966,10 +1009,11 @@ names above.
 
 - At ten billion rows OpenSearch has no record yet: on 24 December 2026 its
   run there was still merging its shards.
-- Loki was run once at a billion rows, in one of the two ways its
-  documentation gives for late records, and once to its end at ten billion, in
-  the other. Larger chunks, a chunk cache beyond its default and a deployment
-  of more than one process, which its bloom filters need, were not tried.
+- Loki's record at a billion rows is of one of the two ways its documentation
+  gives for late records, and its record at ten billion of the other, which
+  was also run on the billion (above). Each was run to its end once. Larger
+  chunks, a chunk cache beyond its default and a deployment of more than one
+  process, which its bloom filters need, were not tried.
 - Asked more than once by one clock, and so saying something of how much a
   run varies: the sixteen of DuckDB, OpenSearch and Quickwit at a billion rows
   (the keys that end in `_whole_ms` beside those that end in

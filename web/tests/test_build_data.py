@@ -279,6 +279,10 @@ class TheOtherEnginesOfTheHardLogTest(unittest.TestCase):
         self.assertEqual([(mark["kind"], mark["load_ranked"]) for mark in record["marked"]], [("settings_changed", True), ("own_configuration", True), ("count_not_equal", True)])
         self.assertEqual(record["marked"][0]["earlier_attempt"]["path"], "trials/records/attempt-10b-loki-time-sharding.json")
         self.assertIn("9,999,999,927", record["marked"][2]["text"])
+        # The count is explained in part, and the words say which part: one row shown, three seen, sixty-nine inferred, in that order.
+        self.assertTrue(record["marked"][2]["line"].endswith("73 short of the 10,000,000,000 it was sent, which is explained in part"))
+        self.assertRegex(record["marked"][2]["why"], r"^Explained in part\. Shown, for one of the 73 rows: .* Seen, for the other three .* Inferred, for the hot service's 69: ")
+        self.assertNotIn("not explained", record["marked"][2]["text"].lower())
         self.assertEqual((round(record["load"]["per_s"]), record["stored"]["bytes"]), (143032, 1070481786839))
         # None of the sixteen has a figure, and six of the forty-one have.
         self.assertEqual([record["sets"][kind]["latency"]["asked"] for kind in ("operations", "shaped")], [0, 6])
@@ -490,7 +494,9 @@ class RecordsWithAMark(unittest.TestCase):
 
     def test_a_mark_the_records_reader_refuses_is_refused_with_its_words(self):
         for engine, change, said in (("loki", {"settings_changed": {**SETTINGS_CHANGED, "earlier_attempt": "attempt-10b-loki-nowhere.json"}}, "which is not beside the record"),
-                                     ("loki", {"changed_settings": SETTINGS_CHANGED}, "changed_settings, which this program does not know")):
+                                     ("loki", {"changed_settings": SETTINGS_CHANGED}, "changed_settings, which this program does not know"),
+                                     ("loki", {"count_not_equal": {"rows_sent": 1000000000, "rows_counted": 999999999, "counted_how": "a made-up way", "explained": "partly", "why": "a made-up reason"}},
+                                      "does not say whether the difference is explained: true, false or \"in part\", and it has 'partly'")):
             with tempfile.TemporaryDirectory() as root:
                 tree = a_records_tree(root, **{"hard__1b__" + engine: lambda record: record.update(change)})
                 with self.assertRaisesRegex(build_data.Refused, said):

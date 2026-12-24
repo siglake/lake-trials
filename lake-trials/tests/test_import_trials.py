@@ -376,6 +376,9 @@ class AMarkedRecord(unittest.TestCase):
         self.assertIn("does not count every row it was sent", mark["reading"])
         over, = marked_block(count_not_equal={**COUNT, "rows_counted": ROWS + 1200, "explained": True})["marks"]
         self.assertEqual((over["line"], over["why"]), (f"it failed the check of its row count, 1,200 over the {ROWS:,} it was sent", "The three rows were not looked for."))
+        part, = marked_block(count_not_equal={**COUNT, "explained": "in part", "why": "one of the three was found."})["marks"]
+        self.assertEqual((part["line"], part["why"]), (f"it failed the check of its row count, 3 short of the {ROWS:,} it was sent, which is explained in part",
+                                                       "Explained in part. One of the three was found."))
         # It says another thing of a record than changed settings do, and stands beside them.
         self.assertEqual([mark["kind"] for mark in marked_block(settings_changed=SETTINGS, count_not_equal=COUNT)["marks"]], ["settings_changed", "count_not_equal"])
 
@@ -433,7 +436,9 @@ class AMarkedRecord(unittest.TestCase):
                 ("load_machine_changed", {"load_settings_changed": "the limit"}, "as a list of lines"),
                 ("count_not_equal", {"rows_counted": "most"}, "rows counted"),
                 ("count_not_equal", {"counted_how": ""}, "does not say counted_how in words"),
-                ("count_not_equal", {"explained": "no"}, "does not say whether the difference is explained")):
+                # A word that is none of the three is refused, and is read neither as explained nor as not.
+                *(("count_not_equal", {"explained": other}, "does not say whether the difference is explained: true, false or \"in part\", and it has ")
+                  for other in ("no", "yes", "partly", "In part", "", None, 0, 1, ["in part"]))):
             with self.subTest(kind=kind, change=change), self.assertRaisesRegex(ValueError, said):
                 marked_block(**{kind: {**MARKS[kind], **change}})
 

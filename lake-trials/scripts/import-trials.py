@@ -191,7 +191,8 @@ RECORD_KEYS = {"source", "protocol", "engine", "machine", "region", "rows", "loa
 #   load_disk_added        the table was made on the test's machine with a disk added to it. The load's time and rates are shown
 #                          and not ranked, by the same rule; the stored size and the questions are ranked.
 #   count_not_equal        the engine took every row and its own count of them is another number. The figures are shown
-#                          and ranked, and the record says that it failed this check, and why or that it is not explained.
+#                          and ranked, and the record says that it failed this check, and why, or that it is explained in part
+#                          only (the record's words say which part is which) or not at all.
 MARKS = {
     "settings_apart": ("apart_from", "settings", "means", "why"),
     "settings_changed": ("settings", "means", "why", "earlier_attempt", "earlier_records"),
@@ -204,6 +205,8 @@ MARKS = {
 }
 # The record of an attempt that did not complete, beside its engine's record and outside the names of the tests' records.
 ATTEMPT = re.compile(r"attempt-[a-z0-9]+(?:-[a-z0-9]+)+\.json")
+# What `explained` of count_not_equal can be, each with what it adds to the mark's line and what it puts before the reason.
+EXPLAINED = {True: ("", ""), "in part": (", which is explained in part", "Explained in part. "), False: (", which is not explained", "Not explained. ")}
 OWNED = re.compile(r"(?:%s)(?:-%s)?-[0-9a-f]{16}\.(?:json|csv)" % ("|".join(re.escape(t["id"]) for t in TESTS), SECOND_SET))
 # Strings that must never reach a public file: infrastructure identifiers and private paths.
 PRIVATE = re.compile(r"\d{12}|/home/|s3://|arn:aws|amazonaws|\bip-\d+-\d+", re.IGNORECASE)
@@ -617,12 +620,15 @@ def marks_of(key, record, operations, files):
             sent, counted = (number(held[name], name.replace("_", " "), integral=True) for name in ("rows_sent", "rows_counted"))
             require(sent == record["rows"], f"{key}: its mark {mark} is of {sent:,} rows sent, and its record is of {record['rows']:,}")
             require(counted != sent, f"{key}: its mark {mark} says the count is not equal, and it is")
-            require(isinstance(held["explained"], bool), f"{key}: its mark {mark} does not say whether the difference is explained")
+            explained = held["explained"]
+            require(isinstance(explained, bool) or explained == "in part",
+                    f"{key}: its mark {mark} does not say whether the difference is explained: true, false or \"in part\", and it has {explained!r}")
+            aside, before = EXPLAINED[explained]
             apart = f"{abs(sent - counted):,} {'short of' if counted < sent else 'over'}"
             block.update({
-                "line": f"it failed the check of its row count, {apart} the {sent:,} it was sent" + ("" if held["explained"] else ", which is not explained"),
+                "line": f"it failed the check of its row count, {apart} the {sent:,} it was sent" + aside,
                 "differs": [f"It was sent {sent:,} rows and accepted every one, and its own count of them is {counted:,}.", sentence(words("counted_how"))],
-                "why": ("" if held["explained"] else "Not explained. ") + sentence(words("why")),
+                "why": before + sentence(words("why")),
                 "reading": stands.replace("are ranked", "are shown and ranked") + "They are figures of a table that does not count every row it was sent."})
         elif mark == "load_disk_added":
             block.update({

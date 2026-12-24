@@ -607,7 +607,8 @@ container read (`hard-1b-loki.loki.yaml`), the sender's log
 (`hard-1b-loki.send-log.txt`) and a line a minute of Loki during the load
 (`hard-1b-loki.load-watch.txt`). At ten billion rows there is a fourth,
 `hard-10b-loki.count-pieces.jsonl.gz`: the count of every row, which Loki was
-asked for in pieces, a line a piece.
+asked for in pieces, a line a piece. A fifth, `hard-10b-loki.rows-alike.jsonl`,
+has the twenty requests that were asked about the rows this count leaves out.
 
 What this tree's own runs wrote is in `records/`, with a note of what was and
 was not run: [`records/README.md`](records/README.md).

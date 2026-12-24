@@ -78,9 +78,10 @@ ingester:
   # 2. A larger max_chunk_age alone: 2400h is an out-of-order window of 50
   #    days and one stream a service (LOKI_MAX_CHUNK_AGE=2400h
   #    LOKI_TIME_SHARDING=false). Checked on ten million and on fifty million
-  #    rows and not run on the billion. A late record then widens the chunk
-  #    that is open: on the ten-million-row table a chunk spans 568 hours on
-  #    average, where the first way's billion spans 67 within its week.
+  #    rows, then run on ten billion and on the billion (trials/records). A
+  #    late record then widens the chunk that is open: on the ten-million-row
+  #    table a chunk spans 568 hours on average, where the first way's billion
+  #    spans 67 within its week.
   max_chunk_age: @MAX_CHUNK_AGE@
   wal:
     enabled: true
