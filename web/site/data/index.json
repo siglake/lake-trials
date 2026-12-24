@@ -1,0 +1,354 @@
+{
+ "schema": 1,
+ "site": {
+  "title": "Siglake benchmarks",
+  "maker": {
+   "name": "Limnion",
+   "href": "https://limnion.ai/",
+   "line": "which makes Siglake",
+   "about": [
+    "Limnion makes Siglake, one of the engines measured here. It wrote the hard log corpus and the metrics corpus, the converter that makes spans of the agent-trace corpus, and the programs that ask those three their questions. ClickHouse, OpenSearch, DuckDB and Quickwit are loaded and started on the hard log corpus by SearchBench's adapters. Siglake was developed against the hard log corpus and against Hippodrome's public rows and queries, and its release 1.0.1 was changed after what 1.0.0 did on the trace and metric tests; its changelog says how. Before the runs shown, earlier builds had loaded Hippodrome's billion rows 82 times, the hard log corpus's billion 99 times and its ten billion 15 times. No other engine was developed against the hard log corpus.",
+    "The other engines were set up and run by Limnion, with the settings that their records name, except on Hippodrome, where that is so of Quickwit alone and the figures of the others are those their publisher released. We have not asked their makers to review these runs."
+   ]
+  },
+  "about": "Measurements of Siglake and of other engines on telemetry kept in object storage: what each took in, what it stored, and how long each question took, cold and warm. Every measurement is read from the record of a run, and none is estimated, scaled or carried over from another test. The costs are worked out from the measurements: at list prices, and for a billion rows whatever the size of the run.",
+  "repository": "https://github.com/siglake/lake-trials",
+  "product": "https://github.com/siglake/siglake",
+  "docs": "https://docs.siglake.dev/"
+ },
+ "terms": {
+  "cold": "The first request to an engine just started, after the machine's page cache is dropped.",
+  "warm": "The same request repeated without a restart. What a store keeps between requests differs, and an engine's row says where its repeats are another measure. In the Hippodrome and hard log tests Siglake's warm requests run with its data caches off: nothing of a file's rows or index terms is kept between requests, while file metadata is. In the agent-trace and metrics tests its reader is on its defaults and keeps what it has read: its warm time there has no place beside that of a store that reads again.",
+  "cached": "The request repeated with every cache a Siglake reader keeps by default. Only Siglake has this figure, so it is shown apart and never ranked beside another engine's warm figure.",
+  "rate": "A load rate is given in the test's own unit a second and in MiB/s of the same data as uncompressed OTLP protobuf. A MiB is 1,048,576 bytes. Every engine in a test loaded the same data, so the two units give the same ratios.",
+  "mean": "A figure over several questions is the geometric mean of each question's median. It is ranked only among engines that answered the same questions.",
+  "reads": "Requests and bytes asked of the object store while a question is answered. A megabyte here is a million bytes.",
+  "right": "An answer is right when it equals the test's reference answer, which is made from the corpus itself. In the agent-trace and the metrics tests DuckDB makes it, and DuckDB is also a store under test there: each of those tests says how. A question that an engine's own language has no way to say is shown as cannot be said: it is no wrong answer, it has no time, and it is in no mean.",
+  "mark": "An asterisk beside an engine's name. An engine has one record of a test at a size. Where that record was made with something other than the test's published rule, the engine's defaults, its adapter's settings or its earlier ones, its name carries the asterisk wherever a figure of it stands, and what differed is said as the record states it.",
+  "cost": "Arithmetic on list prices, not a bill and not a ranking: the seconds of a record's load, to the end its row names and not what its engine did after it, times the on-demand price of the one machine the load ran on, and its stored bytes times the object store's first-tier price for a month, each for a billion of the test's unit. That is all it holds, for every engine alike. Not in it: the object store's requests, any engine's licence or support price, staff time, data transfer and idle capacity."
+ },
+ "origins": {
+  "own": {
+   "short": "Siglake's run",
+   "label": "Siglake's own run of its release"
+  },
+  "trial": {
+   "short": "Run here",
+   "label": "A run of ours, not a result from the engine's publisher"
+  },
+  "published": {
+   "short": "As published",
+   "label": "Published by the benchmark's publisher, not run here"
+  },
+  "build": {
+   "short": "Siglake's run",
+   "label": "Siglake's own run of a build that is not a release"
+  }
+ },
+ "prices": {
+  "read": "2026-12-23",
+  "from": "AWS Price List, read with `aws pricing get-products`",
+  "machines": [
+   {
+    "instance": "m8gd.4xlarge",
+    "region": "us-west-2",
+    "usd_per_hour": 0.92256,
+    "description": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+    "terms": "on demand, Linux, shared tenancy",
+    "sku": "3XPWWP8P2YEWEMX7",
+    "list_version": "20261222214950"
+   },
+   {
+    "instance": "m8gd.4xlarge",
+    "region": "us-east-1",
+    "usd_per_hour": 0.92256,
+    "description": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+    "terms": "on demand, Linux, shared tenancy",
+    "sku": "J8GBTZ9VW7KSKEU2",
+    "list_version": "20261222214950"
+   },
+   {
+    "instance": "m9gd.4xlarge",
+    "region": "us-west-2",
+    "usd_per_hour": 1.0056,
+    "description": "$1.0056 per On Demand Linux m9gd.4xlarge Instance Hour",
+    "terms": "on demand, Linux, shared tenancy",
+    "sku": "CFCCVPDVK4EYYRA8",
+    "list_version": "20261222214950"
+   },
+   {
+    "instance": "r8gd.8xlarge",
+    "region": "us-west-2",
+    "usd_per_hour": 2.35136,
+    "description": "$2.35136 per On Demand Linux r8gd.8xlarge Instance Hour",
+    "terms": "on demand, Linux, shared tenancy",
+    "sku": "NHX57N9ZVQEN8PJU",
+    "list_version": "20261222214950"
+   }
+  ],
+  "storage": [
+   {
+    "store": "Amazon S3 Standard",
+    "region": "us-west-2",
+    "usd_per_gb_month": 0.023,
+    "description": "$0.023 per GB - first 50 TB / month of storage used",
+    "tier_gb": [
+     0,
+     51200
+    ],
+    "sku": "Z3FQZG73HYSPVABR",
+    "list_version": "20261214230727"
+   },
+   {
+    "store": "Amazon S3 Standard",
+    "region": "us-east-1",
+    "usd_per_gb_month": 0.023,
+    "description": "$0.023 per GB - first 50 TB / month of storage used",
+    "tier_gb": [
+     0,
+     51200
+    ],
+    "sku": "WP9ANXZGBYYSGJEA",
+    "list_version": "20261214230727"
+   }
+  ],
+  "gb_bytes": 1073741824,
+  "gb": "A GB of the price list is taken as 2^30 bytes: its first 50 TB is 51,200 GB.",
+  "left_out": "Left out: requests, transfer, the write-ahead log's volume and any volume added to a machine for a load, compaction and query machines, and any discount."
+ },
+ "engines": [
+  {
+   "id": "siglake",
+   "name": "Siglake",
+   "ours": true
+  },
+  {
+   "id": "quickwit-oss",
+   "name": "Quickwit",
+   "ours": false
+  },
+  {
+   "id": "datadog-byoc",
+   "name": "Datadog BYOC",
+   "ours": false
+  },
+  {
+   "id": "clickhouse",
+   "name": "ClickHouse",
+   "ours": false
+  },
+  {
+   "id": "opensearch",
+   "name": "OpenSearch",
+   "ours": false
+  },
+  {
+   "id": "duckdb",
+   "name": "DuckDB",
+   "ours": false
+  },
+  {
+   "id": "loki",
+   "name": "Loki",
+   "ours": false
+  },
+  {
+   "id": "tempo",
+   "name": "Tempo",
+   "ours": false
+  },
+  {
+   "id": "mimir",
+   "name": "Mimir",
+   "ours": false
+  }
+ ],
+ "tests": [
+  {
+   "id": "hippodrome",
+   "key": "1",
+   "name": "Hippodrome",
+   "signal": "logs",
+   "unit": {
+    "one": "row",
+    "many": "rows"
+   },
+   "summary": "Datadog's public Hippodrome workload: 57 queries over one billion OpenTelemetry log rows.",
+   "file": "data/hippodrome.json",
+   "sizes": [
+    {
+     "id": "1b",
+     "key": "1",
+     "short": "1B",
+     "label": "1 billion rows",
+     "records": 6,
+     "engines": [
+      "clickhouse",
+      "datadog-byoc",
+      "duckdb",
+      "opensearch",
+      "quickwit-oss",
+      "siglake"
+     ]
+    }
+   ],
+   "sets": [
+    {
+     "id": "queries",
+     "label": "57 queries",
+     "count": 57
+    }
+   ],
+   "measured": true
+  },
+  {
+   "id": "hard-logs",
+   "key": "2",
+   "name": "Hard log corpus",
+   "signal": "logs",
+   "unit": {
+    "one": "row",
+    "many": "rows"
+   },
+   "summary": "Ninety days of logs that arrive late, from thousands of tenants and services, at one billion and ten billion rows.",
+   "file": "data/hard-logs.json",
+   "sizes": [
+    {
+     "id": "1b",
+     "key": "1",
+     "short": "1B",
+     "label": "1 billion rows",
+     "records": 6,
+     "engines": [
+      "clickhouse",
+      "duckdb",
+      "loki",
+      "opensearch",
+      "quickwit-oss",
+      "siglake"
+     ]
+    },
+    {
+     "id": "10b",
+     "key": "2",
+     "short": "10B",
+     "label": "10 billion rows",
+     "records": 5,
+     "engines": [
+      "clickhouse",
+      "duckdb",
+      "loki",
+      "quickwit-oss",
+      "siglake"
+     ]
+    }
+   ],
+   "sets": [
+    {
+     "id": "operations",
+     "label": "16 operations",
+     "count": 16
+    },
+    {
+     "id": "shaped",
+     "label": "41 queries",
+     "count": 41
+    }
+   ],
+   "measured": true
+  },
+  {
+   "id": "agent-traces",
+   "key": "3",
+   "name": "Agent traces",
+   "signal": "traces",
+   "unit": {
+    "one": "span",
+    "many": "spans"
+   },
+   "summary": "Real runs of coding agents as OpenTelemetry traces, where every call to the model carries the conversation so far.",
+   "file": "data/agent-traces.json",
+   "sizes": [
+    {
+     "id": "4-256",
+     "key": "1",
+     "short": "4/256",
+     "label": "The small tier (4/256 of the runs)",
+     "records": 5,
+     "engines": [
+      "clickhouse",
+      "duckdb",
+      "siglake",
+      "tempo"
+     ]
+    },
+    {
+     "id": "32-256",
+     "key": "2",
+     "short": "32/256",
+     "label": "The large tier (32/256 of the runs)",
+     "records": 5,
+     "engines": [
+      "clickhouse",
+      "duckdb",
+      "siglake",
+      "tempo"
+     ]
+    }
+   ],
+   "sets": [
+    {
+     "id": "questions",
+     "label": "20 questions",
+     "count": 20
+    }
+   ],
+   "measured": true
+  },
+  {
+   "id": "hard-metrics",
+   "key": "4",
+   "name": "Hard metrics",
+   "signal": "metrics",
+   "unit": {
+    "one": "point",
+    "many": "points"
+   },
+   "summary": "A Kubernetes fleet's metrics over OTLP: series that die, counters that reset, histograms with many series, and collectors that send late.",
+   "file": "data/hard-metrics.json",
+   "sizes": [
+    {
+     "id": "1b",
+     "key": "1",
+     "short": "1B",
+     "label": "1 billion points over 7 days",
+     "records": 8,
+     "engines": [
+      "clickhouse",
+      "duckdb",
+      "mimir",
+      "siglake"
+     ]
+    },
+    {
+     "id": "10b",
+     "key": "2",
+     "short": "10B",
+     "label": "10 billion points over 14 days",
+     "records": 2,
+     "engines": [
+      "siglake"
+     ]
+    }
+   ],
+   "sets": [
+    {
+     "id": "questions",
+     "label": "18 questions",
+     "count": 18
+    }
+   ],
+   "measured": true
+  }
+ ]
+}

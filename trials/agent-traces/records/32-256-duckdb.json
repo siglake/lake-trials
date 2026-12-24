@@ -1,0 +1,1779 @@
+{
+ "source": "siglake-benchmarks trials/agent-traces (run tc1-dk-32-256, 2026-12-19): DuckDB 2.0.1 answering from a sorted Parquet table in S3 that it wrote itself from the Parquet rendering of the spans of the 32/256 tier; no OTLP was sent to it",
+ "protocol": "Each question: the reader stopped, the host page cache dropped, the reader started and ready, then one cold request and 5 warm ones; 3 rounds, the order of the questions turned from round to round. A request has 60 seconds from when it is sent. Medians of the 3 cold and of the 15 warm requests; every answer is compared with the truth.",
+ "engine": "DuckDB 2.0.1 over Parquet in S3",
+ "machine": "m9gd.4xlarge",
+ "tier": "32/256",
+ "rows": 16165160,
+ "runs": 142442,
+ "corpus": {
+  "dataset": {
+   "dataset": "nvidia/Open-SWE-Traces",
+   "revision": "ff9795fd83e47a856aacbbe8c3775ba5ec3100c8",
+   "license": "cc-by-4.0"
+  },
+  "made": {
+   "version": "1",
+   "select": "32/256",
+   "carry": "whole",
+   "days": 11.25,
+   "slice_days": 1.0,
+   "base_us": 1788220800000000,
+   "trajectories": 142442,
+   "spans": 16165160
+  },
+  "facts": {
+   "spans": {
+    "chat": 7806076,
+    "execute_tool": 8216642,
+    "invoke_agent": 142442
+   },
+   "runs_by_agent": {
+    "claude-code": 16770,
+    "mini-swe-agent": 38075,
+    "opencode": 17189,
+    "openhands": 35128,
+    "swe-agent": 35280
+   },
+   "runs_by_model": {
+    "DeepSeek-V4-Flash-0731": 6174,
+    "MiniMax-M2.5": 11439,
+    "Qwen3.5-122B-A10B": 7532,
+    "Qwen3.6-27B": 26623,
+    "Qwen3.8-27B": 29479,
+    "Qwen3.8-Flash-Next": 61195
+   },
+   "tool_calls_with_exit_code": 3433174,
+   "tool_calls_failed": 293430,
+   "runs": 142442,
+   "spans_in_all": 16165160,
+   "first_start": "2026-09-01T00:00:10.321799Z",
+   "last_end": "2026-09-12T06:40:35.788364Z"
+  },
+  "spans_parquet": {
+   "files": 5776,
+   "bytes": 26567305170
+  },
+  "requests": {
+   "requests": 254854,
+   "spans": 16165160,
+   "raw": 1043975362220,
+   "sent": 154761843410,
+   "alone_over": 0,
+   "raw_bytes_a_request": {
+    "median": 4121133,
+    "p99": 4193682,
+    "largest": 4194304
+   },
+   "sent_bytes_a_request": {
+    "median": 609539,
+    "p99": 741431,
+    "largest": 831118
+   },
+   "spans_a_request": {
+    "median": 63,
+    "p99": 89,
+    "largest": 186
+   },
+   "alone_over_largest": 0,
+   "hours": 271,
+   "request_bytes": 4194304,
+   "request_spans": 512,
+   "encoding": "zstd",
+   "file": {
+    "bytes": 154764901674,
+    "sha256": "390a9be39b54b6c15ba630e4ade3e34bb83c2e6958d82acad7523aed8bceff30"
+   }
+  }
+ },
+ "load": {
+  "engine": "DuckDB 2.0.1",
+  "what": "COPY from convert.py's Parquet rendering of the spans to sorted Parquet files, a piece at a time; no OTLP was sent",
+  "spans": 16165160,
+  "spans_written": 16165160,
+  "seconds": 861.1,
+  "spans_per_second": 18773,
+  "given": {
+   "files": 5776,
+   "bytes": 26567305170,
+   "what": "the spans as Parquet, as stored (zstd inside)"
+  },
+  "given_mib_per_second": 29.4,
+  "written": {
+   "files": 153,
+   "row_groups": 7969,
+   "uncompressed_bytes_of_row_groups": 1038668278363,
+   "bytes": 23009730928,
+   "bytes_a_span": 1423.4
+  },
+  "sorted_by": "ServiceName, SpanName, \"Timestamp\"",
+  "row_group_size": 2048,
+  "piece_bytes": 8589934592,
+  "threads": 16,
+  "memory_limit": "48GB",
+  "peak_rss_bytes": 27655598080,
+  "store_requests": {
+   "requests": 2293,
+   "made_again": 0,
+   "what": "the HTTP requests of the COPYs by DuckDB's own log, and those of them the log has no answer for: an attempt the store refused (503 Slow Down) or that broke off, which DuckDB then made again"
+  },
+  "copy": "copy (select make_timestamp_ns(start_us * 1000) as \"Timestamp\", trace_id as TraceId, span_id as SpanId, coalesce(parent_span_id, '') as ParentSpanId, '' as TraceState, name as SpanName, case kind when 1 then 'Internal' when 2 then 'Server' when 3 then 'Client' when 4 then 'Producer' when 5 then 'Consumer' else 'Unspecified' end as SpanKind, service_name as ServiceName, map {'service.name': service_name, 'service.instance.id': service_instance_id} as ResourceAttributes, 'siglake-benchmarks/agent-traces' as ScopeName, map_from_entries(list_filter([{'key': 'gen_ai.operation.name', 'value': operation}, {'key': 'gen_ai.agent.name', 'value': agent_name}, {'key': 'gen_ai.conversation.id', 'value': conversation_id}, {'key': 'gen_ai.request.model', 'value': model}, {'key': 'gen_ai.input.messages', 'value': input_messages}, {'key': 'gen_ai.output.messages', 'value': output_messages}, {'key': 'gen_ai.tool.definitions', 'value': tool_definitions}, {'key': 'gen_ai.tool.name', 'value': tool_name}, {'key': 'gen_ai.tool.call.id', 'value': tool_call_id}, {'key': 'gen_ai.tool.type', 'value': tool_type}, {'key': 'gen_ai.tool.call.arguments', 'value': tool_arguments}, {'key': 'gen_ai.tool.call.result', 'value': tool_result}, {'key': 'error.type', 'value': error_type}, {'key': 'swe.instance.id', 'value': instance_id}, {'key': 'swe.repository', 'value': repository}, {'key': 'swe.repository.license', 'value': repository_license}, {'key': 'swe.language', 'value': language}, {'key': 'swe.category', 'value': category}, {'key': 'swe.task_set', 'value': task_set}, {'key': 'swe.reasoning_effort', 'value': reasoning_effort}, {'key': 'gen_ai.response.finish_reasons', 'value': finish_reasons}, {'key': 'agent_traces.input.characters', 'value': cast(input_characters as varchar)}, {'key': 'agent_traces.output.characters', 'value': cast(output_characters as varchar)}, {'key': 'process.exit.code', 'value': cast(exit_code as varchar)}, {'key': 'swe.resolved', 'value': cast(resolved as varchar)}, {'key': 'swe.patch.files', 'value': cast(patch_files as varchar)}, {'key': 'swe.patch.lines', 'value': cast(patch_lines as varchar)}, {'key': 'swe.reference_patch.files', 'value': cast(reference_files as varchar)}, {'key': 'swe.reference_patch.lines', 'value': cast(reference_lines as varchar)}, {'key': 'swe.thinking', 'value': case thinking when true then 'true' when false then 'false' end}], lambda entry: entry.value is not null)) as SpanAttributes, cast((end_us - start_us) * 1000 as ubigint) as Duration, case status_code when 2 then 'Error' when 1 then 'Ok' else 'Unset' end as StatusCode, coalesce(status_message, '') as StatusMessage from read_parquet('SPANS/**/*.spans.parquet') where service_name = 'swe-agent' and name = 'invoke_agent swe-agent' order by \"Timestamp\", SpanId) to 'TABLE/part-00152.parquet' (format parquet, compression zstd, row_group_size 2048)",
+  "copies": [
+   {
+    "file": "part-00000.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": null,
+    "before_us": 1788449964507948,
+    "seconds": 5.42
+   },
+   {
+    "file": "part-00001.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788449964507948,
+    "before_us": 1788688561290362,
+    "seconds": 5.65
+   },
+   {
+    "file": "part-00002.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788688561290362,
+    "before_us": 1788947419690055,
+    "seconds": 6.38
+   },
+   {
+    "file": "part-00003.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788947419690055,
+    "before_us": null,
+    "seconds": 5.65
+   },
+   {
+    "file": "part-00004.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": null,
+    "before_us": 1788385471022526,
+    "seconds": 6.35
+   },
+   {
+    "file": "part-00005.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788385471022526,
+    "before_us": 1788539287866644,
+    "seconds": 6.38
+   },
+   {
+    "file": "part-00006.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788539287866644,
+    "before_us": 1788702765844395,
+    "seconds": 6.25
+   },
+   {
+    "file": "part-00007.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788702765844395,
+    "before_us": 1788860287028849,
+    "seconds": 6.24
+   },
+   {
+    "file": "part-00008.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788860287028849,
+    "before_us": 1789022399299885,
+    "seconds": 6.52
+   },
+   {
+    "file": "part-00009.parquet",
+    "service": "claude-code",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1789022399299885,
+    "before_us": null,
+    "seconds": 6.42
+   },
+   {
+    "file": "part-00010.parquet",
+    "service": "claude-code",
+    "span_name": "execute_tool Bash",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 3.33
+   },
+   {
+    "file": "part-00011.parquet",
+    "service": "claude-code",
+    "span_name": "execute_tool Edit",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.49
+   },
+   {
+    "file": "part-00012.parquet",
+    "service": "claude-code",
+    "span_name": "execute_tool Read",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.81
+   },
+   {
+    "file": "part-00013.parquet",
+    "service": "claude-code",
+    "span_name": "invoke_agent claude-code",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.02
+   },
+   {
+    "file": "part-00014.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": null,
+    "before_us": 1788361677247667,
+    "seconds": 5.98
+   },
+   {
+    "file": "part-00015.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788361677247667,
+    "before_us": 1788499946618594,
+    "seconds": 5.61
+   },
+   {
+    "file": "part-00016.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788499946618594,
+    "before_us": 1788642056753045,
+    "seconds": 5.5
+   },
+   {
+    "file": "part-00017.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788642056753045,
+    "before_us": 1788776596743063,
+    "seconds": 5.6
+   },
+   {
+    "file": "part-00018.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788776596743063,
+    "before_us": 1788915511099944,
+    "seconds": 5.75
+   },
+   {
+    "file": "part-00019.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788915511099944,
+    "before_us": 1789052047363283,
+    "seconds": 6.01
+   },
+   {
+    "file": "part-00020.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1789052047363283,
+    "before_us": null,
+    "seconds": 5.51
+   },
+   {
+    "file": "part-00021.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": null,
+    "before_us": 1788307495746739,
+    "seconds": 6.02
+   },
+   {
+    "file": "part-00022.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788307495746739,
+    "before_us": 1788397738065364,
+    "seconds": 6.26
+   },
+   {
+    "file": "part-00023.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788397738065364,
+    "before_us": 1788487129215160,
+    "seconds": 6.13
+   },
+   {
+    "file": "part-00024.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788487129215160,
+    "before_us": 1788578827392002,
+    "seconds": 5.56
+   },
+   {
+    "file": "part-00025.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788578827392002,
+    "before_us": 1788666057712520,
+    "seconds": 6.08
+   },
+   {
+    "file": "part-00026.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788666057712520,
+    "before_us": 1788753686157673,
+    "seconds": 5.99
+   },
+   {
+    "file": "part-00027.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788753686157673,
+    "before_us": 1788842154822997,
+    "seconds": 5.91
+   },
+   {
+    "file": "part-00028.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788842154822997,
+    "before_us": 1788930578701711,
+    "seconds": 6.2
+   },
+   {
+    "file": "part-00029.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788930578701711,
+    "before_us": 1789022467501842,
+    "seconds": 5.68
+   },
+   {
+    "file": "part-00030.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1789022467501842,
+    "before_us": 1789105621560441,
+    "seconds": 6.03
+   },
+   {
+    "file": "part-00031.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1789105621560441,
+    "before_us": null,
+    "seconds": 5.89
+   },
+   {
+    "file": "part-00032.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": null,
+    "before_us": 1788419898277962,
+    "seconds": 5.7
+   },
+   {
+    "file": "part-00033.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788419898277962,
+    "before_us": 1788613356831236,
+    "seconds": 6.27
+   },
+   {
+    "file": "part-00034.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788613356831236,
+    "before_us": 1788807536860731,
+    "seconds": 6.25
+   },
+   {
+    "file": "part-00035.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788807536860731,
+    "before_us": 1788999304450760,
+    "seconds": 6.22
+   },
+   {
+    "file": "part-00036.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788999304450760,
+    "before_us": null,
+    "seconds": 6.05
+   },
+   {
+    "file": "part-00037.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "execute_tool bash",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 7.45
+   },
+   {
+    "file": "part-00038.parquet",
+    "service": "mini-swe-agent",
+    "span_name": "invoke_agent mini-swe-agent",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 3.64
+   },
+   {
+    "file": "part-00039.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": null,
+    "before_us": 1788411250374194,
+    "seconds": 5.64
+   },
+   {
+    "file": "part-00040.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788411250374194,
+    "before_us": 1788607377938943,
+    "seconds": 5.63
+   },
+   {
+    "file": "part-00041.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788607377938943,
+    "before_us": 1788802901437262,
+    "seconds": 5.38
+   },
+   {
+    "file": "part-00042.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788802901437262,
+    "before_us": 1788999503650660,
+    "seconds": 5.61
+   },
+   {
+    "file": "part-00043.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788999503650660,
+    "before_us": null,
+    "seconds": 5.51
+   },
+   {
+    "file": "part-00044.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": null,
+    "before_us": 1788388003508264,
+    "seconds": 5.13
+   },
+   {
+    "file": "part-00045.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788388003508264,
+    "before_us": 1788551313896847,
+    "seconds": 5.05
+   },
+   {
+    "file": "part-00046.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788551313896847,
+    "before_us": 1788710944905884,
+    "seconds": 5.27
+   },
+   {
+    "file": "part-00047.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788710944905884,
+    "before_us": 1788869800137060,
+    "seconds": 5.14
+   },
+   {
+    "file": "part-00048.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788869800137060,
+    "before_us": 1789035311581523,
+    "seconds": 4.83
+   },
+   {
+    "file": "part-00049.parquet",
+    "service": "opencode",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1789035311581523,
+    "before_us": null,
+    "seconds": 5.2
+   },
+   {
+    "file": "part-00050.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool bash",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.66
+   },
+   {
+    "file": "part-00051.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool edit",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.07
+   },
+   {
+    "file": "part-00052.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool glob",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 1.49
+   },
+   {
+    "file": "part-00053.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool grep",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 1.95
+   },
+   {
+    "file": "part-00054.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool read",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 2.7
+   },
+   {
+    "file": "part-00055.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool skill",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 0.4
+   },
+   {
+    "file": "part-00056.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool task",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 0.51
+   },
+   {
+    "file": "part-00057.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool todowrite",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 1.6
+   },
+   {
+    "file": "part-00058.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool webfetch",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 0.53
+   },
+   {
+    "file": "part-00059.parquet",
+    "service": "opencode",
+    "span_name": "execute_tool write",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 1.98
+   },
+   {
+    "file": "part-00060.parquet",
+    "service": "opencode",
+    "span_name": "invoke_agent opencode",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 1.75
+   },
+   {
+    "file": "part-00061.parquet",
+    "service": "openhands",
+    "span_name": "chat DeepSeek-V4-Flash-0731",
+    "from_us": null,
+    "before_us": 1788463806476644,
+    "seconds": 4.63
+   },
+   {
+    "file": "part-00062.parquet",
+    "service": "openhands",
+    "span_name": "chat DeepSeek-V4-Flash-0731",
+    "from_us": 1788463806476644,
+    "before_us": 1788699818481442,
+    "seconds": 4.76
+   },
+   {
+    "file": "part-00063.parquet",
+    "service": "openhands",
+    "span_name": "chat DeepSeek-V4-Flash-0731",
+    "from_us": 1788699818481442,
+    "before_us": 1788941904864013,
+    "seconds": 4.88
+   },
+   {
+    "file": "part-00064.parquet",
+    "service": "openhands",
+    "span_name": "chat DeepSeek-V4-Flash-0731",
+    "from_us": 1788941904864013,
+    "before_us": null,
+    "seconds": 4.78
+   },
+   {
+    "file": "part-00065.parquet",
+    "service": "openhands",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": null,
+    "before_us": 1788422466059090,
+    "seconds": 6.12
+   },
+   {
+    "file": "part-00066.parquet",
+    "service": "openhands",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788422466059090,
+    "before_us": 1788610451787508,
+    "seconds": 6.35
+   },
+   {
+    "file": "part-00067.parquet",
+    "service": "openhands",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788610451787508,
+    "before_us": 1788810448911675,
+    "seconds": 6.02
+   },
+   {
+    "file": "part-00068.parquet",
+    "service": "openhands",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788810448911675,
+    "before_us": 1789003513843924,
+    "seconds": 6.06
+   },
+   {
+    "file": "part-00069.parquet",
+    "service": "openhands",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1789003513843924,
+    "before_us": null,
+    "seconds": 5.75
+   },
+   {
+    "file": "part-00070.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": null,
+    "before_us": 1788328323361222,
+    "seconds": 5.94
+   },
+   {
+    "file": "part-00071.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788328323361222,
+    "before_us": 1788440235689023,
+    "seconds": 5.88
+   },
+   {
+    "file": "part-00072.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788440235689023,
+    "before_us": 1788546621290307,
+    "seconds": 5.83
+   },
+   {
+    "file": "part-00073.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788546621290307,
+    "before_us": 1788651628840102,
+    "seconds": 6.02
+   },
+   {
+    "file": "part-00074.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788651628840102,
+    "before_us": 1788760681261035,
+    "seconds": 5.92
+   },
+   {
+    "file": "part-00075.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788760681261035,
+    "before_us": 1788870712972072,
+    "seconds": 6.0
+   },
+   {
+    "file": "part-00076.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788870712972072,
+    "before_us": 1788977233020175,
+    "seconds": 6.11
+   },
+   {
+    "file": "part-00077.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788977233020175,
+    "before_us": 1789088300318349,
+    "seconds": 6.03
+   },
+   {
+    "file": "part-00078.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1789088300318349,
+    "before_us": null,
+    "seconds": 6.03
+   },
+   {
+    "file": "part-00079.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": null,
+    "before_us": 1788357519122025,
+    "seconds": 6.19
+   },
+   {
+    "file": "part-00080.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788357519122025,
+    "before_us": 1788495128243271,
+    "seconds": 6.12
+   },
+   {
+    "file": "part-00081.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788495128243271,
+    "before_us": 1788633104333268,
+    "seconds": 5.96
+   },
+   {
+    "file": "part-00082.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788633104333268,
+    "before_us": 1788782246786770,
+    "seconds": 6.52
+   },
+   {
+    "file": "part-00083.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788782246786770,
+    "before_us": 1788912755563489,
+    "seconds": 5.98
+   },
+   {
+    "file": "part-00084.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788912755563489,
+    "before_us": 1789049420823133,
+    "seconds": 5.91
+   },
+   {
+    "file": "part-00085.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1789049420823133,
+    "before_us": null,
+    "seconds": 6.13
+   },
+   {
+    "file": "part-00086.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": null,
+    "before_us": 1788482331125014,
+    "seconds": 5.68
+   },
+   {
+    "file": "part-00087.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788482331125014,
+    "before_us": 1788717400565036,
+    "seconds": 5.69
+   },
+   {
+    "file": "part-00088.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788717400565036,
+    "before_us": 1788966316958422,
+    "seconds": 5.63
+   },
+   {
+    "file": "part-00089.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788966316958422,
+    "before_us": null,
+    "seconds": 5.63
+   },
+   {
+    "file": "part-00090.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": null,
+    "before_us": 1788336226963728,
+    "seconds": 5.78
+   },
+   {
+    "file": "part-00091.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788336226963728,
+    "before_us": 1788462351830134,
+    "seconds": 5.07
+   },
+   {
+    "file": "part-00092.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788462351830134,
+    "before_us": 1788586480305171,
+    "seconds": 5.37
+   },
+   {
+    "file": "part-00093.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788586480305171,
+    "before_us": 1788705351234117,
+    "seconds": 5.9
+   },
+   {
+    "file": "part-00094.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788705351234117,
+    "before_us": 1788828251939884,
+    "seconds": 5.94
+   },
+   {
+    "file": "part-00095.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788828251939884,
+    "before_us": 1788948459334454,
+    "seconds": 5.25
+   },
+   {
+    "file": "part-00096.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788948459334454,
+    "before_us": 1789070045964690,
+    "seconds": 5.58
+   },
+   {
+    "file": "part-00097.parquet",
+    "service": "openhands",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1789070045964690,
+    "before_us": null,
+    "seconds": 5.36
+   },
+   {
+    "file": "part-00098.parquet",
+    "service": "openhands",
+    "span_name": "execute_tool execute_bash",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 7.72
+   },
+   {
+    "file": "part-00099.parquet",
+    "service": "openhands",
+    "span_name": "execute_tool finish",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 5.54
+   },
+   {
+    "file": "part-00100.parquet",
+    "service": "openhands",
+    "span_name": "execute_tool str_replace_editor",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 7.09
+   },
+   {
+    "file": "part-00101.parquet",
+    "service": "openhands",
+    "span_name": "execute_tool think",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 4.7
+   },
+   {
+    "file": "part-00102.parquet",
+    "service": "openhands",
+    "span_name": "invoke_agent openhands",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 5.24
+   },
+   {
+    "file": "part-00103.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": null,
+    "before_us": 1788354055334716,
+    "seconds": 5.75
+   },
+   {
+    "file": "part-00104.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788354055334716,
+    "before_us": 1788473948192135,
+    "seconds": 6.04
+   },
+   {
+    "file": "part-00105.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788473948192135,
+    "before_us": 1788596744935650,
+    "seconds": 5.83
+   },
+   {
+    "file": "part-00106.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788596744935650,
+    "before_us": 1788711945767854,
+    "seconds": 5.95
+   },
+   {
+    "file": "part-00107.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788711945767854,
+    "before_us": 1788828490592128,
+    "seconds": 6.12
+   },
+   {
+    "file": "part-00108.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788828490592128,
+    "before_us": 1788953260961416,
+    "seconds": 5.99
+   },
+   {
+    "file": "part-00109.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1788953260961416,
+    "before_us": 1789072163446732,
+    "seconds": 5.99
+   },
+   {
+    "file": "part-00110.parquet",
+    "service": "swe-agent",
+    "span_name": "chat MiniMax-M2.5",
+    "from_us": 1789072163446732,
+    "before_us": null,
+    "seconds": 5.8
+   },
+   {
+    "file": "part-00111.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": null,
+    "before_us": 1788342081168952,
+    "seconds": 5.85
+   },
+   {
+    "file": "part-00112.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788342081168952,
+    "before_us": 1788464548052576,
+    "seconds": 5.87
+   },
+   {
+    "file": "part-00113.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788464548052576,
+    "before_us": 1788596363775255,
+    "seconds": 5.71
+   },
+   {
+    "file": "part-00114.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788596363775255,
+    "before_us": 1788726661292240,
+    "seconds": 5.92
+   },
+   {
+    "file": "part-00115.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788726661292240,
+    "before_us": 1788845473596821,
+    "seconds": 5.72
+   },
+   {
+    "file": "part-00116.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788845473596821,
+    "before_us": 1788954501863601,
+    "seconds": 5.73
+   },
+   {
+    "file": "part-00117.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1788954501863601,
+    "before_us": 1789070518486676,
+    "seconds": 5.46
+   },
+   {
+    "file": "part-00118.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.5-122B-A10B",
+    "from_us": 1789070518486676,
+    "before_us": null,
+    "seconds": 5.82
+   },
+   {
+    "file": "part-00119.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": null,
+    "before_us": 1788285901605814,
+    "seconds": 5.83
+   },
+   {
+    "file": "part-00120.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788285901605814,
+    "before_us": 1788348590778170,
+    "seconds": 5.98
+   },
+   {
+    "file": "part-00121.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788348590778170,
+    "before_us": 1788414888994557,
+    "seconds": 6.06
+   },
+   {
+    "file": "part-00122.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788414888994557,
+    "before_us": 1788475399477604,
+    "seconds": 6.01
+   },
+   {
+    "file": "part-00123.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788475399477604,
+    "before_us": 1788540099876889,
+    "seconds": 6.11
+   },
+   {
+    "file": "part-00124.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788540099876889,
+    "before_us": 1788603852205035,
+    "seconds": 5.9
+   },
+   {
+    "file": "part-00125.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788603852205035,
+    "before_us": 1788670548403365,
+    "seconds": 5.83
+   },
+   {
+    "file": "part-00126.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788670548403365,
+    "before_us": 1788732058892683,
+    "seconds": 5.74
+   },
+   {
+    "file": "part-00127.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788732058892683,
+    "before_us": 1788800734564150,
+    "seconds": 5.96
+   },
+   {
+    "file": "part-00128.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788800734564150,
+    "before_us": 1788866723059723,
+    "seconds": 5.87
+   },
+   {
+    "file": "part-00129.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788866723059723,
+    "before_us": 1788933629094599,
+    "seconds": 5.78
+   },
+   {
+    "file": "part-00130.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788933629094599,
+    "before_us": 1788995721876825,
+    "seconds": 5.79
+   },
+   {
+    "file": "part-00131.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1788995721876825,
+    "before_us": 1789060095670908,
+    "seconds": 6.01
+   },
+   {
+    "file": "part-00132.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1789060095670908,
+    "before_us": 1789123106685741,
+    "seconds": 5.8
+   },
+   {
+    "file": "part-00133.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.6-27B",
+    "from_us": 1789123106685741,
+    "before_us": null,
+    "seconds": 5.84
+   },
+   {
+    "file": "part-00134.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": null,
+    "before_us": 1788380433896423,
+    "seconds": 6.04
+   },
+   {
+    "file": "part-00135.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788380433896423,
+    "before_us": 1788536886708648,
+    "seconds": 5.98
+   },
+   {
+    "file": "part-00136.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788536886708648,
+    "before_us": 1788713248003469,
+    "seconds": 6.22
+   },
+   {
+    "file": "part-00137.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788713248003469,
+    "before_us": 1788873582029393,
+    "seconds": 6.33
+   },
+   {
+    "file": "part-00138.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1788873582029393,
+    "before_us": 1789037147322228,
+    "seconds": 5.97
+   },
+   {
+    "file": "part-00139.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-27B",
+    "from_us": 1789037147322228,
+    "before_us": null,
+    "seconds": 6.19
+   },
+   {
+    "file": "part-00140.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": null,
+    "before_us": 1788324963832364,
+    "seconds": 5.93
+   },
+   {
+    "file": "part-00141.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788324963832364,
+    "before_us": 1788433549439010,
+    "seconds": 5.9
+   },
+   {
+    "file": "part-00142.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788433549439010,
+    "before_us": 1788537083082086,
+    "seconds": 5.55
+   },
+   {
+    "file": "part-00143.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788537083082086,
+    "before_us": 1788642032292770,
+    "seconds": 5.98
+   },
+   {
+    "file": "part-00144.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788642032292770,
+    "before_us": 1788754826755884,
+    "seconds": 5.61
+   },
+   {
+    "file": "part-00145.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788754826755884,
+    "before_us": 1788865388389542,
+    "seconds": 5.69
+   },
+   {
+    "file": "part-00146.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788865388389542,
+    "before_us": 1788975076124334,
+    "seconds": 5.87
+   },
+   {
+    "file": "part-00147.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1788975076124334,
+    "before_us": 1789085513454290,
+    "seconds": 5.8
+   },
+   {
+    "file": "part-00148.parquet",
+    "service": "swe-agent",
+    "span_name": "chat Qwen3.8-Flash-Next",
+    "from_us": 1789085513454290,
+    "before_us": null,
+    "seconds": 5.43
+   },
+   {
+    "file": "part-00149.parquet",
+    "service": "swe-agent",
+    "span_name": "execute_tool bash",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 9.44
+   },
+   {
+    "file": "part-00150.parquet",
+    "service": "swe-agent",
+    "span_name": "execute_tool str_replace_editor",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 8.75
+   },
+   {
+    "file": "part-00151.parquet",
+    "service": "swe-agent",
+    "span_name": "execute_tool submit",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 7.16
+   },
+   {
+    "file": "part-00152.parquet",
+    "service": "swe-agent",
+    "span_name": "invoke_agent swe-agent",
+    "from_us": null,
+    "before_us": null,
+    "seconds": 6.57
+   }
+  ]
+ },
+ "setup": {
+  "release": "DuckDB 2.0.1 (v2.0.1, 8d78114e90): the wheel duckdb-2.0.1-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl from PyPI, installed by pip with --require-hashes (duckdb/requirements.txt)",
+  "release_sha256": "ba06918b64d4061bd9ed722dc10adf66f9a10f96426e2403db93a36f590ba3dc",
+  "licence": "MIT, read from the wheel itself: its licenses/LICENSE (SHA-256 075c33400ffcb0c586dd106a029d3e733e9da3693f8fcb9cebfc651c8a2f14e3) and its classifier",
+  "extensions": "httpfs f71cfdb4bf and aws 9ba41b09a0, which DuckDB installs from its own extension repository",
+  "python": "3.12.16",
+  "loader": "duckdb/duckdb_load.py --spans tier/spans --to s3://<bucket>/runs/tc1-dk-32-256/traces --work DIR --out FILE",
+  "reader": "duckdb/duckdb_worker.py --table s3://<bucket>/runs/tc1-dk-32-256/traces --work DIR --listen 127.0.0.1:7281",
+  "settings": "threads 16, memory_limit 48GB, TimeZone UTC, enable_external_file_cache false, parquet_metadata_cache true, enable_http_metadata_cache true: those this repository's hard log test asks DuckDB with",
+  "data_is_kept": "in S3 and nowhere else: 153 Parquet files under one prefix, 23,009,730,928 bytes, 7,969 row groups of 2,048 rows, sorted by ServiceName, SpanName, Timestamp. Siglake's table is in S3 as well.",
+  "committed_and_settled": "DuckDB has neither to time. The table is the files once the last COPY has returned; nothing is merged or changed afterwards.",
+  "not_as_siglakes_record": [
+   "Siglake's record of this tier is of one asking, each question once and cold. This one is of the tier's three rounds, cold and warm.",
+   "No OTLP was sent. DuckDB was given the converter's Parquet rendering of the tier's spans (5,776 files, 26,567,305,170 bytes on the machine's disk), 39.3 times less to read than the 972.3 GiB of protobuf the same spans are as OTLP. Its load figure is its own writing of Parquet from Parquet and no rate of taking OTLP.",
+   "The table's shape was chosen for it: the columns of the table the OpenTelemetry Collector's ClickHouse exporter makes, every attribute an entry of one map of text, in that table's order. Siglake's table is the one its server makes of the requests.",
+   "The rendering DuckDB read has a column for each attribute; the truth is counted from it. A table kept that way was not measured: it knows the questions' attributes in advance. In the map, a question that names an attribute reads the values of all of them, the conversations among them: for a question over every model call about 22.6 GB of the table's 23.0 GB.",
+   "Reads from S3 (gets, bytes) are counted from DuckDB's own log of HTTP requests after each answer; Siglake's are its reader's count. The same log gives the requests it has no answer for, which is how it shows an attempt that S3 refused (503 Slow Down) or that broke off and DuckDB made again; it keeps no status of them.",
+   "One process with one connection answers, started for each question as the rule has it; a warm request finds the Parquet footers in the process and reads the row groups from S3 again, because the cache of file data is off as in the hard log test."
+  ]
+ },
+ "asked": {
+  "engine": "duckdb",
+  "settings": null,
+  "sql": {
+   "trace_outline": "select SpanId as span_id, ParentSpanId as parent_span_id, SpanName as span_name, epoch_ns(Timestamp) as timestamp_ns, Duration as duration_ns, case StatusCode when 'Error' then 2 when 'Ok' then 1 else 0 end as status_code from traces where TraceId = '323fc1bc772e4dc39896591bfbda1121' order by Timestamp, SpanId",
+   "trace_whole": "select SpanId as span_id, SpanName as span_name, SpanAttributes from traces where TraceId = '323fc1bc772e4dc39896591bfbda1121' order by Timestamp, SpanId",
+   "trace_whole_long": "select SpanId as span_id, SpanName as span_name, SpanAttributes from traces where TraceId = '4214e49b03744097ab6ce9b76784d944' order by Timestamp, SpanId",
+   "final_output": "select SpanId as span_id, SpanAttributes['gen_ai.output.messages'] as output_messages from traces where TraceId = '323fc1bc772e4dc39896591bfbda1121' and SpanAttributes['gen_ai.operation.name'] = 'chat' order by Timestamp desc limit 1",
+   "latest_for_repository": "select TraceId as trace_id, epoch_ns(Timestamp) as timestamp_ns, Duration as duration_ns, SpanAttributes['gen_ai.request.model'] as model, cast(SpanAttributes['swe.resolved'] as bigint) as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' and SpanAttributes['swe.repository'] = 'app-sre/qontract-reconcile' order by Timestamp desc, TraceId limit 20",
+   "latest_for_model": "select TraceId as trace_id, epoch_ns(Timestamp) as timestamp_ns, ServiceName as service_name, SpanAttributes['swe.repository'] as repository, cast(SpanAttributes['swe.resolved'] as bigint) as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' and SpanAttributes['gen_ai.request.model'] = 'DeepSeek-V4-Flash-0731' order by Timestamp desc, TraceId limit 20",
+   "calls_by_tool": "select SpanAttributes['gen_ai.tool.name'] as tool, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1",
+   "failures_by_tool": "select SpanAttributes['gen_ai.tool.name'] as tool, count(*) filter (where StatusCode = 'Error') as failed, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1",
+   "failures_by_period_and_agent": "select (epoch_ns(Timestamp) - 1788220800000000000) // 10800000000000 as period, ServiceName as service_name, count(*) filter (where StatusCode = 'Error') as failed, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1, 2 order by 1, 2",
+   "call_length_p95_by_model": "select SpanAttributes['gen_ai.request.model'] as model, count(*) as calls, quantile_cont(Duration, 0.95) as p95_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' group by 1 order by 1",
+   "characters_by_model_and_period": "select (epoch_ns(Timestamp) - 1788220800000000000) // 10800000000000 as period, SpanAttributes['gen_ai.request.model'] as model, count(*) as calls, sum(cast(SpanAttributes['agent_traces.input.characters'] as bigint)) as input_characters, sum(cast(SpanAttributes['agent_traces.output.characters'] as bigint)) as output_characters from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' group by 1, 2 order by 1, 2",
+   "resolved_by_agent_and_model": "select ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, count(*) as runs, count(*) filter (where SpanAttributes['swe.resolved'] = '1') as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' group by 1, 2 order by 1, 2",
+   "rare_word": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'deadlock') or contains(SpanAttributes['gen_ai.output.messages'], 'deadlock'))",
+   "common_word": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'Traceback') or contains(SpanAttributes['gen_ai.output.messages'], 'Traceback'))",
+   "phrase": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'No such file or directory') or contains(SpanAttributes['gen_ai.output.messages'], 'No such file or directory'))",
+   "latest_with_word": "select TraceId as trace_id, SpanId as span_id, epoch_ns(Timestamp) as timestamp_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'deadlock') or contains(SpanAttributes['gen_ai.output.messages'], 'deadlock')) order by Timestamp desc, SpanId limit 20",
+   "many_tool_calls": "select TraceId as trace_id, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by TraceId order by 2 desc, 1 limit 50",
+   "failed_then_tried_again": "with calls as (select SpanAttributes['gen_ai.tool.name'] as tool, StatusCode, lead(SpanAttributes['gen_ai.tool.name']) over (partition by TraceId order by Timestamp, SpanId) as next_tool from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool') select tool, count(*) as failed, count(*) filter (where next_tool = tool) as tried_again from calls where StatusCode = 'Error' group by 1 order by 2 desc, 1",
+   "longest_runs": "select TraceId as trace_id, ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, Duration as duration_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' order by Duration desc, TraceId limit 20",
+   "largest_calls": "select TraceId as trace_id, SpanId as span_id, SpanAttributes['gen_ai.request.model'] as model, cast(SpanAttributes['agent_traces.input.characters'] as bigint) as input_characters from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' order by 4 desc, 2 limit 20"
+  }
+ },
+ "parameters": {
+  "trace": "323fc1bc772e4dc39896591bfbda1121",
+  "long_trace": "4214e49b03744097ab6ce9b76784d944",
+  "repository": "app-sre/qontract-reconcile",
+  "model": "DeepSeek-V4-Flash-0731",
+  "spans": 16165160,
+  "runs": 142442,
+  "days": 11.25,
+  "base_ns": 1788220800000000000,
+  "period_ns": 10800000000000
+ },
+ "notes": [
+  "Load: DuckDB itself has no OTLP receiver and was sent no OTLP. A community extension, otlp, adds one; it was not used or tried here. duckdb_load.py read the converter's Parquet rendering of the tier's spans from the machine's disk (5,776 files, 26,567,305,170 bytes) and wrote the table to S3 by COPY: 153 files, 23,009,730,928 bytes (1,423.4 bytes a span), in 861.1 s, which is 18,773 spans a second and 29.4 MiB a second of the Parquet it was given. No MiB a second of OTLP is given: the 972.3 GiB of protobuf never reached it. The process's peak resident memory was 25.8 GiB.",
+  "Written as the small tier's table was, with nothing changed: pieces of at most 8 GiB of text, each by its own COPY sorted by time, and row groups of 2,048 rows where DuckDB's default is 122,880. That made 153 pieces: the spans of one service and one span name, and for 18 of the 44 such groups a share of their time, as many as 15 shares. Memory forced no smaller piece. One COPY of the whole tier, sorted, as the hard log test loads DuckDB, was not tried on this tier; on the small one it ran out of DuckDB's memory (4-256-duckdb.json).",
+  "Asking: duckdb_worker.py, one process with one connection, 16 threads and a memory limit of 48 GB, with the settings the hard log test asks DuckDB with. It was stopped and started for every question as the rule has it. The cache of file data is off, so a warm request reads the row groups from S3 again and differs from the cold one by the files' footers, which the process keeps: the warm medians are close to the cold ones.",
+  "Outcome, of the three rounds: 16 questions were answered with the truth's answer in every one of their 18 requests (A01, A02, A03, A04, A05, A06, A07, A08, A09, A11, A12, A16, A17, A18, A19, A20); 8 of them at a median of 42 to 55 s (A07, A08, A09, A11, A12, A17, A18, A20). No answer in 60 s: A10 in 1 of its 18 requests; A13 in 3 of its 3 requests; A14 in 3 of its 3 requests; A15 in 3 of its 4 requests. No answer was wrong and no request ended with an error. A question that has no answer ends its block for that round, as the asker has it, so such a question can have fewer than 18 requests. A trace is found by its id in 12 to 18 s with about 8,000 reads, one for nearly every one of the 7,969 row groups: the table is sorted by service and span name, as the exporter's table is, and has no index of trace ids.",
+  "S3: DuckDB's own log of its HTTP requests has no request without an answer in this run, neither among the 2,293 requests of the load nor in any of the 316 timed requests (3,942,327 GETs). A request with no answer in that log is how it shows an attempt that S3 refused or that broke off and that DuckDB then made again: tried beforehand against a server that answers 503 Slow Down once, the refused attempt stood in the log so and the next attempt beside it. The log keeps no status of such an attempt, so the count could not tell a 503 from a broken connection; here it is nought.",
+  "Clock: cold_ms and warm_ms run from the sending of a request until its reply's body had been read whole. gets and bytes are DuckDB's own log of its HTTP requests for the request, read after the answer was sent."
+ ],
+ "queries": [
+  {
+   "id": "A01",
+   "name": "trace_outline",
+   "family": "a trace by its id",
+   "asks": "Every span of one run, as a waterfall draws it",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 13056.6,
+   "cold_p95_ms": 15328.8,
+   "warm_ms": 12954.8,
+   "warm_p95_ms": 16239.0,
+   "cold_gets": 8242,
+   "cold_bytes": 48767155,
+   "warm_gets": 8068,
+   "warm_bytes": 9018783,
+   "answer_bytes": 18800,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 2.17
+  },
+  {
+   "id": "A02",
+   "name": "trace_whole",
+   "family": "a trace by its id",
+   "asks": "Every span of one run with all it carries",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 13496.6,
+   "cold_p95_ms": 13968.1,
+   "warm_ms": 13475.2,
+   "warm_p95_ms": 17542.1,
+   "cold_gets": 8177,
+   "cold_bytes": 59661059,
+   "warm_gets": 8004,
+   "warm_bytes": 19957608,
+   "answer_bytes": 6433152,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 2.46
+  },
+  {
+   "id": "A03",
+   "name": "trace_whole_long",
+   "family": "a trace by its id",
+   "asks": "The same of a long run: the one at the 99th percentile of spans",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 12950.9,
+   "cold_p95_ms": 14378.5,
+   "warm_ms": 12730.7,
+   "warm_p95_ms": 15419.0,
+   "cold_gets": 8186,
+   "cold_bytes": 71589627,
+   "warm_gets": 8013,
+   "warm_bytes": 30499263,
+   "answer_bytes": 31851202,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 2.64
+  },
+  {
+   "id": "A04",
+   "name": "final_output",
+   "family": "a trace by its id",
+   "asks": "What the last model call of one run answered",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 12682.9,
+   "cold_p95_ms": 15705.7,
+   "warm_ms": 12114.9,
+   "warm_p95_ms": 13319.0,
+   "cold_gets": 7526,
+   "cold_bytes": 276649433,
+   "warm_gets": 7351,
+   "warm_bytes": 235637893,
+   "answer_bytes": 392,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 2.87
+  },
+  {
+   "id": "A05",
+   "name": "latest_for_repository",
+   "family": "the latest runs",
+   "asks": "The twenty latest runs on one repository",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 5684.6,
+   "cold_p95_ms": 7193.9,
+   "warm_ms": 5259.5,
+   "warm_p95_ms": 6307.6,
+   "cold_gets": 2279,
+   "cold_bytes": 2912662057,
+   "warm_gets": 2113,
+   "warm_bytes": 2864623057,
+   "answer_bytes": 3237,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 61.82
+  },
+  {
+   "id": "A06",
+   "name": "latest_for_model",
+   "family": "the latest runs",
+   "asks": "The twenty latest runs of one model",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 26104.5,
+   "cold_p95_ms": 28051.6,
+   "warm_ms": 25353.4,
+   "warm_p95_ms": 26714.4,
+   "cold_gets": 11290,
+   "cold_bytes": 13084039376,
+   "warm_gets": 11029,
+   "warm_bytes": 13043955657,
+   "answer_bytes": 3460,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 382.79
+  },
+  {
+   "id": "A07",
+   "name": "calls_by_tool",
+   "family": "counts and groupings",
+   "asks": "Tool calls by tool",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 44361.4,
+   "cold_p95_ms": 45173.6,
+   "warm_ms": 44202.8,
+   "warm_p95_ms": 45204.4,
+   "cold_gets": 15314,
+   "cold_bytes": 22566802261,
+   "warm_gets": 15141,
+   "warm_bytes": 22527032620,
+   "answer_bytes": 731,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 681.15
+  },
+  {
+   "id": "A08",
+   "name": "failures_by_tool",
+   "family": "counts and groupings",
+   "asks": "Failed tool calls by tool, beside all its calls",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 49315.8,
+   "cold_p95_ms": 49505.0,
+   "warm_ms": 49170.9,
+   "warm_p95_ms": 49796.5,
+   "cold_gets": 19339,
+   "cold_bytes": 22567396622,
+   "warm_gets": 19166,
+   "warm_bytes": 22527627332,
+   "answer_bytes": 979,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 679.95
+  },
+  {
+   "id": "A09",
+   "name": "failures_by_period_and_agent",
+   "family": "counts and groupings",
+   "asks": "Failed tool calls by period and agent, a period being a ninetieth of the span of time",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 49302.4,
+   "cold_p95_ms": 51174.2,
+   "warm_ms": 49511.8,
+   "warm_p95_ms": 50998.5,
+   "cold_gets": 19489,
+   "cold_bytes": 26473468563,
+   "warm_gets": 19318,
+   "warm_bytes": 26431941446,
+   "answer_bytes": 34787,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 673.73
+  },
+  {
+   "id": "A10",
+   "name": "call_length_p95_by_model",
+   "family": "counts and groupings",
+   "asks": "How long a model call takes at the 95th percentile, by model",
+   "requests": 18,
+   "answers_equal_to_truth": 17,
+   "status": "no_answer",
+   "limit_seconds": 60.0,
+   "requests_without_answer": 1
+  },
+  {
+   "id": "A11",
+   "name": "characters_by_model_and_period",
+   "family": "counts and groupings",
+   "asks": "What the models were given and answered, in characters, by model and period",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 48112.0,
+   "cold_p95_ms": 48478.3,
+   "warm_ms": 48056.4,
+   "warm_p95_ms": 48957.4,
+   "cold_gets": 18881,
+   "cold_bytes": 22695816862,
+   "warm_gets": 18696,
+   "warm_bytes": 22656311234,
+   "answer_bytes": 66506,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 655.69
+  },
+  {
+   "id": "A12",
+   "name": "resolved_by_agent_and_model",
+   "family": "counts and groupings",
+   "asks": "Runs and the runs that solved their task, by agent and model",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 41621.4,
+   "cold_p95_ms": 41705.2,
+   "warm_ms": 41503.0,
+   "warm_p95_ms": 42134.3,
+   "cold_gets": 14402,
+   "cold_bytes": 20701961245,
+   "warm_gets": 14229,
+   "warm_bytes": 20662207891,
+   "answer_bytes": 1732,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 639.07
+  },
+  {
+   "id": "A13",
+   "name": "rare_word",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a rare word: deadlock",
+   "requests": 3,
+   "answers_equal_to_truth": 0,
+   "status": "no_answer",
+   "limit_seconds": 60.0,
+   "requests_without_answer": 3
+  },
+  {
+   "id": "A14",
+   "name": "common_word",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a common word: Traceback",
+   "requests": 3,
+   "answers_equal_to_truth": 0,
+   "status": "no_answer",
+   "limit_seconds": 60.0,
+   "requests_without_answer": 3
+  },
+  {
+   "id": "A15",
+   "name": "phrase",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a phrase: No such file or directory",
+   "requests": 4,
+   "answers_equal_to_truth": 1,
+   "status": "no_answer",
+   "limit_seconds": 60.0,
+   "requests_without_answer": 3
+  },
+  {
+   "id": "A16",
+   "name": "latest_with_word",
+   "family": "a search in prompts and outputs",
+   "asks": "The twenty latest model calls that hold the rare word",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 3565.6,
+   "cold_p95_ms": 3666.6,
+   "warm_ms": 3296.7,
+   "warm_p95_ms": 3400.1,
+   "cold_gets": 817,
+   "cold_bytes": 1044424138,
+   "warm_gets": 633,
+   "warm_bytes": 1001748539,
+   "answer_bytes": 2442,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 42.97
+  },
+  {
+   "id": "A17",
+   "name": "many_tool_calls",
+   "family": "the shape of a run",
+   "asks": "The fifty runs with the most tool calls",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 48176.4,
+   "cold_p95_ms": 48842.3,
+   "warm_ms": 48405.8,
+   "warm_p95_ms": 49941.2,
+   "cold_gets": 19339,
+   "cold_bytes": 22581564196,
+   "warm_gets": 19166,
+   "warm_bytes": 22541795609,
+   "answer_bytes": 3283,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 669.76
+  },
+  {
+   "id": "A18",
+   "name": "failed_then_tried_again",
+   "family": "the shape of a run",
+   "asks": "Failed tool calls by tool, and those whose next call in the run is the same tool",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 53760.5,
+   "cold_p95_ms": 54433.1,
+   "warm_ms": 54772.7,
+   "warm_p95_ms": 57377.3,
+   "cold_gets": 19491,
+   "cold_bytes": 26471717603,
+   "warm_gets": 19317,
+   "warm_bytes": 26432812848,
+   "answer_bytes": 264,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 760.78
+  },
+  {
+   "id": "A19",
+   "name": "longest_runs",
+   "family": "the longest",
+   "asks": "The twenty runs that took longest",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 843.4,
+   "cold_p95_ms": 847.8,
+   "warm_ms": 655.2,
+   "warm_p95_ms": 705.0,
+   "cold_gets": 846,
+   "cold_bytes": 595271760,
+   "warm_gets": 669,
+   "warm_bytes": 552781065,
+   "answer_bytes": 2748,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 3.31
+  },
+  {
+   "id": "A20",
+   "name": "largest_calls",
+   "family": "the longest",
+   "asks": "The twenty model calls given the most to read",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 46953.0,
+   "cold_p95_ms": 47774.3,
+   "warm_ms": 47464.1,
+   "warm_p95_ms": 48027.8,
+   "cold_gets": 18893,
+   "cold_bytes": 22779638470,
+   "warm_gets": 18726,
+   "warm_bytes": 22739738850,
+   "answer_bytes": 2763,
+   "ready_seconds": 0.63,
+   "warm_cpu_seconds": 642.69
+  }
+ ]
+}

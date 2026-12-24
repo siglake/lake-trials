@@ -1,0 +1,894 @@
+{
+ "files_sha256": {
+  "bench/hippodrome_stress/scale_query_adapters.py": "cf31af19fb86fa5e3388746e84b3c4db8b37b7a506198151e56d60dd87ff1776",
+  "bench/hippodrome_stress/scale_query_contract.py": "6f35b5692dbcde3e8f8fc654a805036383a7ff7aa4666c7535f84e5481b0b75b",
+  "trials/hard/ops.py": "2ae2fa7d1db9a45e46773cc15880ff9897ce1eb5f8f6c84d1b3608a3cacb45c4",
+  "trials/hard/shaped.py": "41b7097c5a28cfe4e1a8f9d0aec8d012ae72511f6e4cf3ad847e347d8b4e4382",
+  "trials/hard/shaped/queries.json": "945a7ccfb38802e7efa740090a26660a5b78f6b3504e5c6e06aef005d0eaf2a9"
+ },
+ "sets": {
+  "operations": {
+   "clickhouse": {
+    "H01": {
+     "text": "SELECT count() FROM otel_logs"
+    },
+    "H02": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zxscatter')"
+    },
+    "H03": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zxburst')"
+    },
+    "H04": {
+     "text": "SELECT count() FROM otel_logs WHERE matchPhrase(Body, 'zxamber zxriver')"
+    },
+    "H05": {
+     "text": "SELECT count() FROM otel_logs WHERE ScopeName = 'tenant-0000' AND hasToken(Body, 'zxscatter')"
+    },
+    "H06": {
+     "text": "SELECT count() FROM otel_logs WHERE Timestamp >= toDateTime64('2025-09-30 12:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-09-30 13:00:00', 9, 'UTC')"
+    },
+    "H07": {
+     "text": "SELECT count() FROM otel_logs WHERE Timestamp >= toDateTime64('2025-12-21 12:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-12-21 13:00:00', 9, 'UTC')"
+    },
+    "H08": {
+     "text": "SELECT count() FROM otel_logs WHERE ScopeName = 'tenant-0000' AND Timestamp >= toDateTime64('2025-09-30 00:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-10-01 00:00:00', 9, 'UTC')"
+    },
+    "H09": {
+     "text": "SELECT count() FROM otel_logs WHERE ScopeName = 'tenant-0000' AND Timestamp >= toDateTime64('2025-12-21 00:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-12-22 00:00:00', 9, 'UTC')"
+    },
+    "H10": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zxbackfill') AND Timestamp >= toDateTime64('2025-09-23 00:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-11-07 00:00:00', 9, 'UTC')"
+    },
+    "H11": {
+     "text": "SELECT count() FROM otel_logs WHERE matchPhrase(Body, 'zxamber zxriver') AND Timestamp >= toDateTime64('2025-12-21 00:00:00', 9, 'UTC') AND Timestamp < toDateTime64('2025-12-22 00:00:00', 9, 'UTC')"
+    },
+    "H12": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zxtailword')"
+    },
+    "H13": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zxunobservedlattice')"
+    },
+    "H14": {
+     "text": "SELECT uniqExact(ScopeName) FROM otel_logs"
+    },
+    "H15": {
+     "text": "SELECT ServiceName, count() AS n FROM otel_logs GROUP BY ServiceName ORDER BY n DESC, ServiceName ASC LIMIT 20"
+    },
+    "H16": {
+     "text": "SELECT toUnixTimestamp64Micro(Timestamp), SpanId FROM otel_logs ORDER BY Timestamp DESC, SpanId ASC LIMIT 25"
+    }
+   },
+   "duckdb": {
+    "H01": {
+     "text": "SELECT count(*) FROM otel_logs"
+    },
+    "H02": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_term(Body, 'zxscatter')"
+    },
+    "H03": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_term(Body, 'zxburst')"
+    },
+    "H04": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_phrase(Body, 'zxamber zxriver')"
+    },
+    "H05": {
+     "text": "SELECT count(*) FROM otel_logs WHERE ScopeName = 'tenant-0000' AND sb_term(Body, 'zxscatter')"
+    },
+    "H06": {
+     "text": "SELECT count(*) FROM otel_logs WHERE Timestamp >= '2025-09-30 12:00:00+00' AND Timestamp < '2025-09-30 13:00:00+00'"
+    },
+    "H07": {
+     "text": "SELECT count(*) FROM otel_logs WHERE Timestamp >= '2025-12-21 12:00:00+00' AND Timestamp < '2025-12-21 13:00:00+00'"
+    },
+    "H08": {
+     "text": "SELECT count(*) FROM otel_logs WHERE ScopeName = 'tenant-0000' AND Timestamp >= '2025-09-30 00:00:00+00' AND Timestamp < '2025-10-01 00:00:00+00'"
+    },
+    "H09": {
+     "text": "SELECT count(*) FROM otel_logs WHERE ScopeName = 'tenant-0000' AND Timestamp >= '2025-12-21 00:00:00+00' AND Timestamp < '2025-12-22 00:00:00+00'"
+    },
+    "H10": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_term(Body, 'zxbackfill') AND Timestamp >= '2025-09-23 00:00:00+00' AND Timestamp < '2025-11-07 00:00:00+00'"
+    },
+    "H11": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_phrase(Body, 'zxamber zxriver') AND Timestamp >= '2025-12-21 00:00:00+00' AND Timestamp < '2025-12-22 00:00:00+00'"
+    },
+    "H12": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_term(Body, 'zxtailword')"
+    },
+    "H13": {
+     "text": "SELECT count(*) FROM otel_logs WHERE sb_term(Body, 'zxunobservedlattice')"
+    },
+    "H14": {
+     "text": "SELECT count(DISTINCT ScopeName) FROM otel_logs"
+    },
+    "H15": {
+     "text": "SELECT ServiceName, count(*) AS n FROM otel_logs GROUP BY ServiceName ORDER BY n DESC, ServiceName ASC LIMIT 20"
+    },
+    "H16": {
+     "text": "SELECT epoch_ns(Timestamp) // 1000, SpanId FROM otel_logs ORDER BY Timestamp DESC, SpanId ASC LIMIT 25"
+    }
+   },
+   "loki": {
+    "H01": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H02": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxscatter` |~ `(?i)(^|[^[:alnum:]])zxscatter($|[^[:alnum:]])` [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H03": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxburst` |~ `(?i)(^|[^[:alnum:]])zxburst($|[^[:alnum:]])` [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H04": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxamber` |~ `(?i)(^|[^[:alnum:]])zxamber[^[:alnum:]]+zxriver($|[^[:alnum:]])` [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H05": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxscatter` |~ `(?i)(^|[^[:alnum:]])zxscatter($|[^[:alnum:]])` | scope_name=\\\"tenant-0000\\\" [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H06": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} [3600s]))\", \"time\": \"1759237199999999999\"}}"
+    },
+    "H07": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} [3600s]))\", \"time\": \"1766321999999999999\"}}"
+    },
+    "H08": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} | scope_name=\\\"tenant-0000\\\" [86400s]))\", \"time\": \"1759276799999999999\"}}"
+    },
+    "H09": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} | scope_name=\\\"tenant-0000\\\" [86400s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H10": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxbackfill` |~ `(?i)(^|[^[:alnum:]])zxbackfill($|[^[:alnum:]])` [3888000s]))\", \"time\": \"1762473599999999999\"}}"
+    },
+    "H11": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxamber` |~ `(?i)(^|[^[:alnum:]])zxamber[^[:alnum:]]+zxriver($|[^[:alnum:]])` [86400s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H12": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxtailword` |~ `(?i)(^|[^[:alnum:]])zxtailword($|[^[:alnum:]])` [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H13": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zxunobservedlattice` |~ `(?i)(^|[^[:alnum:]])zxunobservedlattice($|[^[:alnum:]])` [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H14": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"count(sum by (scope_name) (count_over_time({service_name=~\\\".+\\\"} [7776000s])))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H15": {
+     "text": "{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (service_name) (count_over_time({service_name=~\\\".+\\\"} [7776000s]))\", \"time\": \"1766361599999999999\"}}"
+    },
+    "H16": {
+     "not_asked": "Loki's OTLP endpoint keeps a record's SpanId as the structured metadata span_id and keeps a log attribute named span_id under the same name; 13.5% of the corpus's records carry such an attribute, with a value that is never their SpanId, and for those a query returns the attribute's value (on the ten-million-row table: one of the newest 25 rows), so the answer's SpanIds cannot be read back exactly. The times of the 25 rows were the oracle's"
+    }
+   },
+   "opensearch": {
+    "H01": {
+     "text": "{\"query\": {\"match_all\": {}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H02": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxscatter\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H03": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxburst\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H04": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match_phrase\": {\"Body\": \"zxamber zxriver\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H05": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"match\": {\"Body\": \"zxscatter\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H06": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-09-30T12:00:00\", \"lt\": \"2025-09-30T13:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H07": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-21T12:00:00\", \"lt\": \"2025-12-21T13:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H08": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"range\": {\"Timestamp\": {\"gte\": \"2025-09-30T00:00:00\", \"lt\": \"2025-10-01T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H09": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"range\": {\"Timestamp\": {\"gte\": \"2025-12-21T00:00:00\", \"lt\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H10": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxbackfill\"}}, {\"range\": {\"Timestamp\": {\"gte\": \"2025-09-23T00:00:00\", \"lt\": \"2025-11-07T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H11": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match_phrase\": {\"Body\": \"zxamber zxriver\"}}, {\"range\": {\"Timestamp\": {\"gte\": \"2025-12-21T00:00:00\", \"lt\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H12": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxtailword\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H13": {
+     "text": "{\"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxunobservedlattice\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "H14": {
+     "text": "{\"size\": 0, \"aggs\": {\"tenants\": {\"terms\": {\"field\": \"ScopeName\", \"size\": 4097, \"order\": {\"_key\": \"asc\"}}}}}"
+    },
+    "H15": {
+     "text": "{\"size\": 0, \"aggs\": {\"services\": {\"terms\": {\"field\": \"ServiceName\", \"size\": 20, \"shard_size\": 36865, \"order\": [{\"_count\": \"desc\"}, {\"_key\": \"asc\"}]}}}}"
+    },
+    "H16": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond; SpanId is a stored field without doc values, so it cannot break ties either"
+    }
+   },
+   "quickwit-oss": {
+    "H01": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match_all\": {}}}"
+    },
+    "H02": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match\": {\"Body\": \"zxscatter\"}}}"
+    },
+    "H03": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match\": {\"Body\": \"zxburst\"}}}"
+    },
+    "H04": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match_phrase\": {\"Body\": \"zxamber zxriver\"}}}"
+    },
+    "H05": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"match\": {\"Body\": \"zxscatter\"}}]}}}"
+    },
+    "H06": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"range\": {\"Timestamp\": {\"gte\": 1759233600000000, \"lt\": 1759237200000000}}}}"
+    },
+    "H07": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"range\": {\"Timestamp\": {\"gte\": 1766318400000000, \"lt\": 1766322000000000}}}}"
+    },
+    "H08": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"range\": {\"Timestamp\": {\"gte\": 1759190400000000, \"lt\": 1759276800000000}}}]}}}"
+    },
+    "H09": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"bool\": {\"filter\": [{\"term\": {\"ScopeName\": \"tenant-0000\"}}, {\"range\": {\"Timestamp\": {\"gte\": 1766275200000000, \"lt\": 1766361600000000}}}]}}}"
+    },
+    "H10": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"bool\": {\"filter\": [{\"match\": {\"Body\": \"zxbackfill\"}}, {\"range\": {\"Timestamp\": {\"gte\": 1758585600000000, \"lt\": 1762473600000000}}}]}}}"
+    },
+    "H11": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"bool\": {\"filter\": [{\"match_phrase\": {\"Body\": \"zxamber zxriver\"}}, {\"range\": {\"Timestamp\": {\"gte\": 1766275200000000, \"lt\": 1766361600000000}}}]}}}"
+    },
+    "H12": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match\": {\"Body\": \"zxtailword\"}}}"
+    },
+    "H13": {
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"track_total_hits\": true, \"query\": {\"match\": {\"Body\": \"zxunobservedlattice\"}}}"
+    },
+    "H14": {
+     "note": "The asker counts the buckets. A reply that leaves a bucket out or gives approximate counts is refused.",
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"aggs\": {\"v\": {\"terms\": {\"field\": \"ScopeName\", \"order\": {\"_key\": \"asc\"}, \"size\": 4096}}}}"
+    },
+    "H15": {
+     "note": "The asker orders every bucket by its rows, the larger first and names ascending among equals, and keeps the first 20. A reply that leaves a bucket out or gives approximate counts is refused.",
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 0, \"aggs\": {\"v\": {\"terms\": {\"field\": \"ServiceName\", \"order\": {\"_key\": \"asc\"}, \"size\": 36865}}}}"
+    },
+    "H16": {
+     "note": "The second request reads every row at or after the time of the 25th, a scroll of a thousand rows a page; the asker orders them by time, the newest first and SpanId ascending among equals, and keeps the first 25.",
+     "text": "POST /api/v1/_elastic/otel_logs/_search\n{\"size\": 25, \"track_total_hits\": true, \"sort\": [{\"Timestamp\": \"desc\"}], \"_source\": [\"Timestamp\", \"SpanId\"]}\n\nPOST /api/v1/_elastic/otel_logs/_search?scroll=2m\n{\"size\": 1000, \"track_total_hits\": true, \"sort\": [{\"_doc\": \"asc\"}], \"_source\": [\"Timestamp\", \"SpanId\"], \"query\": {\"range\": {\"Timestamp\": {\"gte\": \"{the Timestamp of the 25th newest row}\"}}}}"
+    }
+   }
+  },
+  "shaped": {
+   "clickhouse": {
+    "G01": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'valkeycartstore')"
+    },
+    "G02": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'read')"
+    },
+    "G03": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, '36772')"
+    },
+    "G04": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'zzqxv7kj')"
+    },
+    "G05": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAllTokens(Body, ['valkeycartstore', 'rb'])"
+    },
+    "G06": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAllTokens(Body, ['valkeycartstore', 'read'])"
+    },
+    "G07": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAllTokens(Body, ['read', '116'])"
+    },
+    "G08": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAllTokens(Body, ['116', '079'])"
+    },
+    "G09": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, ['valkeycartstore', 'rb'])"
+    },
+    "G10": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, ['read', '116', '9e812adb6070'])"
+    },
+    "G11": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, ['36772', '079', '4545'])"
+    },
+    "G12": {
+     "text": "SELECT count() FROM otel_logs WHERE matchPhrase(Body, 'called with')"
+    },
+    "G13": {
+     "text": "SELECT count() FROM otel_logs WHERE matchPhrase(Body, '49 u003cnil')"
+    },
+    "G14": {
+     "text": "SELECT count() FROM otel_logs WHERE matchPhrase(Body, '09 23 00 24')"
+    },
+    "G15": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, (SELECT groupUniqArray(token) FROM mergeTreeTextIndex(currentDatabase(), otel_logs, text_idx) WHERE startsWith(token, 'cal')))"
+    },
+    "G16": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, (SELECT groupUniqArray(token) FROM mergeTreeTextIndex(currentDatabase(), otel_logs, text_idx) WHERE startsWith(token, 'appl')))"
+    },
+    "G17": {
+     "text": "SELECT count() FROM otel_logs WHERE position(lower(Body), 'tion') > 0 AND arrayExists(x -> endsWith(x, 'tion'), tokens(lower(Body), 'splitByNonAlpha'))"
+    },
+    "G18": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') AND NOT hasToken(Body, 'rb')"
+    },
+    "G19": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, ['valkeycartstore', 'read']) AND NOT hasToken(Body, '116')"
+    },
+    "G20": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'"
+    },
+    "G21": {
+     "text": "SELECT count() FROM otel_logs WHERE hasToken(Body, 'read') AND Timestamp BETWEEN '2025-11-06 23:59:59' AND '2025-11-07 21:36:00'"
+    },
+    "G22": {
+     "text": "SELECT count() FROM otel_logs WHERE hasAnyTokens(Body, ['read', '116', '36772']) AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'"
+    },
+    "G23": {
+     "text": "SELECT count() FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND hasToken(Body, 'read')"
+    },
+    "G24": {
+     "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE hasAnyTokens(Body, ['valkeycartstore', 'read']) GROUP BY SeverityText ORDER BY cnt DESC"
+    },
+    "G25": {
+     "text": "SELECT ServiceName, count() AS cnt FROM otel_logs WHERE hasToken(Body, 'read') GROUP BY ServiceName"
+    },
+    "G26": {
+     "text": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20"
+    },
+    "G27": {
+     "text": "SELECT toStartOfMinute(Timestamp) AS minute, count() AS cnt FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G28": {
+     "text": "SELECT toStartOfMinute(Timestamp) AS minute, count() AS cnt FROM otel_logs WHERE hasToken(Body, 'read') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G29": {
+     "text": "SELECT toStartOfMinute(Timestamp) AS minute, count() AS cnt FROM otel_logs WHERE matchPhrase(Body, '49 u003cnil') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G30": {
+     "text": "SELECT SeverityText, ServiceName, count() AS cnt FROM otel_logs WHERE hasAnyTokens(Body, ['valkeycartstore', 'rb']) GROUP BY SeverityText, ServiceName"
+    },
+    "G31": {
+     "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND hasToken(Body, 'valkeycartstore') GROUP BY SeverityText ORDER BY cnt DESC"
+    },
+    "G32": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G33": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasToken(Body, 'read') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G34": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasToken(Body, '36772') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G35": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE matchPhrase(Body, '49 u003cnil') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G36": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasAnyTokens(Body, (SELECT groupUniqArray(token) FROM mergeTreeTextIndex(currentDatabase(), otel_logs, text_idx) WHERE startsWith(token, 'appl'))) ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G37": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasAnyTokens(Body, ['rb', '116', '079']) AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G38": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G39": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasToken(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' LIMIT 100"
+    },
+    "G40": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE hasToken(Body, 'read') LIMIT 100"
+    },
+    "G41": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE matchPhrase(Body, '49 u003cnil') LIMIT 100"
+    }
+   },
+   "duckdb": {
+    "G01": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'valkeycartstore')"
+    },
+    "G02": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'read')"
+    },
+    "G03": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, '36772')"
+    },
+    "G04": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'zzqxv7kj')"
+    },
+    "G05": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['valkeycartstore', 'rb'])"
+    },
+    "G06": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['valkeycartstore', 'read'])"
+    },
+    "G07": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['read', '116'])"
+    },
+    "G08": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['116', '079'])"
+    },
+    "G09": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['valkeycartstore', 'rb'])"
+    },
+    "G10": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['read', '116', '9e812adb6070'])"
+    },
+    "G11": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['36772', '079', '4545'])"
+    },
+    "G12": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'called with')"
+    },
+    "G13": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, '49 u003cnil')"
+    },
+    "G14": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, '09 23 00 24')"
+    },
+    "G15": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'cal')"
+    },
+    "G16": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'appl')"
+    },
+    "G17": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_suffix(Body, 'tion')"
+    },
+    "G18": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') AND NOT sb_term(Body, 'rb')"
+    },
+    "G19": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['valkeycartstore', 'read']) AND NOT sb_term(Body, '116')"
+    },
+    "G20": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'"
+    },
+    "G21": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'read') AND Timestamp BETWEEN '2025-11-06 23:59:59' AND '2025-11-07 21:36:00'"
+    },
+    "G22": {
+     "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['read', '116', '36772']) AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00'"
+    },
+    "G23": {
+     "text": "SELECT count() FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND sb_term(Body, 'read')"
+    },
+    "G24": {
+     "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['valkeycartstore', 'read']) GROUP BY SeverityText ORDER BY cnt DESC"
+    },
+    "G25": {
+     "text": "SELECT ServiceName, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'read') GROUP BY ServiceName"
+    },
+    "G26": {
+     "text": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20"
+    },
+    "G27": {
+     "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G28": {
+     "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'read') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G29": {
+     "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_phrase(Body, '49 u003cnil') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' GROUP BY minute ORDER BY minute"
+    },
+    "G30": {
+     "text": "SELECT SeverityText, ServiceName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['valkeycartstore', 'rb']) GROUP BY SeverityText, ServiceName"
+    },
+    "G31": {
+     "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND sb_term(Body, 'valkeycartstore') GROUP BY SeverityText ORDER BY cnt DESC"
+    },
+    "G32": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G33": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'read') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G34": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, '36772') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G35": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, '49 u003cnil') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G36": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_prefix(Body, 'appl') ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G37": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['rb', '116', '079']) AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G38": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'svc-stable-2759' AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' ORDER BY Timestamp DESC LIMIT 100"
+    },
+    "G39": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'valkeycartstore') AND Timestamp BETWEEN '2025-12-12 23:59:59' AND '2025-12-22 00:00:00' LIMIT 100"
+    },
+    "G40": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'read') LIMIT 100"
+    },
+    "G41": {
+     "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, '49 u003cnil') LIMIT 100"
+    }
+   },
+   "loki": {
+    "G01": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G02": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G03": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)36772` |~ `(?i)(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G04": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)zzqxv7kj` |~ `(?i)(?:^|[^A-Za-z0-9])zzqxv7kj(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G05": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` |~ `(?i)rb` |~ `(?i)(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G06": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G07": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` |~ `(?i)116` |~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G08": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)116` |~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` |~ `(?i)079` |~ `(?i)(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G09": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore|rb` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G10": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read|116|9e812adb6070` |~ `(?i)(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])9e812adb6070(?:[^A-Za-z0-9]|$))` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G11": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)36772|079|4545` |~ `(?i)(?:(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])4545(?:[^A-Za-z0-9]|$))` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G12": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)called` |~ `(?i)(?:^|[^A-Za-z0-9])called[^A-Za-z0-9]+with(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G13": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G14": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)09` |~ `(?i)(?:^|[^A-Za-z0-9])09[^A-Za-z0-9]+23[^A-Za-z0-9]+00[^A-Za-z0-9]+24(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G15": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)cal` |~ `(?i)(?:^|[^A-Za-z0-9])cal` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G16": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)appl` |~ `(?i)(?:^|[^A-Za-z0-9])appl` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G17": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)tion` |~ `(?i)tion(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G18": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` !~ `(?i)(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G19": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore|read` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))` !~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G20": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}` | since_start >= 0 [777602s]))\", \"time\": \"1766361600000000000\"}}]}"
+    },
+    "G21": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1762473599000000000 }}` | since_start >= 0 [77762s]))\", \"time\": \"1762551360000000000\"}}]}"
+    },
+    "G22": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read|116|36772` |~ `(?i)(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$))` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}` | since_start >= 0 [777602s]))\", \"time\": \"1766361600000000000\"}}]}"
+    },
+    "G23": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum(count_over_time({service_name=\\\"svc-stable-2759\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G24": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sort_desc(sum by (severity_text) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore|read` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))` [7776000s])))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G25": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (service_name) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G26": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sort_desc(topk(20, sum by (scope_name) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s]))))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G27": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (minute) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))\", \"time\": \"1766361600000000000\"}}]}"
+    },
+    "G28": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (minute) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))\", \"time\": \"1766361600000000000\"}}]}"
+    },
+    "G29": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (minute) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))\", \"time\": \"1766361600000000000\"}}]}"
+    },
+    "G30": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sum by (severity_text, service_name) (count_over_time({service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore|rb` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))` [7776000s]))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G31": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query\", \"params\": {\"query\": \"sort_desc(sum by (severity_text) (count_over_time({service_name=\\\"svc-stable-2759\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s])))\", \"time\": \"1766361599999999999\"}}]}"
+    },
+    "G32": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1765583999000000000\", \"end\": \"1766361600000000001\"}}]}"
+    },
+    "G33": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    },
+    "G34": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)36772` |~ `(?i)(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    },
+    "G35": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    },
+    "G36": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)appl` |~ `(?i)(?:^|[^A-Za-z0-9])appl`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    },
+    "G37": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)rb|116|079` |~ `(?i)(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$))`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1765583999000000000\", \"end\": \"1766361600000000001\"}}]}"
+    },
+    "G38": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=\\\"svc-stable-2759\\\"}\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1765583999000000000\", \"end\": \"1766361600000000001\"}}]}"
+    },
+    "G39": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1765583999000000000\", \"end\": \"1766361600000000001\"}}]}"
+    },
+    "G40": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    },
+    "G41": {
+     "text": "{\"requests\": [{\"path\": \"/loki/api/v1/query_range\", \"params\": {\"query\": \"{service_name=~\\\".+\\\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)`\", \"direction\": \"backward\", \"limit\": \"100\", \"start\": \"1758585600000000000\", \"end\": \"1766361600000000000\"}}]}"
+    }
+   },
+   "opensearch": {
+    "G01": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"valkeycartstore\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G02": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G03": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"36772\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G04": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"zzqxv7kj\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G05": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G06": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G07": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G08": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"079\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G09": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G10": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"9e812adb6070\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G11": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"36772\"}}, {\"match\": {\"Body\": \"079\"}}, {\"match\": {\"Body\": \"4545\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G12": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"called with\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G13": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"49 u003cnil\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G14": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"09 23 00 24\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G15": {
+     "text": "{\"query\": {\"prefix\": {\"Body\": \"cal\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G16": {
+     "text": "{\"query\": {\"prefix\": {\"Body\": \"appl\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G17": {
+     "text": "{\"query\": {\"wildcard\": {\"Body\": \"*tion\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G18": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"must_not\": [{\"match\": {\"Body\": \"rb\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G19": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}], \"minimum_should_match\": 1}}], \"must_not\": [{\"match\": {\"Body\": \"116\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G20": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G21": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-11-06T23:59:59.000\", \"lte\": \"2025-11-07T21:36:00.000\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G22": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"bool\": {\"should\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"36772\"}}], \"minimum_should_match\": 1}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G23": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"term\": {\"ServiceName\": \"svc-stable-2759\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G24": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100, \"order\": {\"_count\": \"desc\"}}}}}"
+    },
+    "G25": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ServiceName\", \"size\": 36865}}}}"
+    },
+    "G26": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"valkeycartstore\"}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ScopeName\", \"size\": 20, \"order\": {\"_count\": \"desc\"}, \"shard_size\": 4097}}}}"
+    },
+    "G27": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"calendar_interval\": \"minute\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}}}}}"
+    },
+    "G28": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"calendar_interval\": \"minute\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}}}}}"
+    },
+    "G29": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match_phrase\": {\"Body\": \"49 u003cnil\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"calendar_interval\": \"minute\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}}}}}"
+    },
+    "G30": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100}, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ServiceName\", \"size\": 36865}}}}}}"
+    },
+    "G31": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"term\": {\"ServiceName\": \"svc-stable-2759\"}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100, \"order\": {\"_count\": \"desc\"}}}}}"
+    },
+    "G32": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G33": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G34": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G35": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G36": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G37": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G38": {
+     "not_asked": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+    },
+    "G39": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59.000\", \"lte\": \"2025-12-22T00:00:00.000\"}}}]}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    },
+    "G40": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    },
+    "G41": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"49 u003cnil\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    }
+   },
+   "quickwit-oss": {
+    "G01": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"valkeycartstore\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G02": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G03": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"36772\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G04": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"zzqxv7kj\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G05": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G06": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G07": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G08": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"079\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G09": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G10": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"9e812adb6070\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G11": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"36772\"}}, {\"match\": {\"Body\": \"079\"}}, {\"match\": {\"Body\": \"4545\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G12": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"called with\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G13": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"49 u003cnil\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G14": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"09 23 00 24\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G15": {
+     "text": "{\"query\": {\"prefix\": {\"Body\": \"cal\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G16": {
+     "text": "{\"query\": {\"prefix\": {\"Body\": \"appl\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G17": {
+     "text": "{\"query\": {\"wildcard\": {\"Body\": \"*tion\"}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G18": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"must_not\": [{\"match\": {\"Body\": \"rb\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G19": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}], \"minimum_should_match\": 1}}], \"must_not\": [{\"match\": {\"Body\": \"116\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G20": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G21": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-11-06T23:59:59\", \"lte\": \"2025-11-07T21:36:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G22": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"bool\": {\"should\": [{\"match\": {\"Body\": \"read\"}}, {\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"36772\"}}], \"minimum_should_match\": 1}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G23": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"term\": {\"ServiceName\": \"svc-stable-2759\"}}]}}, \"size\": 0, \"track_total_hits\": true}"
+    },
+    "G24": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"read\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100, \"order\": {\"_count\": \"desc\"}}}}}"
+    },
+    "G25": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ServiceName\", \"size\": 36865}}}}"
+    },
+    "G26": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"valkeycartstore\"}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ScopeName\", \"size\": 20, \"order\": {\"_count\": \"desc\"}, \"shard_size\": 4096}}}}"
+    },
+    "G27": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}, \"fixed_interval\": \"60s\"}}}}"
+    },
+    "G28": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"read\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}, \"fixed_interval\": \"60s\"}}}}"
+    },
+    "G29": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match_phrase\": {\"Body\": \"49 u003cnil\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"date_histogram\": {\"field\": \"Timestamp\", \"min_doc_count\": 1, \"order\": {\"_key\": \"asc\"}, \"fixed_interval\": \"60s\"}}}}"
+    },
+    "G30": {
+     "text": "{\"query\": {\"bool\": {\"should\": [{\"match\": {\"Body\": \"valkeycartstore\"}}, {\"match\": {\"Body\": \"rb\"}}], \"minimum_should_match\": 1}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100}, \"aggs\": {\"by\": {\"terms\": {\"field\": \"ServiceName\", \"size\": 36865}}}}}}"
+    },
+    "G31": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"term\": {\"ServiceName\": \"svc-stable-2759\"}}]}}, \"size\": 0, \"aggs\": {\"by\": {\"terms\": {\"field\": \"SeverityText\", \"size\": 100, \"order\": {\"_count\": \"desc\"}}}}}"
+    },
+    "G32": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G33": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G34": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"36772\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G35": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"49 u003cnil\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G36": {
+     "text": "{\"query\": {\"prefix\": {\"Body\": \"appl\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G37": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"bool\": {\"should\": [{\"match\": {\"Body\": \"rb\"}}, {\"match\": {\"Body\": \"116\"}}, {\"match\": {\"Body\": \"079\"}}], \"minimum_should_match\": 1}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G38": {
+     "text": "{\"query\": {\"bool\": {\"must\": [], \"filter\": [{\"term\": {\"ServiceName\": \"svc-stable-2759\"}}, {\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"], \"sort\": [{\"Timestamp\": \"desc\"}]}"
+    },
+    "G39": {
+     "text": "{\"query\": {\"bool\": {\"must\": [{\"match\": {\"Body\": \"valkeycartstore\"}}], \"filter\": [{\"range\": {\"Timestamp\": {\"gte\": \"2025-12-12T23:59:59\", \"lte\": \"2025-12-22T00:00:00\"}}}]}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    },
+    "G40": {
+     "text": "{\"query\": {\"match\": {\"Body\": \"read\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    },
+    "G41": {
+     "text": "{\"query\": {\"match_phrase\": {\"Body\": \"49 u003cnil\"}}, \"size\": 100, \"_source\": [\"Timestamp\", \"ServiceName\", \"SeverityText\", \"Body\"]}"
+    }
+   }
+  }
+ },
+ "what": "The hard log corpus's questions as the trials harness writes them for each engine: `python3 ops.py` for the sixteen operations and `python3 shaped.py show --engine E` for the 41 queries. Quickwit's requests for the sixteen are those the harness's adapter for the Elasticsearch-compatible API sends."
+}

@@ -1,0 +1,281 @@
+{
+ "source": "siglake-benchmarks trials/hard/loki.sh (run cmph1loki, 2026-12-18): Grafana Loki 3.7.11 from its official image, one process with its chunks and its index in S3, configured by trials/hard/loki/loki.yaml and loaded with the hard corpus through its OTLP endpoint",
+ "protocol": "Each query: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and five warm ones; three rounds. Medians of the 3 cold and of the 15 warm requests.",
+ "engine": "Loki 3.7.11",
+ "machine": "m8gd.4xlarge",
+ "rows": 1000000000,
+ "own_configuration": {
+  "published_adapter": "SearchBench, whose adapters and published settings the runs of ClickHouse, OpenSearch and DuckDB here use, and whose adapter for Datadog BYOC the runs of Quickwit use with the differences their own mark names, has an adapter for Loki 3.7.9 and published Hippodrome runs of it (its loki directory at commit 1c980fe), and neither was used",
+  "differences": [
+   "Loki: here 3.7.11, in the adapter 3.7.9",
+   "A stored line: here the record's body as it is, in the adapter a JSON frame of the body and an id of the row's own",
+   "Stream labels: here the service's name, in the adapter the service's name, the severity and one constant",
+   "Sent to: here Loki's OTLP endpoint, in the adapter Loki's own push endpoint",
+   "A word in a question: here a filter for its first word, case ignored, then the exact expression, both on the line, in the adapter a filter for a plain literal of it, case ignored, on the frame (LOKI_LITERAL_PREFILTER=on), then the exact expression on the body taken out of the frame",
+   "Late records: here taken by time sharding in buckets of a week (max_chunk_age 336h), in the adapter max_chunk_age 2h, and a corpus that spans an hour or more is refused",
+   "chunk_idle_period: here 30m, in the adapter 30s",
+   "A question is cut into pieces of: here 168h, in the adapter 15m, and 1h for a count (split_queries_by_interval, split_instant_metric_queries_by_interval)",
+   "tsdb_max_query_parallelism: here Loki's default, in the adapter 32",
+   "Cache of chunks: here Loki's default, 100 MB in memory, in the adapter off",
+   "Memory: here a container of 56 GiB, GOMEMLIMIT 50 GiB, in the adapter no limit set",
+   "Answered by: here the one process that loaded, in the adapter a process with the read path only, which asks the store and not the ingester",
+   "Loki's own time limit for a question: here 3h, with the asker's 60 s in force, in the adapter 600 s, which was also the asker's in the run of 19 November 2026, its latest on S3",
+   "Service name and log level discovery: here Loki's defaults, in the adapter off"
+  ],
+  "why": "The configuration was written for this corpus without the adapter beside it, and until 24 December 2026 this record said that SearchBench has no adapter for Loki, which was wrong. The adapter does not take this corpus as it is: its loader refuses one that spans an hour or more, and this one spans ninety days",
+  "means": "These are figures of one configuration, Lake Trials' own. How Loki does on this corpus with the adapter's settings has not been measured, and nothing here says which of the differences would move a figure or which way. The records are to be made again with the adapter's settings carried to this corpus"
+ },
+ "load": {
+  "visible_seconds": 12847.350343942642,
+  "settled_seconds": 14478.152717113495,
+  "quiet_seconds": 1200,
+  "wall_seconds": 14478.152717113495,
+  "live_splits": 1093807,
+  "live_unit": "chunks",
+  "live_bytes": 113638487349,
+  "physical_bytes_including_history": 113638487349,
+  "s3_objects": 1093897,
+  "input_files": 100,
+  "input_bytes": 45487836263,
+  "input": "the corpus's rows as OTLP requests (the payload file Siglake's loads are sent: at most 2,000 records a request, zstd), in arrival order through /otlp/v1/logs",
+  "rows_per_second": 77837,
+  "mib_per_second": 3.4,
+  "s3_bytes_after_queries": 113638487349,
+  "s3_objects_after_queries": 1093897,
+  "sent_seconds": 12736.92246890068,
+  "otlp_requests": 504567,
+  "otlp_bytes": 822778739070,
+  "otlp_bytes_sent_zstd": 69803538136,
+  "connections": 16,
+  "otlp_mib_per_second": 61.1,
+  "rows_per_second_while_sending": 78512,
+  "otlp_mib_per_second_while_sending": 61.6,
+  "chunk_objects": 1093807,
+  "chunk_bytes": 113552078735,
+  "index_objects": 90,
+  "index_bytes": 86408614
+ },
+ "setup": {
+  "version": "3.7.11",
+  "revision": "56f8c86a",
+  "go": "",
+  "image_pulled": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+  "image": "sha256:18be9791980564896c3f5b4e934004ee96727991d4bef38e99436fdb997b54ce",
+  "memory_limit": 60129542144,
+  "licence": "AGPL-3.0-only",
+  "units": {
+   "count": 1093807,
+   "unit": "chunks"
+  },
+  "live_bytes": 113638487349
+ },
+ "notes": [
+  "Load: the payload file Siglake's own loads are sent (504,567 OTLP requests of at most 2,000 records each, zstd, 822,778,739,070 bytes of OTLP when unpacked), every request POSTed once to /otlp/v1/logs over 16 connections in the file's order (trials/hard/loki_send.py); every reply was 204 and Loki's count of discarded records is 0. Sending took 12,737 s. Records as old as these are not asked of the ingester's memory (querier.query_ingesters_within, 3h), so a row can be searched once its chunk is in S3: visible_seconds runs until the ingester held no chunk, after POST /flush at the end of the sending. settled_seconds runs on until the index files under the prefix had not changed for 1,200 s. input_bytes and mib_per_second are of the corpus's Parquet files, as in the other engines' records; the keys that begin with otlp_ are of what was sent.",
+  "Stored: 1,093,807 chunks of 113,552,078,735 bytes and 90 index files of 86,408,614 bytes under the prefix, 81,285 streams.",
+  "Every row, each once: asked once with no limit on its time, Loki counted 1,000,000,000 rows in 505 s (the request of all_rows; it read 584,823,133,055 bytes of lines and metadata from 1,093,809 chunks).",
+  "Setup: Grafana Loki 3.7.11 (AGPL-3.0-only), the official image grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e (its arm64 image sha256:a9d83124c7e145c5829ba41899ae369a1d311f65a6eb01f4b4f5a6a09b9c24dc), one process (monolithic mode) in a container with 56 GiB of the machine's 61 and GOMEMLIMIT=50GiB, its chunks (snappy) and its TSDB index (schema v13) in S3 under the run's prefix. Loki's documentation gives monolithic mode 'up to approximately 20GB per day' (get-started/deployment-modes); by Loki's own count it was sent 702,676,681,030 bytes of lines and structured metadata, 7.8 GB for each of the corpus's ninety days, in one load of three and a half hours. SearchBench's adapter for Loki was not used (own_configuration says what differs from it): the whole configuration is trials/hard/loki/loki.yaml, which says key by key what is not Loki's default and why. The file this run used is beside this record (hard-1b-loki.loki.yaml, the bucket's name taken out) and differs from the tree's in its comments only.",
+  "Index: one stream label, service_name (17,409 services). A record's body is the log line, and every other field (severity, scope name, trace and span ids, the resource's and the record's attributes) is structured metadata, kept in the chunks, as Loki's OTLP endpoint stores it; of the bytes Loki counts, 84,205,446,615 are lines and 618,471,234,415 structured metadata. Loki 'does not index the contents of the logs, but only indexes metadata about your logs as a set of labels for each log stream' (its documentation, get-started/overview), so a question about a word, a tenant or a severity reads every line of the streams and the time range it names. Its bloom filters for structured metadata cannot be had in this way of running it, as one process: by its documentation (https://grafana.com/docs/loki/latest/operations/bloom-filters/) 'building and querying bloom filters are by design not supported in single binary deployment'.",
+  "Late records, the first of two ways: the corpus arrives out of order (about 4 records in 100 arrive more than a minute behind their service's newest, some 45 days behind), and Loki takes a record into a stream only if it is no further than ingester.max_chunk_age / 2 behind the stream's newest (2h by default: one hour). Loki's documentation names two ways with older ones: limits_config.shard_streams.time_sharding_enabled ('This allows the out-of-order ingestion of very old logs': configure, limits_config), which cuts every stream into buckets of max_chunk_age / 2 of event time, and a larger max_chunk_age ('This problem can be solved by ensuring that log delivery is configured correctly, or by increasing the max_chunk_age value', operations/request-validation-rate-limits, which goes on: 'It is recommended to resist modifying the default value of max_chunk_age'). This record is of the first way with max_chunk_age 336h, buckets of a week, chosen first because a bucket keeps a question about a day from reading the chunks of other weeks: with the default 2h the buckets are an hour, 2,160 streams a service, and on the ten-million-row table buckets of 3.5 days were already 146,054 streams and 21.9 GB of heap. A question is cut into pieces of a week to match (split_queries_by_interval and split_instant_metric_queries_by_interval 168h; the default is 1h): on the ten-million-row table with buckets and pieces of 3.5 days the count of every row took 16.2 s and read 10,000,000 lines, and in pieces of an hour 203.1 s and 269,686,197 lines.",
+  "The load slowed as it went, and Loki stood at its memory limit from the 226th million row to the last. The sender's rate over each hundred million rows: 183,517, 165,805, 149,422, 114,843, 79,378, 57,716, 46,438, 53,099, 61,258 and 72,091 rows/s (144.0 MiB/s of OTLP over the first, 36.4 over the seventh). A late record keeps its bucket's stream and that stream's open chunk in memory, the corpus's late records reach every service's buckets of the six weeks before, and the load passed a week of the corpus in 7 to 28 minutes, so few streams stood idle for chunk_idle_period (30m) while it ran: at 252 million rows 23,728 streams were open and none had been closed, with about 37 GB of heap live after each collection (about 1.35 MB a stream); the first were closed about 36 minutes in, at most 54,052 were open at once and 81,285 were made in all. The process's resident memory reached 51 GB at 226 million rows (GOMEMLIMIT is 50 GiB, 53.7 GB), peaked at 52.5 GB and stayed there until the sending ended; by 604 million rows Go's collector had used 43,974 of the process's 83,468 CPU seconds. Nothing was killed, no request was refused and none was sent twice: all 504,567 replies were 204, and Loki counts 1,000,000,000 lines received and none discarded. Loki's counter of chunks flushed reads 1,094,542 (by its reasons: synced 1,001,254, full 10,420, idle 32,979, and forced, by the flush at the end of the sending, 49,889; ingester.sync_period is Loki's default, 1h) where 1,093,807 chunk objects are under the prefix; the count of every row is exact. hard-1b-loki.load-watch.txt is a line a minute of the load from its 15th minute on.",
+  "Late records, the second way, checked and not run on the billion: no time sharding and max_chunk_age 2400h, an out-of-order window of 50 days and one stream a service. The corpus's first fifty million rows: every reply 204 and none discarded, sent in 258.5 s (193,457 rows/s, 151.4 MiB/s of OTLP; the first way on the same rows 265.6 s, 188,222 rows/s, 147.3 MiB/s), in S3 55 s later, 5,165 streams, at most 18.2 GB resident, 82,840 chunks of 6,154,670,745 bytes, and the count of every row 50,000,000 in 31.0 s from 82,840 chunks (the first way 32.8 s from 82,753). Those rows are the corpus's first four and a half days, which lie inside one of the first way's buckets (a bucket is a record's time truncated to 168h and so begins on a Monday; the corpus begins on a Tuesday), so there the two ways differ little: what slowed the first way came with the buckets after. Ten million rows over the ninety days: 15 of the 15 operations asked and 41 of the 41 shaped questions equal the truths, 17,457 streams in all. There a late record widens the chunk that is open: a chunk spans 568 hours on average (the first way's billion: 67 hours, within its week), and the count of every row read 21,002,674 lines for the table's 10,000,000 in 25.4 s, a chunk that spans several of a question's week-long pieces being read once for each (the first way's table with buckets of 3.5 days: 10,000,000 lines, 16.2 s). trial-loki-second-way.json holds both checks.",
+  "Restart: by the rule the container is stopped, the page cache dropped and the container started before each operation. Loki keeps on local disk a copy of every index file it has fetched from S3 (tsdb_shipper.cache_location: 124 MB after the count of every row); the runner empties that copy while Loki is down, as OpenSearch's adapter empties its file cache, so a cold request reads its index from S3 as well as its chunks. After the load Loki's own directories held nothing of the table (write-ahead log 0 MB, the ingester's index directory 1 MB). Loki's caches of results are off; its in-memory cache of chunks is its default (100 MB) and is lost with the process.",
+  "Asking: a count is an instant query of count_over_time over the window, evaluated at the window's last nanosecond, and a count over the whole table is asked over the corpus's ninety days, since LogQL takes a range in every query. Loki returns no value for a count of nothing, which the asker reads as 0. A word is a regular expression over the line as source_sql has it, after a filter for the first word anywhere in the line, which leaves the answer as it is. A request that had no reply 60 s after it was sent is a timeout and ends its block of the round: the next block starts Loki again.",
+  "Reads: the gets of a request (cold_gets, warm_gets) are the chunks Loki says it downloaded for it, and the bytes (cold_bytes, warm_bytes) the compressed bytes it says it read of them (querier.store.totalChunksDownloaded and querier.store.chunk.compressedBytes in the statistics it returns with an answer). They are Loki's statistics and not the sizes of the objects fetched: for the count of every row they are 1,093,809 chunks and 60,652,040,965 bytes, where the 1,093,807 chunk objects under the prefix hold 113,552,078,735 bytes. What Loki read of its index is not in them.",
+  "Without a figure: eleven of the fifteen operations asked had no reply within the rule's 60 s in any of the three rounds, the cold request each time (33 requests), and so have no latency. Nine of them are over all ninety days (all_rows, scattered_word, clustered_word, exact_phrase, hot_tenant_scattered, long_document_tail, absent_word, distinct_tenants, top_services), historical_backfill is over 45 days, and recent_tenant_day is one tenant's rows of the corpus's last day. The four with a figure are over an hour or a day (archived_hour, recent_hour, archived_tenant_day, last_day_phrase), and all 72 of their answers are the oracle's. With eleven operations without a figure Loki has no place in an order of the sixteen.",
+  "Clock: cold_ms and warm_ms run from the sending of the query until its reply's body has been read whole, before the reply is decoded or compared; cold_whole_ms and warm_whole_ms are the same requests with the decoding of the reply. top_services is asked for every service's count, of which the asker keeps the twenty largest: the reading of that reply is inside the clock and the sorting is not. engine_ms in the samples is the time Loki itself gives for the query."
+ ],
+ "queries": [
+  {
+   "id": "H01",
+   "name": "all_rows",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H02",
+   "name": "scattered_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H03",
+   "name": "clustered_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H04",
+   "name": "exact_phrase",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H05",
+   "name": "hot_tenant_scattered",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H06",
+   "name": "archived_hour",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 36993.2,
+   "cold_p95_ms": 42221.9,
+   "warm_ms": 31076.9,
+   "warm_p95_ms": 32724.8,
+   "cold_whole_ms": 36993.3,
+   "warm_whole_ms": 31077.0,
+   "cold_gets": 74023,
+   "cold_bytes": 2191485218,
+   "warm_gets": 74023,
+   "warm_bytes": 2191485218,
+   "warm_cpu_seconds": 72.409,
+   "ready_seconds": 15.9
+  },
+  {
+   "id": "H07",
+   "name": "recent_hour",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 11399.8,
+   "cold_p95_ms": 11731.3,
+   "warm_ms": 10545.5,
+   "warm_p95_ms": 11199.3,
+   "cold_whole_ms": 11399.9,
+   "warm_whole_ms": 10545.6,
+   "cold_gets": 13912,
+   "cold_bytes": 359747633,
+   "warm_gets": 13912,
+   "warm_bytes": 359747633,
+   "warm_cpu_seconds": 16.077,
+   "ready_seconds": 16.2
+  },
+  {
+   "id": "H08",
+   "name": "archived_tenant_day",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 13012.6,
+   "cold_p95_ms": 14147.6,
+   "warm_ms": 13030.0,
+   "warm_p95_ms": 15496.7,
+   "cold_whole_ms": 13012.8,
+   "warm_whole_ms": 13030.1,
+   "cold_gets": 84945,
+   "cold_bytes": 2659845324,
+   "warm_gets": 84945,
+   "warm_bytes": 2659845324,
+   "warm_cpu_seconds": 158.277,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "H09",
+   "name": "recent_tenant_day",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H10",
+   "name": "historical_backfill",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H11",
+   "name": "last_day_phrase",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 36802.4,
+   "cold_p95_ms": 37443.6,
+   "warm_ms": 35458.4,
+   "warm_p95_ms": 36267.4,
+   "cold_whole_ms": 36802.5,
+   "warm_whole_ms": 35458.5,
+   "cold_gets": 20736,
+   "cold_bytes": 738332178,
+   "warm_gets": 20736,
+   "warm_bytes": 738332178,
+   "warm_cpu_seconds": 46.161,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "H12",
+   "name": "long_document_tail",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H13",
+   "name": "absent_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H14",
+   "name": "distinct_tenants",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H15",
+   "name": "top_services",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H16",
+   "name": "latest_25",
+   "status": "unsupported",
+   "reason": "Loki's OTLP endpoint keeps a record's SpanId as the structured metadata span_id and keeps a log attribute named span_id under the same name; 13.5% of the corpus's records carry such an attribute, with a value that is never their SpanId, and for those a query returns the attribute's value (on the ten-million-row table: one of the newest 25 rows), so the answer's SpanIds cannot be read back exactly. The times of the 25 rows were the oracle's"
+  }
+ ]
+}

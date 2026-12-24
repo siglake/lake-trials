@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Siglake benchmarks</title>
+    <meta name="description" content="Measurements of Siglake and of other engines on logs, traces and metrics kept in object storage: load, stored size, and every question cold and warm.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/theme.js"></script>
+    <script type="module" src="assets/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the results</a>
+    <header class="top">
+      <a class="brand" href="./">
+        <img src="assets/mark.svg" width="24" height="24" alt="">
+        <span>Siglake <span>benchmarks</span></span>
+      </a>
+      <nav aria-label="Siglake">
+        <a id="link-docs" hidden>Documentation</a>
+        <a id="link-repository" hidden>Repository</a>
+      </nav>
+      <button id="theme" type="button" aria-label="Switch to light theme" title="Switch to light theme (T)" aria-keyshortcuts="t"></button>
+      <button class="tool" id="show-keys" type="button"><kbd>?</kbd><span>Keys</span></button>
+    </header>
+    <div class="frame">
+      <nav class="rail" id="rail" aria-label="Tests"></nav>
+      <main id="main" tabindex="-1">
+        <div id="view">
+          <noscript><p class="failed">This page draws its tables from the files under <a href="data/index.json">data/</a> with a script, and scripts are off.</p></noscript>
+        </div>
+      </main>
+    </div>
+    <footer id="foot"></footer>
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">Keys</h2>
+      <dl class="keys" id="help-keys"></dl>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </body>
+</html>

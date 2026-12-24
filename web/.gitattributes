@@ -1,0 +1,2 @@
+# The CSV files are RFC 4180: their lines end in CR LF, and build_data.py --check compares them as bytes.
+site/data/*.csv -text

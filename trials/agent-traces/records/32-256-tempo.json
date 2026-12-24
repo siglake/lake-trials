@@ -1,0 +1,755 @@
+{
+ "source": "siglake-benchmarks trials/agent-traces (run tp1-32-256, 2026-12-19): Grafana Tempo 3.1.2 from its official image, one process with its blocks in S3, loaded with the 32/256 tier of the corpus over OTLP/HTTP straight to its own receiver",
+ "protocol": "Each question: the reader stopped, the host page cache dropped, the reader started and ready, then one cold request and 5 warm ones; 3 rounds, the order of the questions turned from round to round. A request has 60 seconds from when it is sent. Medians of the 3 cold and of the 15 warm requests; every answer is compared with the truth.",
+ "engine": "Tempo 3.1.2",
+ "machine": "m9gd.4xlarge",
+ "tier": "32/256",
+ "rows": 16165160,
+ "runs": 142442,
+ "corpus": {
+  "dataset": {
+   "dataset": "nvidia/Open-SWE-Traces",
+   "revision": "ff9795fd83e47a856aacbbe8c3775ba5ec3100c8",
+   "license": "cc-by-4.0"
+  },
+  "made": {
+   "version": "1",
+   "select": "32/256",
+   "carry": "whole",
+   "days": 11.25,
+   "slice_days": 1.0,
+   "base_us": 1788220800000000,
+   "trajectories": 142442,
+   "spans": 16165160
+  },
+  "facts": {
+   "spans": {
+    "chat": 7806076,
+    "execute_tool": 8216642,
+    "invoke_agent": 142442
+   },
+   "runs_by_agent": {
+    "claude-code": 16770,
+    "mini-swe-agent": 38075,
+    "opencode": 17189,
+    "openhands": 35128,
+    "swe-agent": 35280
+   },
+   "runs_by_model": {
+    "DeepSeek-V4-Flash-0731": 6174,
+    "MiniMax-M2.5": 11439,
+    "Qwen3.5-122B-A10B": 7532,
+    "Qwen3.6-27B": 26623,
+    "Qwen3.8-27B": 29479,
+    "Qwen3.8-Flash-Next": 61195
+   },
+   "tool_calls_with_exit_code": 3433174,
+   "tool_calls_failed": 293430,
+   "runs": 142442,
+   "spans_in_all": 16165160,
+   "first_start": "2026-09-01T00:00:10.321799Z",
+   "last_end": "2026-09-12T06:40:35.788364Z"
+  },
+  "spans_parquet": {
+   "files": 5776,
+   "bytes": 26567305170
+  },
+  "requests": {
+   "requests": 254854,
+   "spans": 16165160,
+   "raw": 1043975362220,
+   "sent": 154761843410,
+   "alone_over": 0,
+   "raw_bytes_a_request": {
+    "median": 4121133,
+    "p99": 4193682,
+    "largest": 4194304
+   },
+   "sent_bytes_a_request": {
+    "median": 609539,
+    "p99": 741431,
+    "largest": 831118
+   },
+   "spans_a_request": {
+    "median": 63,
+    "p99": 89,
+    "largest": 186
+   },
+   "alone_over_largest": 0,
+   "hours": 271,
+   "request_bytes": 4194304,
+   "request_spans": 512,
+   "encoding": "zstd",
+   "file": {
+    "bytes": 154764901674,
+    "sha256": "390a9be39b54b6c15ba630e4ade3e34bb83c2e6958d82acad7523aed8bceff30"
+   }
+  }
+ },
+ "load": {
+  "spans": 16165160,
+  "requests": 254854,
+  "otlp_bytes": 1043975362220,
+  "sent_bytes": 154761843410,
+  "protocol": "http",
+  "encoding": "zstd",
+  "connections": 16,
+  "errors": 0,
+  "retries": 0,
+  "resent": 0,
+  "timed_out": 0,
+  "reconnects": 0,
+  "acknowledged_seconds": 2640.738239267,
+  "acknowledged_spans_per_second": 6121,
+  "acknowledged_mib_per_second": 377.0,
+  "acknowledged_is": "Tempo answered the request: the spans are in its memory or its local write-ahead log, not yet in a block in the object store",
+  "in_store_seconds": 2682.9,
+  "in_store_is": "the live-store's last block of the load is in the object store: the first look, every two seconds, at which it had flushed as many blocks as it had at rest and held no trace in memory",
+  "committed_seconds": 2704.9,
+  "committed_is": "Tempo counts every span when asked as a question is asked, looked at every five seconds: the blocks are in the object store and in the list of blocks Tempo reads every five minutes (storage.trace.blocklist_poll)",
+  "settled_seconds": 4364.6,
+  "quiet_seconds": 720.0,
+  "settled_is": "no compaction job under way, no block outstanding for compaction and no job made for quiet_seconds, that wait included",
+  "compaction_ended_seconds": 3001.2,
+  "in_store_to_committed_seconds": 22.0,
+  "in_store_to_committed_is": "the wait for Tempo's next reading of the list of blocks. \"After the block is written, queriers won't discover it until their next polling cycle completes\"; storage.trace.blocklist_poll is at its default, five minutes",
+  "committed_waited_for": {
+   "seconds": 22.0,
+   "what": "Tempo's next reading of the list of blocks, which its queriers make every five minutes by default"
+  },
+  "spans_counted": 16165160,
+  "spans_counted_equal_spans_sent": true,
+  "spans_in_manifest": 16165160,
+  "runs_counted": 142442,
+  "runs_in_manifest": 142442,
+  "counts_equal_manifest": true,
+  "store_requests": {
+   "DELETE 204": 139,
+   "GET 200": 530,
+   "GET 206": 18389,
+   "GET 404": 1,
+   "POST 200": 798,
+   "PUT 200": 5757
+  },
+  "store_requests_is": "tempodb_backend_request_duration_seconds_count at rest: Tempo's requests of the object store since it started, by operation and the status the store answered; a 503 is the store slowing it down",
+  "spans_received": 16165160,
+  "spans_discarded": 0,
+  "attributes_cut": 0,
+  "held_back_seconds": 39040.0,
+  "held_back_is": "tempo_live_store_back_pressure_seconds_total: the seconds requests waited in Tempo for room, all requests together",
+  "tempo_peak_rss_bytes": 29102747648,
+  "live_store": {
+   "blocks_cut": 332,
+   "blocks_completed": 332,
+   "blocks_flushed": 332,
+   "flushes_failed": 0,
+   "completions_failed": 0
+  },
+  "compaction": {
+   "jobs_created": 68,
+   "jobs_completed": 68,
+   "blocks_compacted": 139,
+   "compaction_errors": 0,
+   "compaction_bytes_written": 16845585167
+  },
+  "table": {
+   "blocks": 260,
+   "bytes": 66873855908,
+   "bytes_a_span": 4136.9,
+   "what": "the blocks under the prefix that are not marked compacted: each one's data.parquet, bloom filters, index and meta.json"
+  },
+  "in_store": {
+   "what": "every object under the prefix when Tempo was at rest: the blocks, those already compacted into others and not yet deleted (compacted_block_retention, an hour), and the scheduler's work file",
+   "objects": 1599,
+   "bytes": 83835885998,
+   "blocks_marked_compacted": 139
+  },
+  "tempo_says": {
+   "blocks_in_list": 260.0,
+   "store_bytes_live": 66846967905.0,
+   "store_bytes_compacted": 16947579662.0,
+   "store_traces_live": 151677.0,
+   "store_traces_compacted": 38807.0
+  },
+  "mib": "of OTLP protobuf before compression",
+  "sender": {
+   "label": "tp1-32-256",
+   "version": "1.0.0 (94a68304130f)",
+   "server_config": "",
+   "mode": "replay",
+   "protocol": "http",
+   "encoding": "zstd",
+   "connections": 16,
+   "rows": 16165160,
+   "requests": 254854,
+   "otlp_bytes": 1043975362220,
+   "wire_bytes": 154761843410,
+   "errors": 0,
+   "retries": 0,
+   "reconnects": 0,
+   "resent": 0,
+   "timed_out": 0,
+   "send_seconds": 2640.738239267,
+   "rows_per_s": 6121.454886981538,
+   "otlp_mb_per_s": 395.334663124271,
+   "latency_ms_p50": 11.409,
+   "latency_ms_p90": 19.18,
+   "latency_ms_p99": 5017.514,
+   "latency_ms_max": 20020.457,
+   "client_cpu_s": 80.0
+  },
+  "committed_spans_per_second": 5976,
+  "committed_mib_per_second": 368.1,
+  "in_store_spans_per_second": 6025,
+  "in_store_mib_per_second": 371.1
+ },
+ "setup": {
+  "release": "Grafana Tempo 3.1.2 (tag v3.1.2 of github.com/grafana/tempo, commit 91520114b, published 10 December 2026), the open-source project's image grafana/tempo:3.1.2 pulled from Docker Hub by digest and run for arm64 under docker (host network): one process, -target=all, which its documentation calls monolithic mode. The process names that version and commit at /api/status/buildinfo",
+  "release_sha256": "9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731 (the image index grafana/tempo@sha256; its arm64 image is 89a68dff5668bf121531b0f6af3a5c55e5c3ebb6173ac366434709094cbe538d)",
+  "licence": "GNU Affero General Public License v3.0 only (AGPL-3.0-only): LICENSE at the tag v3.1.2 of the source (SHA-256 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0) and LICENSING.md beside it. The image as published and a configuration file; no line of Tempo changed",
+  "sender": "siglake loadgen of Siglake's release v1.0.0, the sender of every record of this test: --target 127.0.0.1:4318 --shape traces --payloads requests.payload --connections 16, straight to Tempo's own OTLP receiver",
+  "settings": "tempo/tempo.yaml. Not Tempo's defaults, each with its reason in that file and the documentation's sentence in tempo/README.md: no limit to an attribute's bytes (default 2,048) or to a trace's (5 MB), because a model call's messages are one attribute of 111 kB at the median and a run is one trace of megabytes; the ingestion rate and burst limits out of the way (30 MB/s, 30 MB); live traces up to 4 GB before requests wait (250 MB); a year of slack for a span's time against its arrival (2 m) and a year of retention (14 days), the spans being of September; a year for the range of a search and of a metrics query (7 days, 24 h); five minutes for the server's and the querier's timeouts (10 to 30 s), so that the test's 60 seconds end a request; 1 GiB for a gRPC message between querier and frontend (16 MiB), a run by its id being one message; the dedicated columns; the anonymous usage report off",
+  "dedicated_columns": "The sixteen attributes that the release's own tool, `tempo-cli suggest columns`, printed for blocks of the first 60,046 spans of the small tier written with Tempo's default columns, before any question was put to it, none added and none taken out: tempo/suggest-columns.txt has the command and all it printed. The tool reads the blocks and nothing of what is asked. A trace by its id reads every column; every other question that is said names one of the sixteen (gen_ai.operation.name); swe.repository and swe.resolved, which three questions name, are not among them",
+  "defaults": "Tempo was not run on its defaults, and no figure of this record is of them. On its defaults it would cut every attribute over 2,048 bytes and refuse the later spans of nearly half the small tier's runs, so it could not hold this corpus whole: the limits under settings are off or raised for that, and live traces are allowed 4 GB where the default is 250 MB, which is for the pace of the load. Its blocks have the sixteen dedicated columns that its own tool suggested for this corpus, where the default is fourteen attributes of Kubernetes and HTTP. One other arrangement was begun and is not measured: the whole small tier sent to Tempo with this record's configuration less its dedicated columns, every other setting the same. 23 seconds into that load, with 11.2 GiB of OTLP acknowledged (186,859 spans), the machine's kernel ended Tempo for want of memory, at 60.8 GiB resident of the machine's 62; nothing was asked of it. With the default 250 MB of live traces as well, the tier's first 60,046 spans did go in with the default columns: 18.4 GiB resident at most against 2.9 GiB with the sixteen, and a count of tool calls by tool then took 2.2 s over 627 MB against 0.11 s over 0.5 MB. A load of the whole tier so would have run some 80 minutes at the 25.8 MiB/s measured on those spans, and was not made",
+  "data_is_kept": "blocks of Parquet (vParquet5) as objects in S3 under one prefix, with their bloom filters and indexes. The live-store keeps its write-ahead log and, for 20 minutes after a block is complete (complete_block_timeout), a copy of the block on the machine's NVMe disk; the questions were asked after those copies were gone. No cache: the documentation's are Memcached or Redis beside Tempo, and neither was run",
+  "acknowledged_committed_settled": "acknowledged: Tempo answered the request, with the spans in its memory or its write-ahead log on the machine's disk. in store: the live-store's last block of the load was in the object store. committed: Tempo counted every span when asked as a question is asked, which waits for its next reading of the list of blocks, every five minutes by default. settled: no compaction job under way, no block outstanding for compaction and no job made through 720 s",
+  "asked_of": {
+   "what": "the blocks when the questions were asked: the 260 that Tempo's compaction left, its 68 jobs ended before the first question, after the live-store's copies of them were gone from the machine's disk",
+   "blocks": 260,
+   "bytes": 66873855908,
+   "in_store": {
+    "what": "every object under the prefix at rest",
+    "objects": 1599,
+    "bytes": 83835885998
+   }
+  },
+  "not_as_siglakes_record": [
+   "Tempo has no SQL. A question is said through its HTTP API (a trace by its id, a TraceQL search, TraceQL metrics queries) and the adapter of questions.py lays the replies out as the truth's rows, working nothing out. asked.sql holds each question's calls; asked.said names what the adapter does beyond picking fields: the order of rows where the answer is a whole set, two or three calls set side by side where a row has several figures, seconds written as nanoseconds.",
+   "Six of the twenty were not asked. Three (A04, A16 and A18) cannot be said in TraceQL, which finds traces and makes metrics of spans: they have the status not_said. Three (A13 to A15) have the status not_asked: we did not find the form, and TraceQL's parent operator appears to allow it. Each has why, and the nearest thing that was sent, which is a note and is not judged.",
+   "A question of several calls is timed from its first call to the last byte of its last reply, the calls one after the other.",
+   "gets is Tempo's own count of its GET requests to the object store between just before a question and just after it, from its counters at /metrics. The counters are of the whole process, so a reading of the list of blocks that falls in between is in it. Tempo counts no bytes of its reads: bytes is empty, and cold_inspected_bytes and warm_inspected_bytes are what its replies say it looked through.",
+   "One process is not what Tempo's documentation recommends for a load of this size (monolithic mode is \"suitable for getting started, development environments, and low to moderate trace volumes\"; a live-store is sized at \"1 replica per every 6-10MB/s of received traffic\"), and no cache was run beside it. Siglake's programs ran as its release sets them up for one machine.",
+   "Tempo's limits on an attribute's and a trace's bytes are off and some others raised, because this corpus is past them by its nature; its documentation's largest recommended limit for a trace is 60 MB and some runs are larger. Siglake's programs ran on their defaults.",
+   "Committed includes Tempo's wait for its next reading of the list of blocks. For spans that arrive as they happen Tempo answers from its live-store meanwhile; this corpus's spans are months old when they arrive, so every question goes to the blocks in the object store."
+  ],
+  "nearest_things": {
+   "what": "the nearest thing we found in TraceQL to each of the six questions that were not asked, sent three times after the rounds: once from a fresh start with the page cache dropped, then twice more. Notes and no answers: none is judged, and none is in a mean. seconds are the three askings in order",
+   "asked": {
+    "final_output": {
+     "calls": [
+      {
+       "get": "/api/v2/traces/323fc1bc772e4dc39896591bfbda1121",
+       "q": "{ span.gen_ai.operation.name = \"chat\" }"
+      }
+     ],
+     "seconds": [
+      1.7742,
+      1.4816,
+      1.5545
+     ],
+     "rows_returned": 49
+    },
+    "rare_word": {
+     "calls": [
+      {
+       "get": "/api/metrics/query",
+       "q": "{ span.gen_ai.operation.name = \"chat\" && (span.gen_ai.input.messages =~ \".*deadlock.*\" || span.gen_ai.output.messages =~ \".*deadlock.*\") } | count_over_time()",
+       "start": 1788220800,
+       "end": 1789279200
+      }
+     ],
+     "seconds": [
+      60.5227,
+      58.1758,
+      55.9085
+     ],
+     "rows_returned": 1
+    },
+    "common_word": {
+     "calls": [
+      {
+       "get": "/api/metrics/query",
+       "q": "{ span.gen_ai.operation.name = \"chat\" && (span.gen_ai.input.messages =~ \".*Traceback.*\" || span.gen_ai.output.messages =~ \".*Traceback.*\") } | count_over_time()",
+       "start": 1788220800,
+       "end": 1789279200
+      }
+     ],
+     "seconds": [
+      51.6141,
+      52.1563,
+      51.5212
+     ],
+     "rows_returned": 1
+    },
+    "phrase": {
+     "calls": [
+      {
+       "get": "/api/metrics/query",
+       "q": "{ span.gen_ai.operation.name = \"chat\" && (span.gen_ai.input.messages =~ \".*No such file or directory.*\" || span.gen_ai.output.messages =~ \".*No such file or directory.*\") } | count_over_time()",
+       "start": 1788220800,
+       "end": 1789279200
+      }
+     ],
+     "seconds": [
+      50.5075,
+      51.5348,
+      50.9583
+     ],
+     "rows_returned": 1
+    },
+    "latest_with_word": {
+     "calls": [
+      {
+       "get": "/api/search",
+       "q": "{ span.gen_ai.operation.name = \"chat\" && (span.gen_ai.input.messages =~ \".*deadlock.*\" || span.gen_ai.output.messages =~ \".*deadlock.*\") } with (most_recent=true)",
+       "limit": 20,
+       "start": 1788220800,
+       "end": 1789279200
+      }
+     ],
+     "seconds": [
+      4.584,
+      4.767,
+      4.3379
+     ],
+     "rows_returned": 20
+    },
+    "failed_then_tried_again": {
+     "calls": [
+      {
+       "get": "/api/metrics/query",
+       "q": "{ span.gen_ai.operation.name = \"execute_tool\" && span:status = error } | count_over_time() by (span.gen_ai.tool.name)",
+       "start": 1788220800,
+       "end": 1789279200
+      }
+     ],
+     "seconds": [
+      1.2565,
+      1.2065,
+      1.1441
+     ],
+     "rows_returned": 3
+    }
+   }
+  }
+ },
+ "asked": {
+  "engine": "tempo",
+  "settings": null,
+  "sql": {
+   "trace_outline": "{\"calls\": [{\"get\": \"/api/v2/traces/323fc1bc772e4dc39896591bfbda1121\"}], \"rows\": \"outline\"}",
+   "trace_whole": "{\"calls\": [{\"get\": \"/api/v2/traces/323fc1bc772e4dc39896591bfbda1121\"}], \"rows\": \"whole\"}",
+   "trace_whole_long": "{\"calls\": [{\"get\": \"/api/v2/traces/4214e49b03744097ab6ce9b76784d944\"}], \"rows\": \"whole\"}",
+   "latest_for_repository": "{\"calls\": [{\"get\": \"/api/search\", \"q\": \"{ span.gen_ai.operation.name = \\\"invoke_agent\\\" && span.swe.repository = \\\"app-sre/qontract-reconcile\\\" } | select(span.gen_ai.request.model, span.swe.resolved) with (most_recent=true)\", \"limit\": 20, \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"latest_for_repository\"}",
+   "latest_for_model": "{\"calls\": [{\"get\": \"/api/search\", \"q\": \"{ span.gen_ai.operation.name = \\\"invoke_agent\\\" && span.gen_ai.request.model = \\\"DeepSeek-V4-Flash-0731\\\" } | select(resource.service.name, span.swe.repository, span.swe.resolved) with (most_recent=true)\", \"limit\": 20, \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"latest_for_model\"}",
+   "calls_by_tool": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" } | count_over_time() by (span.gen_ai.tool.name)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"calls_by_tool\"}",
+   "failures_by_tool": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" && span:status = error } | count_over_time() by (span.gen_ai.tool.name)\", \"start\": 1788220800, \"end\": 1789279200}, {\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" } | count_over_time() by (span.gen_ai.tool.name)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"failures_by_tool\"}",
+   "failures_by_period_and_agent": "{\"base_ns\": 1788220800000000000, \"period_ns\": 10800000000000, \"calls\": [{\"get\": \"/api/metrics/query_range\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" && span:status = error } | count_over_time() by (resource.service.name)\", \"start\": 1788220800, \"end\": 1789279200, \"step\": \"10800s\"}, {\"get\": \"/api/metrics/query_range\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" } | count_over_time() by (resource.service.name)\", \"start\": 1788220800, \"end\": 1789279200, \"step\": \"10800s\"}], \"rows\": \"failures_by_period_and_agent\"}",
+   "call_length_p95_by_model": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | count_over_time() by (span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200}, {\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | quantile_over_time(span:duration, .95) by (span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"call_length_p95_by_model\"}",
+   "characters_by_model_and_period": "{\"base_ns\": 1788220800000000000, \"period_ns\": 10800000000000, \"calls\": [{\"get\": \"/api/metrics/query_range\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | count_over_time() by (span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200, \"step\": \"10800s\"}, {\"get\": \"/api/metrics/query_range\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | sum_over_time(span.agent_traces.input.characters) by (span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200, \"step\": \"10800s\"}, {\"get\": \"/api/metrics/query_range\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | sum_over_time(span.agent_traces.output.characters) by (span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200, \"step\": \"10800s\"}], \"rows\": \"characters_by_model_and_period\"}",
+   "resolved_by_agent_and_model": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"invoke_agent\\\" } | count_over_time() by (resource.service.name, span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200}, {\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"invoke_agent\\\" && span.swe.resolved = 1 } | count_over_time() by (resource.service.name, span.gen_ai.request.model)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"resolved_by_agent_and_model\"}",
+   "many_tool_calls": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"execute_tool\\\" } | count_over_time() by (trace:id) | topk(50)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"many_tool_calls\"}",
+   "longest_runs": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"invoke_agent\\\" } | max_over_time(span:duration) by (trace:id, resource.service.name, span.gen_ai.request.model) | topk(20)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"longest_runs\"}",
+   "largest_calls": "{\"calls\": [{\"get\": \"/api/metrics/query\", \"q\": \"{ span.gen_ai.operation.name = \\\"chat\\\" } | max_over_time(span.agent_traces.input.characters) by (trace:id, span:id, span.gen_ai.request.model) | topk(20)\", \"start\": 1788220800, \"end\": 1789279200}], \"rows\": \"largest_calls\"}"
+  },
+  "said": {
+   "trace_outline": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order.",
+   "trace_whole": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order.",
+   "trace_whole_long": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order.",
+   "latest_for_repository": "One search, as it is. `with (most_recent=true)` is the hint of the documentation's section \"Retrieve most recent results (experimental)\"; the adapter picks the fields out of the reply and changes nothing.",
+   "latest_for_model": "One search, as it is. `with (most_recent=true)` is the hint of the documentation's section \"Retrieve most recent results (experimental)\"; the adapter picks the fields out of the reply and changes nothing.",
+   "calls_by_tool": "The reply names its rows in no order, and the adapter puts them in the truth's.",
+   "failures_by_tool": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's.",
+   "failures_by_period_and_agent": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's.",
+   "call_length_p95_by_model": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. Tempo gives a duration in seconds, which the adapter writes as nanoseconds. quantile_over_time works the percentile out from a histogram of the durations in buckets of powers of two, between which it interpolates (Log2Quantile in its source), and not from the durations themselves.",
+   "characters_by_model_and_period": "Said in three calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's.",
+   "resolved_by_agent_and_model": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's.",
+   "many_tool_calls": "Each run is a series, and topk keeps the fifty with the greatest value; the adapter puts those rows in order. topk has no second key: which of the runs tied with the fiftieth it keeps is its own choice, which the question leaves open (the test's rule of first rows).",
+   "longest_runs": "Each run is a series, and topk keeps the twenty with the greatest value; the adapter puts those rows in order. Tempo gives a duration in seconds, which the adapter writes as nanoseconds.",
+   "largest_calls": "Each model call is a series, and topk keeps the twenty with the greatest value; the adapter puts those rows in order."
+  }
+ },
+ "parameters": {
+  "trace": "323fc1bc772e4dc39896591bfbda1121",
+  "long_trace": "4214e49b03744097ab6ce9b76784d944",
+  "repository": "app-sre/qontract-reconcile",
+  "model": "DeepSeek-V4-Flash-0731",
+  "spans": 16165160,
+  "runs": 142442,
+  "days": 11.25,
+  "base_ns": 1788220800000000000,
+  "period_ns": 10800000000000
+ },
+ "notes": [
+  "Load: the tier's request file sent once over OTLP/HTTP, each request compressed with zstd as the file holds it, by siglake loadgen over 16 connections to the OTLP receiver of Tempo 3.1.2 on the same machine. Tempo refused 0 requests and the sender sent 0 again; 0 timed out. Tempo's count of spans is 16,165,160 for the 16,165,160 sent and its count of the runs' root spans 142,442 for the manifest's 142,442; its counters of discarded spans and of cut attributes are 0 and 0.",
+  "Acknowledged, in store, committed, settled: the last request was acknowledged 2,640.7 s after the sender's start, the spans in Tempo's memory or its write-ahead log (6,121 spans/s, 377.0 MiB/s). The live-store's last block was in the object store after 2,682.9 s (6,025 spans/s, 371.1 MiB/s). Tempo counted every span, asked as a question is asked, after 2,704.9 s (5,976 spans/s, 368.1 MiB/s): 22.0 s of that is the wait for its next reading of the list of blocks, every five minutes by default, without which a block in the object store is not answered from. Settled after 4,364.6 s, the quiet wait of 720 s included: Tempo's compaction made 68 jobs and ended 3,001.2 s after the sender's start; the questions were asked of the 260 blocks it left.",
+  "Memory: Tempo's peak resident memory was 27.1 GiB on a machine of 62 GiB. Requests waited 39,040 seconds in Tempo for room, all of them together (its own counter), which is what set the pace.",
+  "Stored: 260 blocks, 62.3 GiB (4,136.9 bytes a span), when the questions were asked; 78.1 GiB under the prefix in all at rest, the 139 blocks already compacted into others and not yet deleted among them.",
+  "Questions: 14 of the twenty are said to Tempo, 3 cannot be said in TraceQL, and 3 were not asked because we did not find the form. Of the 252 timed requests 234 had the truth's answer.",
+  "A10: the question is said, and the answer is what Tempo gives when asked it: the counts are the truth's, and the 95th percentiles are between 3.1% and 12.1% from the truth's, model by model. Tempo's quantile_over_time works a percentile out from a histogram of the durations in buckets of powers of two, between which it interpolates; the test compares a percentile with that of the durations themselves, to one part in a million. So the question has no time here.",
+  "A17: 3 runs have the 254 tool calls of the fiftieth and 1 of them is within the cut. topk has no second key: which of them it keeps is Tempo's own choice, which the question leaves open (the test's rule of first rows). The truth keeps the lowest by trace id (33d9a915). Tempo kept 33d9a915, the truth's own, in every one of 6 askings made after the rounds, 2 of them after a restart (trace ids by their first eight digits). Of the 18 timed requests all had the truth's own rows.",
+  "The object store: Tempo counted 0 answers of 503 Slow Down to its requests in the load, and 0 of the 252 timed requests had a read slowed so (its own counter, read before and after each).",
+  "Tempo's defaults: this record is not of them. setup.defaults says what was changed and what was seen of the default columns: a load of the small tier ended by the kernel for memory at 60.8 GiB resident and, on a sample of 60,046 spans, a count by tool of 2.2 s over 627 MB against 0.11 s over 0.5 MB with the record's columns."
+ ],
+ "queries": [
+  {
+   "id": "A01",
+   "name": "trace_outline",
+   "family": "a trace by its id",
+   "asks": "Every span of one run, as a waterfall draws it",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 1968.3,
+   "cold_p95_ms": 1988.5,
+   "warm_ms": 1623.3,
+   "warm_p95_ms": 2113.1,
+   "cold_gets": 434,
+   "cold_bytes": null,
+   "warm_gets": 434,
+   "warm_bytes": null,
+   "answer_bytes": 6423774,
+   "ready_seconds": 1.26,
+   "warm_cpu_seconds": 0.37,
+   "cold_inspected_bytes": 56442641,
+   "warm_inspected_bytes": 56442641
+  },
+  {
+   "id": "A02",
+   "name": "trace_whole",
+   "family": "a trace by its id",
+   "asks": "Every span of one run with all it carries",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 1827.8,
+   "cold_p95_ms": 1877.6,
+   "warm_ms": 1616.6,
+   "warm_p95_ms": 1737.1,
+   "cold_gets": 434,
+   "cold_bytes": null,
+   "warm_gets": 434,
+   "warm_bytes": null,
+   "answer_bytes": 6423774,
+   "ready_seconds": 1.2,
+   "warm_cpu_seconds": 0.37,
+   "cold_inspected_bytes": 56442641,
+   "warm_inspected_bytes": 56442641
+  },
+  {
+   "id": "A03",
+   "name": "trace_whole_long",
+   "family": "a trace by its id",
+   "asks": "The same of a long run: the one at the 99th percentile of spans",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 2542.8,
+   "cold_p95_ms": 2722.7,
+   "warm_ms": 2192.0,
+   "warm_p95_ms": 3068.0,
+   "cold_gets": 446,
+   "cold_bytes": null,
+   "warm_gets": 446,
+   "warm_bytes": null,
+   "answer_bytes": 32362646,
+   "ready_seconds": 1.18,
+   "warm_cpu_seconds": 0.73,
+   "cold_inspected_bytes": 68803630,
+   "warm_inspected_bytes": 68803630
+  },
+  {
+   "id": "A04",
+   "name": "final_output",
+   "family": "a trace by its id",
+   "asks": "What the last model call of one run answered",
+   "requests": 0,
+   "status": "not_said",
+   "why": "Cannot be said in TraceQL: it has no order among the spans of a trace and nothing that keeps the last of them. A trace by its id returns every span, and with `q` every model call (\"A single TraceQL spanset filter [...] that returns only the matching spans\"); taking the last would be the asker's work. The text itself comes back with trace_whole.",
+   "nearest": "The run by its id with a filter (`q`), which returns its model calls and no other span, each with what it answered and when it began. It lacks the choosing of the last."
+  },
+  {
+   "id": "A05",
+   "name": "latest_for_repository",
+   "family": "the latest runs",
+   "asks": "The twenty latest runs on one repository",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 684.6,
+   "cold_p95_ms": 756.4,
+   "warm_ms": 669.5,
+   "warm_p95_ms": 1194.5,
+   "cold_gets": 2609,
+   "cold_bytes": null,
+   "warm_gets": 2546,
+   "warm_bytes": null,
+   "answer_bytes": 21787,
+   "ready_seconds": 1.15,
+   "warm_cpu_seconds": 0.79,
+   "cold_inspected_bytes": 49285067,
+   "warm_inspected_bytes": 49907796
+  },
+  {
+   "id": "A06",
+   "name": "latest_for_model",
+   "family": "the latest runs",
+   "asks": "The twenty latest runs of one model",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 648.6,
+   "cold_p95_ms": 746.5,
+   "warm_ms": 630.3,
+   "warm_p95_ms": 684.3,
+   "cold_gets": 2700,
+   "cold_bytes": null,
+   "warm_gets": 2137,
+   "warm_bytes": null,
+   "answer_bytes": 24223,
+   "ready_seconds": 1.15,
+   "warm_cpu_seconds": 0.76,
+   "cold_inspected_bytes": 53204506,
+   "warm_inspected_bytes": 30403370
+  },
+  {
+   "id": "A07",
+   "name": "calls_by_tool",
+   "family": "counts and groupings",
+   "asks": "Tool calls by tool",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 755.2,
+   "cold_p95_ms": 1334.5,
+   "warm_ms": 739.4,
+   "warm_p95_ms": 819.2,
+   "cold_gets": 2790,
+   "cold_bytes": null,
+   "warm_gets": 2790,
+   "warm_bytes": null,
+   "answer_bytes": 1822,
+   "ready_seconds": 1.17,
+   "warm_cpu_seconds": 4.66,
+   "cold_inspected_bytes": 142773599,
+   "warm_inspected_bytes": 142773599
+  },
+  {
+   "id": "A08",
+   "name": "failures_by_tool",
+   "family": "counts and groupings",
+   "asks": "Failed tool calls by tool, beside all its calls",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 1978.4,
+   "cold_p95_ms": 2104.2,
+   "warm_ms": 1756.3,
+   "warm_p95_ms": 2133.2,
+   "cold_gets": 6957,
+   "cold_bytes": null,
+   "warm_gets": 6957,
+   "warm_bytes": null,
+   "answer_bytes": 2267,
+   "ready_seconds": 1.24,
+   "warm_cpu_seconds": 7.43,
+   "cold_inspected_bytes": 290498586,
+   "warm_inspected_bytes": 290498670
+  },
+  {
+   "id": "A09",
+   "name": "failures_by_period_and_agent",
+   "family": "counts and groupings",
+   "asks": "Failed tool calls by period and agent, a period being a ninetieth of the span of time",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 2114.6,
+   "cold_p95_ms": 2458.5,
+   "warm_ms": 2001.8,
+   "warm_p95_ms": 2412.1,
+   "cold_gets": 8350,
+   "cold_bytes": null,
+   "warm_gets": 8352,
+   "warm_bytes": null,
+   "answer_bytes": 92147,
+   "ready_seconds": 1.18,
+   "warm_cpu_seconds": 5.82,
+   "cold_inspected_bytes": 115836467,
+   "warm_inspected_bytes": 115837153
+  },
+  {
+   "id": "A10",
+   "name": "call_length_p95_by_model",
+   "family": "counts and groupings",
+   "asks": "How long a model call takes at the 95th percentile, by model",
+   "requests": 18,
+   "answers_equal_to_truth": 0,
+   "status": "failed",
+   "outcomes": [
+    "wrong: row 1 of 6 differs in p95_ns: 22693173804.361446 where the truth has 20874133799.999992"
+   ],
+   "requests_wrong": 18
+  },
+  {
+   "id": "A11",
+   "name": "characters_by_model_and_period",
+   "family": "counts and groupings",
+   "asks": "What the models were given and answered, in characters, by model and period",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 3015.4,
+   "cold_p95_ms": 3052.6,
+   "warm_ms": 3002.1,
+   "warm_p95_ms": 3507.6,
+   "cold_gets": 11855,
+   "cold_bytes": null,
+   "warm_gets": 11855,
+   "warm_bytes": null,
+   "answer_bytes": 173693,
+   "ready_seconds": 1.19,
+   "warm_cpu_seconds": 15.16,
+   "cold_inspected_bytes": 265212358,
+   "warm_inspected_bytes": 265212358
+  },
+  {
+   "id": "A12",
+   "name": "resolved_by_agent_and_model",
+   "family": "counts and groupings",
+   "asks": "Runs and the runs that solved their task, by agent and model",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 2678.8,
+   "cold_p95_ms": 2818.8,
+   "warm_ms": 2261.0,
+   "warm_p95_ms": 2637.5,
+   "cold_gets": 9014,
+   "cold_bytes": null,
+   "warm_gets": 9014,
+   "warm_bytes": null,
+   "answer_bytes": 6537,
+   "ready_seconds": 1.17,
+   "warm_cpu_seconds": 5.23,
+   "cold_inspected_bytes": 302996484,
+   "warm_inspected_bytes": 302996484
+  },
+  {
+   "id": "A13",
+   "name": "rare_word",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a rare word: deadlock",
+   "requests": 0,
+   "status": "not_asked",
+   "why": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+   "nearest": "The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+  },
+  {
+   "id": "A14",
+   "name": "common_word",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a common word: Traceback",
+   "requests": 0,
+   "status": "not_asked",
+   "why": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+   "nearest": "The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+  },
+  {
+   "id": "A15",
+   "name": "phrase",
+   "family": "a search in prompts and outputs",
+   "asks": "Model calls and runs that hold a phrase: No such file or directory",
+   "requests": 0,
+   "status": "not_asked",
+   "why": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+   "nearest": "The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+  },
+  {
+   "id": "A16",
+   "name": "latest_with_word",
+   "family": "a search in prompts and outputs",
+   "asks": "The twenty latest model calls that hold the rare word",
+   "requests": 0,
+   "status": "not_said",
+   "why": "Cannot be said in TraceQL: a search returns traces and, of each, some of its matching spans. With most_recent it \"returns traces sorted by start time\": by when the trace began, not by when the matching span did, and nothing orders spans across traces.",
+   "nearest": "A search with most_recent for the twenty runs that began latest among those with a model call that holds the word, with some of those calls of each (three, by default). It lacks the order of the calls themselves, across runs."
+  },
+  {
+   "id": "A17",
+   "name": "many_tool_calls",
+   "family": "the shape of a run",
+   "asks": "The fifty runs with the most tool calls",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 1107.9,
+   "cold_p95_ms": 1186.7,
+   "warm_ms": 1072.0,
+   "warm_p95_ms": 1249.4,
+   "cold_gets": 2790,
+   "cold_bytes": null,
+   "warm_gets": 2790,
+   "warm_bytes": null,
+   "answer_bytes": 5314,
+   "ready_seconds": 1.27,
+   "warm_cpu_seconds": 4.16,
+   "cold_inspected_bytes": 135820344,
+   "warm_inspected_bytes": 135820344
+  },
+  {
+   "id": "A18",
+   "name": "failed_then_tried_again",
+   "family": "the shape of a run",
+   "asks": "Failed tool calls by tool, and those whose next call in the run is the same tool",
+   "requests": 0,
+   "status": "not_said",
+   "why": "Cannot be said in TraceQL: it relates two spans as parent and child, ancestor and descendant, or siblings (`>`, `<`, `>>`, `<<`, `~`). It has no relation of one span to the next by time, so the tool call that follows a failed one cannot be named.",
+   "nearest": "The count of failed tool calls by tool: the question's first figure. It lacks the second, the failed calls whose next call in the run is of the same tool."
+  },
+  {
+   "id": "A19",
+   "name": "longest_runs",
+   "family": "the longest",
+   "asks": "The twenty runs that took longest",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 1506.2,
+   "cold_p95_ms": 1944.7,
+   "warm_ms": 1533.2,
+   "warm_p95_ms": 1888.1,
+   "cold_gets": 4881,
+   "cold_bytes": null,
+   "warm_gets": 4881,
+   "warm_bytes": null,
+   "answer_bytes": 5226,
+   "ready_seconds": 1.19,
+   "warm_cpu_seconds": 3.85,
+   "cold_inspected_bytes": 224009119,
+   "warm_inspected_bytes": 224009119
+  },
+  {
+   "id": "A20",
+   "name": "largest_calls",
+   "family": "the longest",
+   "asks": "The twenty model calls given the most to read",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "status": "passed",
+   "cold_ms": 39906.0,
+   "cold_p95_ms": 39955.5,
+   "warm_ms": 40590.6,
+   "warm_p95_ms": 41065.2,
+   "cold_gets": 4881,
+   "cold_bytes": null,
+   "warm_gets": 4881,
+   "warm_bytes": null,
+   "answer_bytes": 5006,
+   "ready_seconds": 1.17,
+   "warm_cpu_seconds": 100.4,
+   "cold_inspected_bytes": 318623095,
+   "warm_inspected_bytes": 318623095
+  }
+ ]
+}

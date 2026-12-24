@@ -1,0 +1,38 @@
+# The load (run lt10f-10b3), on the larger machine, one r8gd.8xlarge: memory_limit 192GB and
+# s3_uploader_max_filesize 800GB for the load alone.
+AWS_REGION=us-west-2
+DUCKDB_HTTP_STATS_LOG=/data/runs/lt10f-10b3/duckdb-http-stats.jsonl
+DUCKDB_LOAD_MEMORY_LIMIT=192GB
+DUCKDB_MEMORY_LIMIT=192GB
+DUCKDB_PARQUET_PATH=s3://<bucket>/runs/lt10f-10b3/duckdb/otel_logs/part_000.parquet
+DUCKDB_SETTINGS=s3_uploader_max_filesize='800GB'
+DUCKDB_SORT_BY=ServiceName, Timestamp
+DUCKDB_SORT_FROM=/data/corpus/hard10b/parts/part_*.parquet
+DUCKDB_SORT_ROW_GROUP_SIZE=122880
+DUCKDB_STATE_DIR=/data/runs/lt10f-10b3/dk
+DUCKDB_THREADS=16
+SEARCHBENCH_DATASET=otel_logs_1b
+SEARCHBENCH_DATA_DIR=/data/corpus/hard10b/parts
+SEARCHBENCH_DIR=/data/sb
+SEARCHBENCH_PYTHON=python3.12
+SEARCHBENCH_S3_GUARD=runs/lt10f-10b3/
+TRIAL_DIR=/data/runs/lt10f-10b3
+TRIAL_S3=s3://<bucket>/runs/lt10f-10b3/duckdb/
+
+# The asking, on the test's machine, one m8gd.4xlarge: the published settings, as trials/hard/env.sh sets them there.
+AWS_REGION=us-west-2
+DUCKDB_HTTP_STATS_LOG=/data/runs/lt10f-10b3/duckdb-http-stats.jsonl
+DUCKDB_MEMORY_LIMIT=48GB
+DUCKDB_PARQUET_PATH=s3://<bucket>/runs/lt10f-10b3/duckdb/otel_logs/part_000.parquet
+DUCKDB_SORT_BY=ServiceName, Timestamp
+DUCKDB_SORT_FROM=/data/corpus/hard10b/parts/part_*.parquet
+DUCKDB_SORT_ROW_GROUP_SIZE=122880
+DUCKDB_STATE_DIR=/data/runs/lt10f-10b3/dk
+DUCKDB_THREADS=16
+SEARCHBENCH_DATASET=otel_logs_1b
+SEARCHBENCH_DATA_DIR=/data/corpus/hard10b/parts
+SEARCHBENCH_DIR=/data/sb
+SEARCHBENCH_PYTHON=python3.12
+SEARCHBENCH_S3_GUARD=runs/lt10f-10b3/
+TRIAL_DIR=/data/runs/lt10f-10b3
+TRIAL_S3=s3://<bucket>/runs/lt10f-10b3/duckdb/

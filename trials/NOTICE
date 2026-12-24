@@ -1,0 +1,61 @@
+Notice for trials/
+
+Rows of another project's corpus
+--------------------------------
+
+The six files trials/hard/shaped/truth-*.json.gz hold the reference answers
+of the 41 shaped questions. Where a question asks for rows, its answer holds
+rows of the hard corpus, and with them log message bodies of the corpus the
+hard corpus is made from: the OpenTelemetry log corpus that
+bench/hippodrome_stress/scale_corpus.py reads from
+s3://public-pme/text_bench/part_000.parquet.
+
+The oracle files (trials/records/oracle-*.json, and the oracle.json of a
+corpus that was made) hold counts and, for the newest 25 rows, the times and
+row ids the generator gave them. They hold no text of that corpus. Nor do the
+manifests (trials/hard/corpus/manifest-*.json), which hold sizes and SHA-256.
+The metrics test's corpus (trials/hard-metrics) is made by its own generator
+from a seed and holds nothing of it.
+
+Where that corpus comes from and its licence are given here in the words of
+SearchBench (https://github.com/quickwit-oss/searchbench, at commit
+1c980fe76da93132c3010d974e5746df7d276b10), the harness it is fetched with.
+Its NOTICE says:
+
+    1. ClickHouse/TextBench — https://github.com/ClickHouse/TextBench
+       Licensed under Apache-2.0.
+
+       SearchBench fetches its OTel-logs corpus from the public S3 bucket
+       published by TextBench (public-pme.s3.eu-west-3.amazonaws.com/text_bench).
+
+and its README, under "License":
+
+    Apache-2.0. OTel-logs corpus + TextBench-derived queries (Apache-2.0);
+    per-engine adapter contract patterned after ClickBench. See [NOTICE](NOTICE).
+
+TextBench's own page (https://github.com/ClickHouse/TextBench, read on 24
+December 2026) gives Apache-2.0 for its repository and states no terms for the
+data. Nothing more is stated here of the corpus's owner or licence.
+
+The Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+Names read from the agent-trace corpus
+--------------------------------------
+
+The agent-trace test (trials/agent-traces) reads nvidia/Open-SWE-Traces, which
+is not kept here: fetch.py takes it from the hub. The truth files
+trials/agent-traces/records/*.truth.json.gz hold the reference answers of the
+twenty questions. Beside counts, times and ids they hold names read from that
+corpus: of models, of repositories, of tools and of agents. They hold no text
+of a prompt, a reply, a tool's arguments or a tool's result: where an answer
+has such a value it gives its length and a hash. The records' sample files
+hold no row of an answer.
+
+That corpus is by NVIDIA and, in its card's words, "is governed by the
+Creative Commons Attribution 4.0 International License" (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). It is described in Ahmad,
+Ludwig, Majumdar, Ginsburg: OPEN-SWE-TRACES: Advancing Dual-Mode Multilingual
+Distillation for Software Engineering Agents, Findings of EMNLP 2026,
+https://aclanthology.org/2026.findings-emnlp.131/. The revision read and the
+licences its rows name for the repositories their tasks come from are in
+trials/agent-traces/README.md.

@@ -1,0 +1,162 @@
+{
+ "what": "The second way with late records, checked and not run on the billion: Loki 3.7.11 as in hard-1b-loki.json but with limits_config.shard_streams.time_sharding_enabled false and ingester.max_chunk_age 2400h (LOKI_TIME_SHARDING=false LOKI_MAX_CHUNK_AGE=2400h LOKI_SPLIT=168h bash trials/hard/loki.sh ...), the same machine, 19 December 2026.",
+ "fifty_million_rows": {
+  "rows": "the first 50,000,000 rows of the billion's payload file (LOAD_ROWS=50000000)",
+  "load": {
+   "engine": "loki",
+   "label": "lokitwo50m",
+   "started_unix": 1797646771.481356,
+   "sent_seconds": 258.6921455860138,
+   "visible_seconds": 313.7926197052002,
+   "settled_seconds": 857.840752363205,
+   "quiet_seconds": 120,
+   "wall_seconds": 857.840752363205,
+   "files": 100,
+   "input_bytes": 45487836263,
+   "otlp_requests": 25230,
+   "otlp_bytes": 41037471156,
+   "sent_bytes_zstd": 3484843405,
+   "connections": 16,
+   "lines_received": 50000000.0,
+   "discarded_samples": {},
+   "chunks_flushed": {
+    "loki_ingester_chunks_flushed_total{reason=\"forced\"}": 10666.0,
+    "loki_ingester_chunks_flushed_total{reason=\"full\"}": 4.0,
+    "loki_ingester_chunks_flushed_total{reason=\"synced\"}": 72257.0
+   },
+   "streams_created": 5165.0,
+   "s3": {
+    "prefix": "s3://<bucket>/runs/lokitwo50m/",
+    "objects": 82845,
+    "bytes": 6159893088,
+    "chunk_objects": 82840,
+    "chunk_bytes": 6154670745,
+    "index_objects": 5,
+    "index_bytes": 5222343
+   }
+  },
+  "sent": {
+   "url": "http://127.0.0.1:3100/otlp/v1/logs",
+   "payload": [
+    "/data/payloads/hard1b.zstd.otlp"
+   ],
+   "connections": 16,
+   "started_at": 1797646771.7100344,
+   "seconds": 258.45589793100226,
+   "requests": 25230,
+   "rows": 50000000,
+   "otlp_bytes": 41037471156,
+   "sent_bytes_zstd": 3484843405,
+   "rows_per_second": 193456.60284892423,
+   "otlp_mib_per_second": 151.42383116436912,
+   "statuses": {
+    "204": 25230
+   },
+   "slowest_request_seconds": 0.5122728749993257,
+   "failures": []
+  },
+  "count": {
+   "request": {
+    "path": "/loki/api/v1/query",
+    "params": {
+     "query": "sum(count_over_time({service_name=~\".+\"} [7776000s]))",
+     "time": "1766361599999999999"
+    }
+   },
+   "rows": 50000000,
+   "seconds": 30.953199668001616,
+   "said": {
+    "engine_ms": 30944.609782,
+    "lines_read": 50000000,
+    "bytes_read_uncompressed": 29187936663,
+    "gets": 82840,
+    "bytes": 3026531804
+   }
+  },
+  "resident_memory_peak_bytes": 18189938688,
+  "resident_memory_sampled_every_seconds": 10,
+  "chunk_bounds_hours_mean": 55.6
+ },
+ "ten_million_rows": {
+  "rows": "the ten-million-row table (hard10m), its ninety days",
+  "load": {
+   "engine": "loki",
+   "label": "lokitwo10m",
+   "started_unix": 1797645360.5338705,
+   "sent_seconds": 43.38084149360657,
+   "visible_seconds": 118.64653158187866,
+   "settled_seconds": 481.73296880722046,
+   "quiet_seconds": 120,
+   "wall_seconds": 481.73296880722046,
+   "files": 10,
+   "input_bytes": 472158011,
+   "otlp_requests": 5048,
+   "otlp_bytes": 8231888013,
+   "sent_bytes_zstd": 697532456,
+   "connections": 16,
+   "lines_received": 10000000.0,
+   "discarded_samples": {},
+   "chunks_flushed": {
+    "loki_ingester_chunks_flushed_total{reason=\"forced\"}": 24294.0,
+    "loki_ingester_chunks_flushed_total{reason=\"synced\"}": 10245.0
+   },
+   "streams_created": 17457.0,
+   "s3": {
+    "prefix": "s3://<bucket>/runs/lokitwo10m/",
+    "objects": 33974,
+    "bytes": 1466022660,
+    "chunk_objects": 33884,
+    "chunk_bytes": 1428814359,
+    "index_objects": 90,
+    "index_bytes": 37208301
+   }
+  },
+  "count": {
+   "request": {
+    "path": "/loki/api/v1/query",
+    "params": {
+     "query": "sum(count_over_time({service_name=~\".+\"} [7776000s]))",
+     "time": "1766361599999999999"
+    }
+   },
+   "rows": 10000000,
+   "seconds": 25.370027367003786,
+   "said": {
+    "engine_ms": 25361.490804999998,
+    "lines_read": 21002674,
+    "bytes_read_uncompressed": 12275238615,
+    "gets": 143435,
+    "bytes": 2990695053
+   }
+  },
+  "sixteen": {
+   "asked": 15,
+   "equal": 15,
+   "not_asked": [
+    "H16"
+   ]
+  },
+  "shaped": {
+   "asked": 41,
+   "equal": 41
+  },
+  "chunk_bounds_hours_mean": 568.3
+ },
+ "first_way_for_comparison": {
+  "fifty_million_rows": {
+   "run": "lokismoke3, 18 December 2026, time sharding with buckets of a week (max_chunk_age 336h); its files were not kept, the figures are as noted when it ran",
+   "requests": 25230,
+   "statuses": {
+    "204": 25230
+   },
+   "seconds": 265.6,
+   "rows_per_second": 188222,
+   "otlp_mib_per_second": 147.3,
+   "count_rows": 50000000,
+   "count_seconds": 32.8,
+   "count_chunks": 82753,
+   "count_compressed_bytes": 3018287341
+  },
+  "billion_rows_chunk_bounds_hours_mean": 67.1
+ }
+}

@@ -1,0 +1,13 @@
+image=searchbench/opensearch-s3:3.8.0 sha256:b40eeb02cbe3dafdf5050c30769d704e80ddf66c0c6166df2a3453eac046dd4b
+base=opensearchproject/opensearch@sha256:fafe3fc3587088674669235575aa166228c48bdb940294a8cdbbc1da75236a40
+BASE_PATH=runs/cmpg1o/opensearch
+OS_S3_BUCKET=<bucket>
+OS_SHARDS=16
+OS_STORAGE=s3
+SEARCHBENCH_DATASET=otel_logs_1b
+SEARCHBENCH_DATA_DIR=/data/corpus/hard1b/parts
+SEARCHBENCH_DIR=/data/sb
+SEARCHBENCH_PYTHON=/data/venv-os/bin/python
+SEARCHBENCH_S3_GUARD=runs/cmpg1o/
+TRIAL_DIR=/data/runs/cmpg1o
+TRIAL_S3=s3://<bucket>/runs/cmpg1o/opensearch/

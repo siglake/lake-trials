@@ -1,0 +1,23 @@
+<!-- The tables' parts on an S3 disk; only the parts' metadata stays on the
+     machine. No filesystem cache: every read of a column or an index goes to
+     S3. The caches ClickHouse keeps in memory (marks, primary index) are its
+     own. Credentials are the machine's, from its instance profile. This is
+     the disk the hard log test's ClickHouse had. -->
+<clickhouse>
+    <storage_configuration>
+        <disks>
+            <s3_main>
+                <type>s3</type>
+                <endpoint from_env="CH_S3_ENDPOINT"/>
+                <region from_env="CH_S3_REGION"/>
+                <use_environment_credentials>true</use_environment_credentials>
+                <metadata_path>/var/lib/clickhouse/disks/s3_main/</metadata_path>
+            </s3_main>
+        </disks>
+        <policies>
+            <s3_main>
+                <volumes><main><disk>s3_main</disk></main></volumes>
+            </s3_main>
+        </policies>
+    </storage_configuration>
+</clickhouse>

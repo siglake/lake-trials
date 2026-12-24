@@ -1,0 +1,860 @@
+{
+ "engine": "loki",
+ "set": "shaped",
+ "questions": 41,
+ "asked": 41,
+ "equal": 41,
+ "truth": "truth-10m-ascii-words.json.gz",
+ "results": [
+  {
+   "id": "G01",
+   "family": "count",
+   "description": "a common word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 15893.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "c3f2772fb6e3d297bedfd32fbf16d6607006ee6bafc402d3ccb831a0ec7b6cbb"
+  },
+  {
+   "id": "G02",
+   "family": "count",
+   "description": "a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 15985.4,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "a90ce1ffccb8c2ba05af16d9635b41421f68a2694c6ea483368a1667df95e101"
+  },
+  {
+   "id": "G03",
+   "family": "count",
+   "description": "a rare word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)36772` |~ `(?i)(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13856.3,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "043f347c2cdc0d8ce70c38775d24e556c0290acf6d0c87a3a52aa85471cb8d02"
+  },
+  {
+   "id": "G04",
+   "family": "count",
+   "description": "a word no row holds",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)zzqxv7kj` |~ `(?i)(?:^|[^A-Za-z0-9])zzqxv7kj(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13927.0,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G05",
+   "family": "count",
+   "description": "two common words together",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` |~ `(?i)rb` |~ `(?i)(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 15309.6,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G06",
+   "family": "count",
+   "description": "a common and a middling word together",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13664.3,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G07",
+   "family": "count",
+   "description": "two middling words together",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` |~ `(?i)116` |~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13085.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G08",
+   "family": "count",
+   "description": "a middling and a rare word together",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)116` |~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` |~ `(?i)079` |~ `(?i)(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14518.4,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G09",
+   "family": "count",
+   "description": "either of two common words",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore|rb` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 44359.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "f5a5c4e2a5e738305d8186ea47f7c28b21b7e4466c4ff34e5d49a59d4e19787b"
+  },
+  {
+   "id": "G10",
+   "family": "count",
+   "description": "any of three middling words",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)read|116|9e812adb6070` |~ `(?i)(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])9e812adb6070(?:[^A-Za-z0-9]|$))` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 17648.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "402fd170d8fb223d198ad18deb4f9e72a334e3123231dc9268c568345cdb2283"
+  },
+  {
+   "id": "G11",
+   "family": "count",
+   "description": "any of three rare words",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)36772|079|4545` |~ `(?i)(?:(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])4545(?:[^A-Za-z0-9]|$))` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13833.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "c5037608c0a93cb277727de612f70c1d90af0136f74901c824dd5b0176bb53d7"
+  },
+  {
+   "id": "G12",
+   "family": "count",
+   "description": "the commonest pair of words, as a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)called` |~ `(?i)(?:^|[^A-Za-z0-9])called[^A-Za-z0-9]+with(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 15064.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "b5c1f1e49f8a81b0824eaf43f583e6687a71f7c7bb35e657536d4e7305a79159"
+  },
+  {
+   "id": "G13",
+   "family": "count",
+   "description": "a middling pair of words, as a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13645.2,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "796939e5f22276cf859c3e92de519d3eb756cb2fed6e04faf0925846dd09e6cc"
+  },
+  {
+   "id": "G14",
+   "family": "count",
+   "description": "four words of one row, as a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)09` |~ `(?i)(?:^|[^A-Za-z0-9])09[^A-Za-z0-9]+23[^A-Za-z0-9]+00[^A-Za-z0-9]+24(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14662.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387"
+  },
+  {
+   "id": "G15",
+   "family": "count",
+   "description": "words that begin like a common word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)cal` |~ `(?i)(?:^|[^A-Za-z0-9])cal` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 15522.9,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "216d6328b15992fd0894bed820e5c07886341b76c26b2172f6f2d8c12007bb32"
+  },
+  {
+   "id": "G16",
+   "family": "count",
+   "description": "words that begin like a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)appl` |~ `(?i)(?:^|[^A-Za-z0-9])appl` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14505.0,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "727dad46eebe63d3ed232fe39ae3803c4a212d60c3e4ecbebada6f6c651237d1"
+  },
+  {
+   "id": "G17",
+   "family": "count",
+   "description": "words that end like a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)tion` |~ `(?i)tion(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 13940.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "02c8cb80f073275955660609792bcf88f89824f1b210ba4bd90826f4885440d6"
+  },
+  {
+   "id": "G18",
+   "family": "count",
+   "description": "a common word without another",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` !~ `(?i)(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14151.4,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "c3f2772fb6e3d297bedfd32fbf16d6607006ee6bafc402d3ccb831a0ec7b6cbb"
+  },
+  {
+   "id": "G19",
+   "family": "count",
+   "description": "either of two words without a third",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore|read` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))` !~ `(?i)(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14266.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "d9039742285e91bee09df9ee6ba0f1cd94aa9a7407fa3dafe293f3a01357a210"
+  },
+  {
+   "id": "G20",
+   "family": "count",
+   "description": "a common word in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}` | since_start >= 0 [777602s]))",
+       "time": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 6401.9,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "aefec932eaf6dc3fbb25772c8dc245f0c10beb17603b7361de88457f8900f494"
+  },
+  {
+   "id": "G21",
+   "family": "count",
+   "description": "a middling word in a hundredth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1762473599000000000 }}` | since_start >= 0 [77762s]))",
+       "time": "1762551360000000000"
+      }
+     }
+    ]
+   },
+   "ms": 1659.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "a5ab753f5a40245b469bf1a5a00f36616a045cfaa91eff6ff821fe09f7088745"
+  },
+  {
+   "id": "G22",
+   "family": "count",
+   "description": "any of three words in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=~\".+\"} |~ `(?i)read|116|36772` |~ `(?i)(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$))` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}` | since_start >= 0 [777602s]))",
+       "time": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 6635.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "682df63ef6a8fb8bd8ef8dea0c7b9540711546f6ff1fb180890acc96dbf32c95"
+  },
+  {
+   "id": "G23",
+   "family": "count",
+   "description": "a middling word in one service",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum(count_over_time({service_name=\"svc-stable-2759\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 73.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "1220e80a7a8fb1bcece94f15115f1d7a81ee034c624c43a2168434f6b4265cef"
+  },
+  {
+   "id": "G24",
+   "family": "group_by",
+   "description": "by severity: either of two words",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sort_desc(sum by (severity_text) (count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore|read` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$))` [7776000s])))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14506.5,
+   "status": "passed",
+   "rows": 2,
+   "sha256": "1375beea1e8e231ee54000075e30e57206f0ea7247284516bdf996e1812ff8a1"
+  },
+  {
+   "id": "G25",
+   "family": "group_by",
+   "description": "by service: a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum by (service_name) (count_over_time({service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 16667.0,
+   "status": "passed",
+   "rows": 16989,
+   "sha256": "d08ea2c4ffd08b85b7316195ea7ee24a873916940bcffbce809f29b0d79257e3"
+  },
+  {
+   "id": "G26",
+   "family": "group_by",
+   "description": "by scope: a common word, the twenty largest",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sort_desc(topk(20, sum by (scope_name) (count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s]))))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 16592.6,
+   "status": "passed",
+   "rows": 20,
+   "sha256": "fa3196bb86624700ef907578c6afcd6cff7cd79f693904eb9954d1abca58b97f"
+  },
+  {
+   "id": "G27",
+   "family": "group_by",
+   "description": "by minute: a common word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum by (minute) (count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))",
+       "time": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 7910.4,
+   "status": "passed",
+   "rows": 12511,
+   "sha256": "55fe8171cf26e1499a955a4caa874d32c5606ed81aac035e0e116fa127eb8910"
+  },
+  {
+   "id": "G28",
+   "family": "group_by",
+   "description": "by minute: a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum by (minute) (count_over_time({service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))",
+       "time": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 12462.3,
+   "status": "passed",
+   "rows": 8196,
+   "sha256": "cec15e056a2dfc9eef21e93c4c048a8dd4fd0380f4e74d196025d43873781818"
+  },
+  {
+   "id": "G29",
+   "family": "group_by",
+   "description": "by minute: a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum by (minute) (count_over_time({service_name=~\".+\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)` | label_format since_start=`{{ sub (unixEpochNanos __timestamp__) 1765583999000000000 }}`,minute=`{{ div (unixEpoch __timestamp__) 60 }}` | since_start >= 0 [777602s]))",
+       "time": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 7737.4,
+   "status": "passed",
+   "rows": 1748,
+   "sha256": "6eebb818ea7967fd829013d97fb2c3ae65a186082130114f39054dd330612db1"
+  },
+  {
+   "id": "G30",
+   "family": "group_by",
+   "description": "by severity and service: either of two common words",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sum by (severity_text, service_name) (count_over_time({service_name=~\".+\"} |~ `(?i)valkeycartstore|rb` |~ `(?i)(?:(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))` [7776000s]))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 14877.9,
+   "status": "passed",
+   "rows": 37263,
+   "sha256": "8ebe9f9cd9cece1583fba0582f6b4c75531f960b70deb218e2715056340a454d"
+  },
+  {
+   "id": "G31",
+   "family": "group_by",
+   "description": "by severity: a common word in one service",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query",
+      "params": {
+       "query": "sort_desc(sum by (severity_text) (count_over_time({service_name=\"svc-stable-2759\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)` [7776000s])))",
+       "time": "1766361599999999999"
+      }
+     }
+    ]
+   },
+   "ms": 82.9,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "8f75cb78bd44a7cf3030ed2d4ddf094bb6b493d9159268df2f4f5643e457fd19"
+  },
+  {
+   "id": "G32",
+   "family": "recent",
+   "description": "latest rows with a common word, in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1765583999000000000",
+       "end": "1766361600000000001"
+      }
+     }
+    ]
+   },
+   "ms": 475.4,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "08ce822ddde1f2260c4acb78635e9f8823f083711a075268caecd05eca37d53e"
+  },
+  {
+   "id": "G33",
+   "family": "recent",
+   "description": "latest rows with a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 5868.8,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "f446f811ca3c970ec630d9e8c42911e110e00c06bdfbfedc94b01b9b990b609e"
+  },
+  {
+   "id": "G34",
+   "family": "recent",
+   "description": "latest rows with a rare word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)36772` |~ `(?i)(?:^|[^A-Za-z0-9])36772(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 21338.9,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "43e8683bca5f8e5f7a55b0f6ce1f5f15485b3e04655337547e8aebf30a169487"
+  },
+  {
+   "id": "G35",
+   "family": "recent",
+   "description": "latest rows with a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 9778.8,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "12fcbfbfeba79434ad418736df197fa4e67e295619f3e13c687bc6a6acd0aa40"
+  },
+  {
+   "id": "G36",
+   "family": "recent",
+   "description": "latest rows with words that begin alike",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)appl` |~ `(?i)(?:^|[^A-Za-z0-9])appl`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 2603.1,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "12e0a70ba742cd3b99c80632e52fc477bc5c12fc4960bad85df8373d65993a2c"
+  },
+  {
+   "id": "G37",
+   "family": "recent",
+   "description": "latest rows with any of three words, in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)rb|116|079` |~ `(?i)(?:(?:^|[^A-Za-z0-9])rb(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])116(?:[^A-Za-z0-9]|$))|(?:(?:^|[^A-Za-z0-9])079(?:[^A-Za-z0-9]|$))`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1765583999000000000",
+       "end": "1766361600000000001"
+      }
+     }
+    ]
+   },
+   "ms": 1044.5,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "9902311c05c60172888dab3f2bb168eb4bce488f85d105dd8da56618cdf24771"
+  },
+  {
+   "id": "G38",
+   "family": "recent",
+   "description": "latest rows of one service, in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=\"svc-stable-2759\"}",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1765583999000000000",
+       "end": "1766361600000000001"
+      }
+     }
+    ]
+   },
+   "ms": 60.3,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "93c8c2dca05f7e3c1e5da9697349771c715f75b7ba404dbc26876f3dac538662"
+  },
+  {
+   "id": "G39",
+   "family": "recent",
+   "description": "any hundred rows with a common word, in the last tenth of the time",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)valkeycartstore` |~ `(?i)(?:^|[^A-Za-z0-9])valkeycartstore(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1765583999000000000",
+       "end": "1766361600000000001"
+      }
+     }
+    ]
+   },
+   "ms": 409.2,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "08ce822ddde1f2260c4acb78635e9f8823f083711a075268caecd05eca37d53e"
+  },
+  {
+   "id": "G40",
+   "family": "recent",
+   "description": "any hundred rows with a middling word",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)read` |~ `(?i)(?:^|[^A-Za-z0-9])read(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 4235.7,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "f446f811ca3c970ec630d9e8c42911e110e00c06bdfbfedc94b01b9b990b609e"
+  },
+  {
+   "id": "G41",
+   "family": "recent",
+   "description": "any hundred rows with a phrase",
+   "request": {
+    "requests": [
+     {
+      "path": "/loki/api/v1/query_range",
+      "params": {
+       "query": "{service_name=~\".+\"} |~ `(?i)49` |~ `(?i)(?:^|[^A-Za-z0-9])49[^A-Za-z0-9]+u003cnil(?:[^A-Za-z0-9]|$)`",
+       "direction": "backward",
+       "limit": "100",
+       "start": "1758585600000000000",
+       "end": "1766361600000000000"
+      }
+     }
+    ]
+   },
+   "ms": 9080.5,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "12fcbfbfeba79434ad418736df197fa4e67e295619f3e13c687bc6a6acd0aa40"
+  }
+ ]
+}

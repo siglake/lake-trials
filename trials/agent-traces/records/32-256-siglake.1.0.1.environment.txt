@@ -1,0 +1,16 @@
+AWS_REGION=us-west-2
+MACHINE=m9gd.4xlarge: 16 vCPU, 62 GiB, one NVMe disk
+KERNEL=6.18.65-135.196.amzn2023.aarch64
+SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.1/siglake-1.0.1-linux-arm64.tar.gz
+SIGLAKE_RELEASE_SHA256=fd7f29f959f3729ff886ff1c24ab939549c07686c6aa42abb7fd04bd76233970 (checked against the release's .sha256)
+SIGLAKE=/data/release-bin/1.0.1-published/siglake: siglake 1.0.1 (b61f6bc4f99b)
+SIGLAKE_QUERY=/data/release-bin/1.0.1-published/siglake-query: siglake-query 1.0.1 (b61f6bc4f99b)
+SIGLAKE_SHORT_ATTRIBUTES is not set
+TABLE=s3://<bucket>/runs/rr1-32-256/traces
+SERVER=siglake serve --shape traces --sink s3://<bucket>/runs/rr1-32-256/traces --wal-dir /data/rr1t/32-256/run-rr1-32-256/wal --scratch-dir /data/rr1t/32-256/run-rr1-32-256/scratch --stats-log /data/rr1t/32-256/run-rr1-32-256/rr1-32-256.stats.jsonl
+SENDER=siglake loadgen --shape traces --payloads /data/rr1t/32-256/requests.payload --connections 16 --wait-committed --wait-merged
+QUIET=180
+READER=siglake query --traces-table traces=s3://<bucket>/runs/rr1-32-256/traces --listen 127.0.0.1:7280 (siglake_reader.sh with READER_COMMAND="siglake query")
+REQUESTS_SHA256=390a9be39b54b6c15ba630e4ade3e34bb83c2e6958d82acad7523aed8bceff30
+TOOLS=siglake-benchmarks at commit 6b5944e71b4e888ef1da5ca289d08b3290559ed8, trials/agent-traces
+PYTHON=3.9.25 zstandard 0.25.0 pyarrow 21.0.0 (pyarrow for the footers alone)

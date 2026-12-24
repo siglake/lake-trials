@@ -1,0 +1,28 @@
+release=GitHub release v1.0.1 of siglake/siglake, siglake-1.0.1-linux-arm64.tar.gz
+tarball_sha256=fd7f29f959f3729ff886ff1c24ab939549c07686c6aa42abb7fd04bd76233970 (checked against the release's .sha256)
+siglake --version: siglake 1.0.1 (b61f6bc4f99b)
+siglake-query --version: siglake-query 1.0.1 (b61f6bc4f99b)
+--- the server while loading: its own defaults, nothing but where the table and its log are and that the table is of metrics
+siglake serve --stats-log <file> --sink s3://<bucket>/runs/rr1-hm-10b-12200027 --wal-dir /data/wal --scratch-dir /data/scratch --shape metrics
+--- the loader, on the same machine
+siglake loadgen --payloads <the corpus's requests in one file> --connections 16 --wait-committed --wait-merged --shape metrics
+--- the reader for the questions: its own defaults
+siglake-query serve --metrics-table hm=s3://<bucket>/runs/rr1-hm-10b-12200027 --listen 127.0.0.1:7280
+--- what the reader said of its limits when it started
+the questions under way may hold 30421 MiB together
+their scans may hold 15210 MiB of the row groups they read, and a row group waits for room; past 50479 MiB held by the reader none is started while another is read
+past 59155 MiB held by the reader a question that asks for more memory is given up
+64 questions are answered at once, and one more is told to come back
+--- environment of the programs
+SIGLAKE_BIN=/data/release-bin/1.0.1-published/siglake
+SIGLAKE_QUERY_BIN=/data/release-bin/1.0.1-published/siglake-query
+SIGLAKE_TEST_BUCKET=<bucket>
+SIGLAKE_CATALOG is unset: the table is told by its location
+--- host
+machine=m9gd.4xlarge region=us-west-2 kernel=6.18.65-135.196.amzn2023.aarch64 PRETTY_NAME="Amazon Linux 2023.12.20261219" cpus=16 memory_kb=64614020
+table and corpus in S3 in the same region; the log and scratch on the machine's own NVMe disk
+--- the corpus and the asker
+gen.py sha256 49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f; questions.py sha256 23e0eaaf866718a39856230f5cc23198256afb4d7867440e1b94c941744ec98a
+the request files that were loaded are the corpus's own, each checked against the size and the SHA-256 the manifest gives it
+Python 3.12.16 duckdb==1.5.5 numpy==2.5.5 opentelemetry-proto==1.46.2 protobuf==7.37.0 pyarrow==25.0.1 zstandard==0.26.0 
+manifest sha256 cda53168af2b11106815579d052695951d47beffb18bc6f2476fbc4ce68c8764

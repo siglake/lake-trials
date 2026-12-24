@@ -1,0 +1,200 @@
+{
+ "engine": "duckdb",
+ "rows": 10000000,
+ "asked": 16,
+ "equal": 16,
+ "about": {
+  "version": "v2.0.0",
+  "units": {
+   "count": 1,
+   "unit": "files"
+  },
+  "live_bytes": 528826609,
+  "settings": {
+   "threads": 16,
+   "memory_limit": "48GB",
+   "external_file_cache": "false",
+   "metadata_cache": "true",
+   "sort_by": "ServiceName, Timestamp",
+   "sort_row_group_size": 122880
+  }
+ },
+ "results": [
+  {
+   "name": "all_rows",
+   "id": "H01",
+   "sent": 1797537588.1703873,
+   "ms": 23.009830999853875,
+   "status": "passed",
+   "cpu_seconds": 0.009999999999990905,
+   "engine_ms": 3.5588979999374715,
+   "gets": 1,
+   "bytes": 262144
+  },
+  {
+   "name": "scattered_word",
+   "id": "H02",
+   "sent": 1797537588.1936076,
+   "ms": 338.97487199988063,
+   "status": "passed",
+   "cpu_seconds": 2.1200000000000045,
+   "engine_ms": 332.56474599988906,
+   "gets": 82,
+   "bytes": 93288338
+  },
+  {
+   "name": "clustered_word",
+   "id": "H03",
+   "sent": 1797537588.5328598,
+   "ms": 305.11920300000384,
+   "status": "passed",
+   "cpu_seconds": 1.7199999999999989,
+   "engine_ms": 298.8560880000932,
+   "gets": 82,
+   "bytes": 93288338
+  },
+  {
+   "name": "exact_phrase",
+   "id": "H04",
+   "sent": 1797537588.8382585,
+   "ms": 175.5730439999752,
+   "status": "passed",
+   "cpu_seconds": 1.7000000000000028,
+   "engine_ms": 167.0335559999785,
+   "gets": 82,
+   "bytes": 93288338
+  },
+  {
+   "name": "hot_tenant_scattered",
+   "id": "H05",
+   "sent": 1797537589.0141053,
+   "ms": 281.147651000083,
+   "status": "passed",
+   "cpu_seconds": 1.4099999999999966,
+   "engine_ms": 272.5900709999678,
+   "gets": 181,
+   "bytes": 161470187
+  },
+  {
+   "name": "archived_hour",
+   "id": "H06",
+   "sent": 1797537589.2955298,
+   "ms": 85.35162799989848,
+   "status": "passed",
+   "cpu_seconds": 0.1700000000000017,
+   "engine_ms": 48.58674599995538,
+   "gets": 42,
+   "bytes": 37188267
+  },
+  {
+   "name": "recent_hour",
+   "id": "H07",
+   "sent": 1797537589.3811722,
+   "ms": 107.03224600001704,
+   "status": "passed",
+   "cpu_seconds": 0.20000000000000284,
+   "engine_ms": 101.80170200010252,
+   "gets": 40,
+   "bytes": 35581940
+  },
+  {
+   "name": "archived_tenant_day",
+   "id": "H08",
+   "sent": 1797537589.4884758,
+   "ms": 236.7613489998348,
+   "status": "passed",
+   "cpu_seconds": 0.28999999999999204,
+   "engine_ms": 227.9971250000017,
+   "gets": 180,
+   "bytes": 101978596
+  },
+  {
+   "name": "recent_tenant_day",
+   "id": "H09",
+   "sent": 1797537589.7255304,
+   "ms": 291.8949029999567,
+   "status": "passed",
+   "cpu_seconds": 0.3200000000000074,
+   "engine_ms": 229.83764100013104,
+   "gets": 165,
+   "bytes": 51098800
+  },
+  {
+   "name": "historical_backfill",
+   "id": "H10",
+   "sent": 1797537590.017707,
+   "ms": 280.392294999956,
+   "status": "passed",
+   "cpu_seconds": 1.2399999999999949,
+   "engine_ms": 272.0112429999517,
+   "gets": 123,
+   "bytes": 130178671
+  },
+  {
+   "name": "last_day_phrase",
+   "id": "H11",
+   "sent": 1797537590.298375,
+   "ms": 276.27008099989325,
+   "status": "passed",
+   "cpu_seconds": 0.4899999999999949,
+   "engine_ms": 270.1383920000353,
+   "gets": 82,
+   "bytes": 84000412
+  },
+  {
+   "name": "long_document_tail",
+   "id": "H12",
+   "sent": 1797537590.574935,
+   "ms": 281.50877500002025,
+   "status": "passed",
+   "cpu_seconds": 1.7000000000000028,
+   "engine_ms": 275.2589959998204,
+   "gets": 82,
+   "bytes": 93288338
+  },
+  {
+   "name": "absent_word",
+   "id": "H13",
+   "sent": 1797537590.8567266,
+   "ms": 203.262771000027,
+   "status": "passed",
+   "cpu_seconds": 1.6899999999999977,
+   "engine_ms": 159.42106399984368,
+   "gets": 82,
+   "bytes": 93288338
+  },
+  {
+   "name": "distinct_tenants",
+   "id": "H14",
+   "sent": 1797537591.0602555,
+   "ms": 64.04046300008304,
+   "status": "passed",
+   "cpu_seconds": 0.15000000000000568,
+   "engine_ms": 58.095449000120425,
+   "gets": 82,
+   "bytes": 9850902
+  },
+  {
+   "name": "top_services",
+   "id": "H15",
+   "sent": 1797537591.1245892,
+   "ms": 105.46270000008917,
+   "status": "passed",
+   "cpu_seconds": 0.1700000000000017,
+   "engine_ms": 99.2931519999729,
+   "gets": 82,
+   "bytes": 69241
+  },
+  {
+   "name": "latest_25",
+   "id": "H16",
+   "sent": 1797537591.23036,
+   "ms": 113.06839600001695,
+   "status": "passed",
+   "cpu_seconds": 0.4200000000000017,
+   "engine_ms": 105.00101700017694,
+   "gets": 163,
+   "bytes": 127398415
+  }
+ ]
+}

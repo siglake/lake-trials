@@ -1,0 +1,41 @@
+diff --git a/clickhouse/config.d/storage_s3.xml b/clickhouse/config.d/storage_s3.xml
+index 81459ce..77925b7 100644
+--- a/clickhouse/config.d/storage_s3.xml
++++ b/clickhouse/config.d/storage_s3.xml
+@@ -10,7 +10,7 @@
+             <s3_main>
+                 <type>s3</type>
+                 <endpoint from_env="CH_S3_ENDPOINT"/>
+-                <region>us-east-1</region>
++                <region from_env="CH_S3_REGION"/>
+                 <use_environment_credentials>true</use_environment_credentials>
+                 <metadata_path>/var/lib/clickhouse/disks/s3_main/</metadata_path>
+             </s3_main>
+diff --git a/clickhouse/install b/clickhouse/install
+index 262ceea..ad6db31 100755
+--- a/clickhouse/install
++++ b/clickhouse/install
+@@ -38,7 +38,9 @@ if [[ "$CH_BACKEND" == docker ]]; then
+         # Fresh --index run: empty the S3 prefix (guarded like quickwit's).
+         : "${CH_S3_ENDPOINT:?CH_STORAGE=s3 needs CH_S3_ENDPOINT}"
+         url="${CH_S3_ENDPOINT#https://}"; bucket="${url%%.s3.*}"; prefix="${url#*/}"
+-        [[ "$prefix" == searchbench/* ]] || { echo "refusing to wipe s3://$bucket/$prefix (must be under searchbench/)" >&2; exit 1; }
++        # SEARCHBENCH_S3_GUARD: another prefix root this adapter may empty (default: only searchbench/).
++        [[ "$prefix" == searchbench/* || ( -n "${SEARCHBENCH_S3_GUARD:-}" && "$prefix" == "${SEARCHBENCH_S3_GUARD}"* ) ]] \
++            || { echo "refusing to wipe s3://$bucket/$prefix (must be under searchbench/ or \$SEARCHBENCH_S3_GUARD)" >&2; exit 1; }
+         echo "wiping s3://$bucket/$prefix"; aws s3 rm --recursive --only-show-errors "s3://$bucket/$prefix"
+     fi
+     echo "Adapter ready (docker). Run ./start to launch."
+diff --git a/clickhouse/start b/clickhouse/start
+index 08de85c..55e283a 100755
+--- a/clickhouse/start
++++ b/clickhouse/start
+@@ -24,7 +24,7 @@ set -euo pipefail
+ s3_args=()
+ if [[ "$CH_STORAGE" == s3 ]]; then
+     : "${CH_S3_ENDPOINT:?CH_STORAGE=s3 needs CH_S3_ENDPOINT (https://<bucket>.s3.<region>.amazonaws.com/<prefix>/)}"
+-    s3_args=(-v "${PWD}/config.d/storage_s3.xml:/etc/clickhouse-server/config.d/storage_s3.xml:ro" -e "CH_S3_ENDPOINT=${CH_S3_ENDPOINT}")
++    s3_args=(-v "${PWD}/config.d/storage_s3.xml:/etc/clickhouse-server/config.d/storage_s3.xml:ro" -e "CH_S3_ENDPOINT=${CH_S3_ENDPOINT}" -e "CH_S3_REGION=${AWS_REGION:-us-east-1}")
+ fi
+ 
+ # Docker backend: run the official image with host networking (server binds

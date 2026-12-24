@@ -1,0 +1,11 @@
+{
+  // Static-assets Worker serving the Lake Trials page as it is checked in:
+  // there is no build step. The Worker is connected to this repository with
+  // the root directory `lake-trials`, beside the benchmarks site's Worker,
+  // which builds from the repository's root (../wrangler.jsonc).
+  "name": "lake-trials",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./site"
+  }
+}

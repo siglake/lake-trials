@@ -1,0 +1,58 @@
+# The OpenTelemetry Collector (contrib v0.167.0) between the sender and ClickHouse.
+#
+# The ClickHouse exporter with the settings ClickHouse's documentation gives for
+# it ("Integrating OpenTelemetry", "Exporting to ClickHouse": lz4, asynchronous
+# inserts, a timeout of 5 s, a queue of 1,000, its retries), and batches of at
+# least 10,000 points flushed after 5 s at the latest, which is what that page
+# advises of the batch processor and what the exporter's README now has the
+# exporter's own queue do in the processor's place.
+#
+# Two things are ours:
+#   create_schema: false      the tables are the exporter's own DDL, made by
+#                             tables.py with one setting more: the disk.
+#   block_on_overflow: true   a full queue makes the sender wait; the
+#                             exporter's default is to refuse what does not
+#                             fit.
+#
+# MC_BLOCK_ON_OVERFLOW and MC_BATCH_MIN_SIZE in the collector's environment put
+# other values in those two places, for a run that says so.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+exporters:
+  clickhouse:
+    endpoint: tcp://127.0.0.1:9000?dial_timeout=10s
+    database: default
+    compress: lz4
+    async_insert: true
+    create_schema: false
+    timeout: 5s
+    sending_queue:
+      queue_size: 1000
+      block_on_overflow: ${env:MC_BLOCK_ON_OVERFLOW:-true}
+      batch:
+        min_size: ${env:MC_BATCH_MIN_SIZE:-10000}
+        flush_timeout: 5s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
+service:
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: 8888
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [clickhouse]

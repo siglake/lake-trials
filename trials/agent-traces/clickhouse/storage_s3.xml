@@ -1,0 +1,28 @@
+<!-- The tables' parts on an S3 disk, as this repository's hard log test keeps ClickHouse's: column and
+     index data in the object store, only the parts' metadata on the local disk, and no filesystem
+     cache, so that what a request reads it reads from the object store. ClickHouse's caches in memory
+     (marks, primary index) stay as the release has them. Credentials are the machine's own role, which
+     the server finds itself. -->
+<clickhouse>
+    <storage_configuration>
+        <disks>
+            <s3_main>
+                <type>s3</type>
+                <endpoint from_env="CH_S3_ENDPOINT"/>
+                <region from_env="CH_S3_REGION"/>
+                <use_environment_credentials>true</use_environment_credentials>
+                <!-- Not the hard log test's: objects are deleted one request each. With requests that name
+                     many objects, the default, S3 answered every deletion of the parts that merges had
+                     replaced 503 Slow Down, and the server asked again without end. Loading and asking
+                     write and read as before; only the removal of replaced parts is changed. -->
+                <support_batch_delete>false</support_batch_delete>
+                <metadata_path>/var/lib/clickhouse/disks/s3_main/</metadata_path>
+            </s3_main>
+        </disks>
+        <policies>
+            <s3_main>
+                <volumes><main><disk>s3_main</disk></main></volumes>
+            </s3_main>
+        </policies>
+    </storage_configuration>
+</clickhouse>

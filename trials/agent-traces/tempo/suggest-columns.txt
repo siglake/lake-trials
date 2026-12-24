@@ -1,0 +1,91 @@
+# The dedicated columns of tempo.yaml: the command and everything it printed.
+#
+# 2026-12-19T15:15:35Z to 15:15:42Z, on the blocks of a Tempo 3.1.2 that had been sent the first
+# 60,046 spans of the 4/256 tier's request file (930 requests, 3,810,734,232 bytes of OTLP) with its
+# default dedicated columns: tempo.yaml without its storage.trace.block lines and without
+# live_store.max_live_traces_bytes. None of the test's questions had been put to that Tempo. All it
+# had been asked was the load's own two counts, of every span and of the runs' root spans
+# (tempo_load.sh), and the tool does not read what Tempo is asked: it reads the blocks in the object
+# store. cli.yaml is that configuration with the store's bucket, prefix and region written in.
+#
+#   docker run --rm --network host -v cli.yaml:/cli.yaml:ro \
+#     grafana/tempo-cli:3.1.2@sha256:900b98a247a8fa7792aef8e2accb41132f5e0ec714ef15492184212c6e3c3327 \
+#     suggest columns -c /cli.yaml --min-compaction-level 0 --format yaml single-tenant
+#
+# --min-compaction-level 0 because the tool's default, 3, takes only blocks compacted three times
+# over, and these had been compacted once. Every other flag is the tool's default: ten blocks at
+# most, twenty attributes of which five integers, a string from 3% and an integer from 5% of the
+# bytes, a blob where a column's dictionary reaches 4 MiB. It printed nothing on its standard error.
+# What follows is its standard output, whole. The sixteen entries are in tempo.yaml as they are
+# here. An earlier run of the same command on the same spans in another Tempo printed the same
+# sixteen, with the two agent_traces integers in the other order.
+
+Scanning block contents.  Press CRTL+C to quit ...
+Scanning block contents.  Press CRTL+C to quit ...
+- scope: span
+  name: gen_ai.input.messages
+  type: string
+  options:
+    - blob
+- scope: span
+  name: gen_ai.tool.definitions
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.tool.call.result
+  type: string
+  options:
+    - blob
+- scope: span
+  name: gen_ai.output.messages
+  type: string
+  options:
+    - blob
+- scope: span
+  name: gen_ai.tool.call.arguments
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.conversation.id
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.tool.call.id
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.agent.name
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.operation.name
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.request.model
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.tool.name
+  type: string
+  options: []
+- scope: span
+  name: gen_ai.tool.type
+  type: string
+  options: []
+- scope: span
+  name: agent_traces.input.characters
+  type: int
+  options: []
+- scope: span
+  name: agent_traces.output.characters
+  type: int
+  options: []
+- scope: span
+  name: process.exit.code
+  type: int
+  options: []
+- scope: resource
+  name: service.instance.id
+  type: string
+  options: []

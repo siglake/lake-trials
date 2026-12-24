@@ -1,0 +1,191 @@
+{
+ "engine": "opensearch",
+ "rows": 10000000,
+ "asked": 15,
+ "equal": 15,
+ "about": {
+  "version": "3.8.0",
+  "units": {
+   "count": 16,
+   "unit": "segments"
+  },
+  "shards": 16,
+  "live_bytes": 1263274272,
+  "store": {
+   "type": "remote_snapshot"
+  }
+ },
+ "results": [
+  {
+   "name": "all_rows",
+   "id": "H01",
+   "sent": 1797537669.9972816,
+   "ms": 52.68298600003618,
+   "status": "passed",
+   "cpu_seconds": 0.08460999999999785,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 3
+  },
+  {
+   "name": "scattered_word",
+   "id": "H02",
+   "sent": 1797537670.071696,
+   "ms": 29.55780299998878,
+   "status": "passed",
+   "cpu_seconds": 0.07103099999994811,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 15
+  },
+  {
+   "name": "clustered_word",
+   "id": "H03",
+   "sent": 1797537670.1192613,
+   "ms": 18.42177900016395,
+   "status": "passed",
+   "cpu_seconds": 0.06636200000002646,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 5
+  },
+  {
+   "name": "exact_phrase",
+   "id": "H04",
+   "sent": 1797537670.1555367,
+   "ms": 64.13631699979305,
+   "status": "passed",
+   "cpu_seconds": 0.560538000000065,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 51
+  },
+  {
+   "name": "hot_tenant_scattered",
+   "id": "H05",
+   "sent": 1797537670.237771,
+   "ms": 41.513827000017045,
+   "status": "passed",
+   "cpu_seconds": 0.19361900000001242,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 29
+  },
+  {
+   "name": "archived_hour",
+   "id": "H06",
+   "sent": 1797537670.297398,
+   "ms": 31.575403000033475,
+   "status": "passed",
+   "cpu_seconds": 0.2417360000000599,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 18
+  },
+  {
+   "name": "recent_hour",
+   "id": "H07",
+   "sent": 1797537670.3471303,
+   "ms": 18.756007999854774,
+   "status": "passed",
+   "cpu_seconds": 0.10863199999994322,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 6
+  },
+  {
+   "name": "archived_tenant_day",
+   "id": "H08",
+   "sent": 1797537670.3838763,
+   "ms": 38.10665399987556,
+   "status": "passed",
+   "cpu_seconds": 0.2549020000000155,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 26
+  },
+  {
+   "name": "recent_tenant_day",
+   "id": "H09",
+   "sent": 1797537670.439711,
+   "ms": 22.773291000021345,
+   "status": "passed",
+   "cpu_seconds": 0.16831200000001445,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 11
+  },
+  {
+   "name": "historical_backfill",
+   "id": "H10",
+   "sent": 1797537670.4807591,
+   "ms": 35.330712999893876,
+   "status": "passed",
+   "cpu_seconds": 0.39242400000000544,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 22
+  },
+  {
+   "name": "last_day_phrase",
+   "id": "H11",
+   "sent": 1797537670.5339131,
+   "ms": 26.556039000070086,
+   "status": "passed",
+   "cpu_seconds": 0.19488400000000183,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 14
+  },
+  {
+   "name": "long_document_tail",
+   "id": "H12",
+   "sent": 1797537670.5783777,
+   "ms": 15.050221000137753,
+   "status": "passed",
+   "cpu_seconds": 0.0333219999999983,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 4
+  },
+  {
+   "name": "absent_word",
+   "id": "H13",
+   "sent": 1797537670.6114972,
+   "ms": 15.174711000099705,
+   "status": "passed",
+   "cpu_seconds": 0.10832199999993009,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 4
+  },
+  {
+   "name": "distinct_tenants",
+   "id": "H14",
+   "sent": 1797537670.644814,
+   "ms": 152.6396100000511,
+   "status": "passed",
+   "cpu_seconds": 1.1203910000000405,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 136
+  },
+  {
+   "name": "top_services",
+   "id": "H15",
+   "sent": 1797537670.815482,
+   "ms": 224.16532400006872,
+   "status": "passed",
+   "cpu_seconds": 1.6376759999999422,
+   "gets": 0,
+   "bytes": 0,
+   "engine_ms": 209
+  },
+  {
+   "name": "latest_25",
+   "id": "H16",
+   "status": "unsupported",
+   "detail": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond; SpanId is a stored field without doc values, so it cannot break ties either"
+  }
+ ]
+}

@@ -1,0 +1,1379 @@
+{
+ "engine": "quickwit",
+ "set": "shaped",
+ "questions": 41,
+ "asked": 41,
+ "equal": 41,
+ "truth": "trials/hard/shaped/truth-10m.json.gz (shaped.py truth over the smoke corpus, DuckDB 1.5.5; words of any script)",
+ "results": [
+  {
+   "id": "G01",
+   "family": "count",
+   "description": "a common word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "valkeycartstore"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 455.6,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "c3f2772fb6e3d297bedfd32fbf16d6607006ee6bafc402d3ccb831a0ec7b6cbb",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G02",
+   "family": "count",
+   "description": "a middling word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "read"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 74.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "a90ce1ffccb8c2ba05af16d9635b41421f68a2694c6ea483368a1667df95e101",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G03",
+   "family": "count",
+   "description": "a rare word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "36772"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 121.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "043f347c2cdc0d8ce70c38775d24e556c0290acf6d0c87a3a52aa85471cb8d02",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G04",
+   "family": "count",
+   "description": "a word no row holds",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "zzqxv7kj"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 2.9,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G05",
+   "family": "count",
+   "description": "two common words together",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       },
+       {
+        "match": {
+         "Body": "rb"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 78.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G06",
+   "family": "count",
+   "description": "a common and a middling word together",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       },
+       {
+        "match": {
+         "Body": "read"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 64.6,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G07",
+   "family": "count",
+   "description": "two middling words together",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "read"
+        }
+       },
+       {
+        "match": {
+         "Body": "116"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 136.2,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G08",
+   "family": "count",
+   "description": "a middling and a rare word together",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "116"
+        }
+       },
+       {
+        "match": {
+         "Body": "079"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 157.4,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G09",
+   "family": "count",
+   "description": "either of two common words",
+   "request": {
+    "query": {
+     "bool": {
+      "should": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       },
+       {
+        "match": {
+         "Body": "rb"
+        }
+       }
+      ],
+      "minimum_should_match": 1
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 70.2,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "f5a5c4e2a5e738305d8186ea47f7c28b21b7e4466c4ff34e5d49a59d4e19787b",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G10",
+   "family": "count",
+   "description": "any of three middling words",
+   "request": {
+    "query": {
+     "bool": {
+      "should": [
+       {
+        "match": {
+         "Body": "read"
+        }
+       },
+       {
+        "match": {
+         "Body": "116"
+        }
+       },
+       {
+        "match": {
+         "Body": "9e812adb6070"
+        }
+       }
+      ],
+      "minimum_should_match": 1
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 111.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "061afcff9a4742c55ffa4db2a12abfc6aaa0ed448fa5af7b377deb5d10cfda00",
+   "equal_to_ascii_words_truth": false,
+   "truths_differ": true
+  },
+  {
+   "id": "G11",
+   "family": "count",
+   "description": "any of three rare words",
+   "request": {
+    "query": {
+     "bool": {
+      "should": [
+       {
+        "match": {
+         "Body": "36772"
+        }
+       },
+       {
+        "match": {
+         "Body": "079"
+        }
+       },
+       {
+        "match": {
+         "Body": "4545"
+        }
+       }
+      ],
+      "minimum_should_match": 1
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 68.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "209ee5c7328ea503caae5a7134ee4e520c014e0be25c11b9ab9f9e6e720a5182",
+   "equal_to_ascii_words_truth": false,
+   "truths_differ": true
+  },
+  {
+   "id": "G12",
+   "family": "count",
+   "description": "the commonest pair of words, as a phrase",
+   "request": {
+    "query": {
+     "match_phrase": {
+      "Body": "called with"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 313.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "b5c1f1e49f8a81b0824eaf43f583e6687a71f7c7bb35e657536d4e7305a79159",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G13",
+   "family": "count",
+   "description": "a middling pair of words, as a phrase",
+   "request": {
+    "query": {
+     "match_phrase": {
+      "Body": "49 u003cnil"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 67.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "796939e5f22276cf859c3e92de519d3eb756cb2fed6e04faf0925846dd09e6cc",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G14",
+   "family": "count",
+   "description": "four words of one row, as a phrase",
+   "request": {
+    "query": {
+     "match_phrase": {
+      "Body": "09 23 00 24"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 153.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "db407f11d7ede59abaab0e98e097ff2dae10a048207b801745d7199ef19c2387",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G15",
+   "family": "count",
+   "description": "words that begin like a common word",
+   "request": {
+    "query": {
+     "prefix": {
+      "Body": "cal"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 68.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "216d6328b15992fd0894bed820e5c07886341b76c26b2172f6f2d8c12007bb32",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G16",
+   "family": "count",
+   "description": "words that begin like a middling word",
+   "request": {
+    "query": {
+     "prefix": {
+      "Body": "appl"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 62.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "727dad46eebe63d3ed232fe39ae3803c4a212d60c3e4ecbebada6f6c651237d1",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G17",
+   "family": "count",
+   "description": "words that end like a middling word",
+   "request": {
+    "query": {
+     "wildcard": {
+      "Body": "*tion"
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 702.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "02c8cb80f073275955660609792bcf88f89824f1b210ba4bd90826f4885440d6",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G18",
+   "family": "count",
+   "description": "a common word without another",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "must_not": [
+       {
+        "match": {
+         "Body": "rb"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 69.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "c3f2772fb6e3d297bedfd32fbf16d6607006ee6bafc402d3ccb831a0ec7b6cbb",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G19",
+   "family": "count",
+   "description": "either of two words without a third",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "bool": {
+         "should": [
+          {
+           "match": {
+            "Body": "valkeycartstore"
+           }
+          },
+          {
+           "match": {
+            "Body": "read"
+           }
+          }
+         ],
+         "minimum_should_match": 1
+        }
+       }
+      ],
+      "must_not": [
+       {
+        "match": {
+         "Body": "116"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 72.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "d9039742285e91bee09df9ee6ba0f1cd94aa9a7407fa3dafe293f3a01357a210",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G20",
+   "family": "count",
+   "description": "a common word in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 385.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "aefec932eaf6dc3fbb25772c8dc245f0c10beb17603b7361de88457f8900f494",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G21",
+   "family": "count",
+   "description": "a middling word in a hundredth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "read"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-11-06T23:59:59",
+          "lte": "2025-11-07T21:36:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 374.7,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "a5ab753f5a40245b469bf1a5a00f36616a045cfaa91eff6ff821fe09f7088745",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G22",
+   "family": "count",
+   "description": "any of three words in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "bool": {
+         "should": [
+          {
+           "match": {
+            "Body": "read"
+           }
+          },
+          {
+           "match": {
+            "Body": "116"
+           }
+          },
+          {
+           "match": {
+            "Body": "36772"
+           }
+          }
+         ],
+         "minimum_should_match": 1
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 370.1,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "0c5de289b10d2553a7c798157f51041440797c1d8e870c0634cd20910df673c1",
+   "equal_to_ascii_words_truth": false,
+   "truths_differ": true
+  },
+  {
+   "id": "G23",
+   "family": "count",
+   "description": "a middling word in one service",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "read"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "term": {
+         "ServiceName": "svc-stable-2759"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "track_total_hits": true
+   },
+   "ms": 156.8,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "1220e80a7a8fb1bcece94f15115f1d7a81ee034c624c43a2168434f6b4265cef",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G24",
+   "family": "group_by",
+   "description": "by severity: either of two words",
+   "request": {
+    "query": {
+     "bool": {
+      "should": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       },
+       {
+        "match": {
+         "Body": "read"
+        }
+       }
+      ],
+      "minimum_should_match": 1
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "terms": {
+       "field": "SeverityText",
+       "size": 100,
+       "order": {
+        "_count": "desc"
+       }
+      }
+     }
+    }
+   },
+   "ms": 70.3,
+   "status": "passed",
+   "rows": 2,
+   "sha256": "1375beea1e8e231ee54000075e30e57206f0ea7247284516bdf996e1812ff8a1",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G25",
+   "family": "group_by",
+   "description": "by service: a middling word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "read"
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "terms": {
+       "field": "ServiceName",
+       "size": 36865
+      }
+     }
+    }
+   },
+   "ms": 226.8,
+   "status": "passed",
+   "rows": 16989,
+   "sha256": "bc27c70fb606962430b7ae6dbc943d5d3c8b5123820aacc2b3e631d53245cb67",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G26",
+   "family": "group_by",
+   "description": "by scope: a common word, the twenty largest",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "valkeycartstore"
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "terms": {
+       "field": "ScopeName",
+       "size": 20,
+       "order": {
+        "_count": "desc"
+       },
+       "shard_size": 4096
+      }
+     }
+    }
+   },
+   "ms": 139.4,
+   "status": "passed",
+   "rows": 20,
+   "sha256": "159ea0cd86db6d9801064edca6e33747f1afc9ceabd364a09eddd86e39f1d0b3",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G27",
+   "family": "group_by",
+   "description": "by minute: a common word",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "date_histogram": {
+       "field": "Timestamp",
+       "min_doc_count": 1,
+       "order": {
+        "_key": "asc"
+       },
+       "fixed_interval": "60s"
+      }
+     }
+    }
+   },
+   "ms": 404.4,
+   "status": "passed",
+   "rows": 12511,
+   "sha256": "55fe8171cf26e1499a955a4caa874d32c5606ed81aac035e0e116fa127eb8910",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G28",
+   "family": "group_by",
+   "description": "by minute: a middling word",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "read"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "date_histogram": {
+       "field": "Timestamp",
+       "min_doc_count": 1,
+       "order": {
+        "_key": "asc"
+       },
+       "fixed_interval": "60s"
+      }
+     }
+    }
+   },
+   "ms": 385.6,
+   "status": "passed",
+   "rows": 8196,
+   "sha256": "cec15e056a2dfc9eef21e93c4c048a8dd4fd0380f4e74d196025d43873781818",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G29",
+   "family": "group_by",
+   "description": "by minute: a phrase",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match_phrase": {
+         "Body": "49 u003cnil"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "date_histogram": {
+       "field": "Timestamp",
+       "min_doc_count": 1,
+       "order": {
+        "_key": "asc"
+       },
+       "fixed_interval": "60s"
+      }
+     }
+    }
+   },
+   "ms": 377.4,
+   "status": "passed",
+   "rows": 1748,
+   "sha256": "6eebb818ea7967fd829013d97fb2c3ae65a186082130114f39054dd330612db1",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G30",
+   "family": "group_by",
+   "description": "by severity and service: either of two common words",
+   "request": {
+    "query": {
+     "bool": {
+      "should": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       },
+       {
+        "match": {
+         "Body": "rb"
+        }
+       }
+      ],
+      "minimum_should_match": 1
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "terms": {
+       "field": "SeverityText",
+       "size": 100
+      },
+      "aggs": {
+       "by": {
+        "terms": {
+         "field": "ServiceName",
+         "size": 36865
+        }
+       }
+      }
+     }
+    }
+   },
+   "ms": 247.9,
+   "status": "passed",
+   "rows": 37263,
+   "sha256": "baede778e017ebe49f83b4abce34a8567c34372c55c4d5aecca63fef838dbbe4",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G31",
+   "family": "group_by",
+   "description": "by severity: a common word in one service",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "term": {
+         "ServiceName": "svc-stable-2759"
+        }
+       }
+      ]
+     }
+    },
+    "size": 0,
+    "aggs": {
+     "by": {
+      "terms": {
+       "field": "SeverityText",
+       "size": 100,
+       "order": {
+        "_count": "desc"
+       }
+      }
+     }
+    }
+   },
+   "ms": 102.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "8f75cb78bd44a7cf3030ed2d4ddf094bb6b493d9159268df2f4f5643e457fd19",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G32",
+   "family": "recent",
+   "description": "latest rows with a common word, in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 493.1,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "08ce822ddde1f2260c4acb78635e9f8823f083711a075268caecd05eca37d53e",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G33",
+   "family": "recent",
+   "description": "latest rows with a middling word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "read"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 601.2,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "f446f811ca3c970ec630d9e8c42911e110e00c06bdfbfedc94b01b9b990b609e",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G34",
+   "family": "recent",
+   "description": "latest rows with a rare word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "36772"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 500.5,
+   "status": "passed",
+   "rows": 1,
+   "sha256": "43e8683bca5f8e5f7a55b0f6ce1f5f15485b3e04655337547e8aebf30a169487",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G35",
+   "family": "recent",
+   "description": "latest rows with a phrase",
+   "request": {
+    "query": {
+     "match_phrase": {
+      "Body": "49 u003cnil"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 554.3,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "12fcbfbfeba79434ad418736df197fa4e67e295619f3e13c687bc6a6acd0aa40",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G36",
+   "family": "recent",
+   "description": "latest rows with words that begin alike",
+   "request": {
+    "query": {
+     "prefix": {
+      "Body": "appl"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 457.7,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "12e0a70ba742cd3b99c80632e52fc477bc5c12fc4960bad85df8373d65993a2c",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G37",
+   "family": "recent",
+   "description": "latest rows with any of three words, in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "bool": {
+         "should": [
+          {
+           "match": {
+            "Body": "rb"
+           }
+          },
+          {
+           "match": {
+            "Body": "116"
+           }
+          },
+          {
+           "match": {
+            "Body": "079"
+           }
+          }
+         ],
+         "minimum_should_match": 1
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 433.3,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "9902311c05c60172888dab3f2bb168eb4bce488f85d105dd8da56618cdf24771",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G38",
+   "family": "recent",
+   "description": "latest rows of one service, in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [],
+      "filter": [
+       {
+        "term": {
+         "ServiceName": "svc-stable-2759"
+        }
+       },
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ],
+    "sort": [
+     {
+      "Timestamp": "desc"
+     }
+    ]
+   },
+   "ms": 529.6,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "93c8c2dca05f7e3c1e5da9697349771c715f75b7ba404dbc26876f3dac538662",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G39",
+   "family": "recent",
+   "description": "any hundred rows with a common word, in the last tenth of the time",
+   "request": {
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "Body": "valkeycartstore"
+        }
+       }
+      ],
+      "filter": [
+       {
+        "range": {
+         "Timestamp": {
+          "gte": "2025-12-12T23:59:59",
+          "lte": "2025-12-22T00:00:00"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ]
+   },
+   "ms": 435.1,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "4f2bf805cccae5e4dcb9bfa3bd8cb37270ec607200c88af59ea7300c12a4d7d6",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G40",
+   "family": "recent",
+   "description": "any hundred rows with a middling word",
+   "request": {
+    "query": {
+     "match": {
+      "Body": "read"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ]
+   },
+   "ms": 158.9,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "def06bf6ef66b8b1ff870b55d52c7d91e539881d4f2bb29c878c404134021e59",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  },
+  {
+   "id": "G41",
+   "family": "recent",
+   "description": "any hundred rows with a phrase",
+   "request": {
+    "query": {
+     "match_phrase": {
+      "Body": "49 u003cnil"
+     }
+    },
+    "size": 100,
+    "_source": [
+     "Timestamp",
+     "ServiceName",
+     "SeverityText",
+     "Body"
+    ]
+   },
+   "ms": 217.2,
+   "status": "passed",
+   "rows": 100,
+   "sha256": "5cafe4b664d5a81b0d5f9bccfc324bc307e7bcf902f3fa089eff73817d7fecd0",
+   "equal_to_ascii_words_truth": true,
+   "truths_differ": false
+  }
+ ],
+ "rows": 10000000,
+ "about": {
+  "image": "quickwit/quickwit@sha256:7c3f5061ea7c00921205c295833f152871d057ec1a9e4c9b1d36131dacc420bd",
+  "version": "v0.9.3",
+  "table": "the smoke run's index (smoke-10m-quickwit.json), asked once a question by a searcher and metastore of its own",
+  "truths_differ": "G10, G11, G22: the answers are those of words of any script, not of ASCII words"
+ }
+}

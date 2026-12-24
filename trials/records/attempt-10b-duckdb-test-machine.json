@@ -1,0 +1,187 @@
+{
+ "source": "siglake-benchmarks trials/hard/load.sh (runs lt10d-10b and lt10d-10b2, 2026-12-22): the table that SearchBench's duckdb adapter at commit 1c980fe sets up with the settings of its published Hippodrome run was to be loaded with the hard corpus; neither of two attempts completed",
+ "protocol": "Each query: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and five warm ones; three rounds. Medians of the 3 cold and of the 15 warm requests.",
+ "engine": "DuckDB 2.0.0 over Parquet",
+ "machine": "m8gd.4xlarge",
+ "rows": 10000000000,
+ "load": {
+  "completed": false,
+  "status": "did not complete",
+  "attempts": [
+   {
+    "attempt": 1,
+    "run": "lt10d-10b",
+    "memory_limit": "48GB",
+    "memory_limit_is": "the published setting (trials/hard/env.sh), as at a billion rows",
+    "load_script_started_utc": "2026-12-22T19:11:58Z",
+    "sort_started_utc": "2026-12-22T19:16:08Z",
+    "sort_started_utc_is": "the first ten-second sample that saw the adapter's worker process, which the load script starts after it has counted the corpus's bytes",
+    "ended_utc": "2026-12-22T20:24:21Z",
+    "seconds_into_sort": 4093,
+    "ended_by": "the kernel's out-of-memory killer, which killed the adapter's worker process",
+    "ended_in_its_own_words": "Out of memory: Killed process 39625 (python) total-vm:114449540kB, anon-rss:62698576kB, file-rss:516kB, shmem-rss:0kB, UID:1000 pgtables:193804kB oom_score_adj:0",
+    "adapter_reported": "duckdb-parquet: worker disconnected before completing the request",
+    "temporary_file_bytes_at_end": 3675848118272,
+    "temporary_file_bytes_sampled_utc": "2026-12-22T20:24:21Z",
+    "corpus_bytes_read_by_sort": 294000000000,
+    "corpus_share_read": 0.66,
+    "highest_resident_memory_sampled_bytes": 63896969216,
+    "highest_resident_memory_sampled_utc": "2026-12-22T20:22:17Z",
+    "resident_memory_when_temporary_files_began_bytes": 48708734976,
+    "s3_objects_written": 0,
+    "s3_bytes_written": 0,
+    "resident_memory_at_kill_bytes_by_kernel": 64203341824
+   },
+   {
+    "attempt": 2,
+    "run": "lt10d-10b2",
+    "memory_limit": "24GB",
+    "memory_limit_is": "half the published setting, for the load alone",
+    "load_script_started_utc": "2026-12-22T20:26:11Z",
+    "sort_started_utc": "2026-12-22T20:30:12Z",
+    "sort_started_utc_is": "the first ten-second sample that saw the adapter's worker process, which the load script starts after it has counted the corpus's bytes",
+    "ended_utc": "2026-12-22T22:12:53Z",
+    "seconds_into_sort": 6161,
+    "ended_by": "DuckDB's own out-of-memory error, returned by the COPY statement",
+    "ended_in_its_own_words": "Out of Memory Error: could not allocate block of size 256.0 KiB (22.3 GiB/22.3 GiB used)",
+    "adapter_reported": "duckdb-parquet: Out of Memory Error: could not allocate block of size 256.0 KiB (22.3 GiB/22.3 GiB used)",
+    "temporary_file_bytes_at_end": 4064864407552,
+    "temporary_file_bytes_sampled_utc": "2026-12-22T22:12:48Z",
+    "corpus_bytes_read_by_sort": 308000000000,
+    "corpus_share_read": 0.69,
+    "highest_resident_memory_sampled_bytes": 39722074112,
+    "highest_resident_memory_sampled_utc": "2026-12-22T22:10:08Z",
+    "resident_memory_when_temporary_files_began_bytes": 24943562752,
+    "s3_objects_written": 0,
+    "s3_bytes_written": 0,
+    "ended_utc_is": "between the samples of 22:12:48 and 22:12:58 UTC, the last with the temporary files at their most and the first with fewer; the load script returned at 22:13:47 UTC, when DuckDB had removed them"
+   }
+  ],
+  "corpus_share_read_measured_by": "the local disk's own read counters, logged by the minute (iostat) from the load script's start: every byte read from the disk that holds the corpus, less the corpus's size once, because the load script reads the whole corpus one time before the load to count its bytes. The last part of a minute before an attempt's end is not in the log.",
+  "samples_taken": "every ten seconds beside the load: the bytes of the files in DuckDB's temporary directory (du) and the resident memory of the adapter's worker process (VmRSS). They read counters and file sizes only.",
+  "sort_temporary_directory": "an EBS gp3 volume of 12,000 GiB (16,000 IOPS, 1,000 MiB/s) added to the machine for the load alone and mounted at DuckDB's temporary directory, empty at each attempt's start",
+  "input_files": 1000,
+  "input_bytes": 446052896961,
+  "input": "the corpus's Parquet files as stored (ZSTD inside), read from local disk"
+ },
+ "setup": {
+  "version": "v2.0.0",
+  "settings": {
+   "threads": 16,
+   "memory_limit": "48GB",
+   "external_file_cache": "false",
+   "metadata_cache": "true",
+   "sort_by": "ServiceName, Timestamp",
+   "sort_row_group_size": 122880
+  },
+  "settings_are": "the adapter's own account of itself on this node, from the ten-million-row smoke run before the load (16 of 16 answers the oracle's); the second attempt's load alone ran with memory_limit 24GB"
+ },
+ "notes": [
+  "The load did not complete, so there is no table and nothing was asked: none of the sixteen operations, and none of the forty-one shaped questions (there is no shaped-10b-duckdb record). No rate and no stored size can be given. Nothing was written to S3 by either attempt.",
+  "The load is the billion's: the adapter's one COPY statement reads the corpus's 1,000 Parquet files from local disk, sorts all ten billion rows by (ServiceName, Timestamp) and writes one Parquet file to S3, with 16 threads. Rows beyond memory_limit go to DuckDB's temporary directory.",
+  "The volume: the sort's temporary files do not fit the machine's own disk (950 GB, the corpus on it), so an EBS gp3 volume of 12,000 GiB (16,000 IOPS, 1,000 MiB/s) was added for the load alone and mounted at DuckDB's temporary directory. That is the one thing about the machine that differs from the billion's run. The volume was written at 950 to 965 MiB/s for the first fifty minutes of the first attempt (its own limit of 1,000 MiB/s) and at about 596 MiB/s after that and throughout the second attempt (625 MB/s, the instance type's sustained EBS bandwidth).",
+  "First attempt, the published settings (memory_limit 48GB): 4,093 s into the sort the kernel killed the adapter's worker process. The kernel's line: \"Out of memory: Killed process 39625 (python) total-vm:114449540kB, anon-rss:62698576kB, file-rss:516kB, shmem-rss:0kB, UID:1000 pgtables:193804kB oom_score_adj:0\". The machine has 64,646,724 kB of memory (66.2 GB) and no swap; the 62,698,576 kB of the kernel's line are 64.2 GB. By then the temporary files held 3,675,848,118,272 bytes and the sort had read about 66% of the corpus. The worker's resident memory was 48.7 GB when the first temporary files appeared and rose steadily with the temporary files, about 4.2 GB for each TB of them, to 63.9 GB at the highest sample, two minutes before the kill.",
+  "Second attempt: the same load from nothing with memory_limit 24GB for the load alone, everything else unchanged (16 threads, the same sort, one file, the same volume, emptied). The limit was halved so that the growth seen above the limit in the first attempt would fit the machine's memory; the questions were to be asked with the published 48GB. For this the load script takes the load's memory_limit from a variable when one is given (DUCKDB_LOAD_MEMORY_LIMIT, read by trials/hard/load.sh and shown in the environment file); without it the load runs with the published limit. 6,161 s into the sort DuckDB ended the COPY with its own error: \"Out of Memory Error: could not allocate block of size 256.0 KiB (22.3 GiB/22.3 GiB used)\" (22.3 GiB is the 24GB). The kernel killed nothing. By then the temporary files held 4,064,864,407,552 bytes and the sort had read about 69% of the corpus; the worker's resident memory had risen from 24.9 GB to 39.7 GB, about 3.7 GB for each TB of temporary files.",
+  "A reading of the two attempts, an inference from two runs and not a measurement: memory the sort cannot write out grows with what it has already written out, both inside DuckDB's limit (all of the 22.3 GiB by 4.06 TB of temporary files in the second attempt) and outside it (the process's resident memory, which rose 15.2 GB in the first attempt and 14.8 GB in the second from where it stood when the first temporary files appeared). Neither limit left room for both on this machine.",
+  "The environment file holds both attempts' environments, each as the load script wrote it.",
+  "On a larger machine (hard-10b-duckdb.json, which tells its runs one by one) the published setup did not make the table either. DuckDB 2.0.0's default s3_uploader_max_filesize is 80 GB and the adapter does not set it; the table of ten billion rows as the adapter writes it is one file of 508 GB; so the published setup ends at that limit on any machine. A run there with memory_limit 192GB and the default limit ended so, with DuckDB's \"IO Error: S3 upload exceeds the configured maximum file size of 80000000000 bytes\". A run there with every published setting ended sooner, on the end of the S3 token that the adapter takes once, at its worker's start (\"ExpiredToken: The provided token has expired\"): 6 h 27 min after that start, with 76.56 GB of the file uploaded, ten minutes short of the limit at its pace. With the published 48GB the file was written at 5.0 MB/s on that machine, by which its 508 GB would take about 28 hours, longer than any such token lasts; with 192GB the same phase wrote at 33.1 MB/s."
+ ],
+ "queries": [
+  {
+   "id": "H01",
+   "name": "all_rows",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H02",
+   "name": "scattered_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H03",
+   "name": "clustered_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H04",
+   "name": "exact_phrase",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H05",
+   "name": "hot_tenant_scattered",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H06",
+   "name": "archived_hour",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H07",
+   "name": "recent_hour",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H08",
+   "name": "archived_tenant_day",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H09",
+   "name": "recent_tenant_day",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H10",
+   "name": "historical_backfill",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H11",
+   "name": "last_day_phrase",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H12",
+   "name": "long_document_tail",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H13",
+   "name": "absent_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H14",
+   "name": "distinct_tenants",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H15",
+   "name": "top_services",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H16",
+   "name": "latest_25",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  }
+ ]
+}

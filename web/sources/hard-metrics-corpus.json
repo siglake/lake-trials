@@ -1,0 +1,50 @@
+{
+ "what": "What the manifest of the metrics test's sample corpus counts, as gen.py wrote it.",
+ "test": "hard-metrics",
+ "files_sha256": {
+  "trials/hard-metrics/sample/manifest.json": "a16617a269f0cfb597045f1ba905516604e08b3a467d9fbd23f67dc12b9eadf9"
+ },
+ "manifest": {
+  "version": "hard-metrics-v1",
+  "preset": "sample",
+  "span_seconds": 32400,
+  "points": 81810532,
+  "requests": 173277,
+  "uncompressed_otlp_bytes": 26872068971,
+  "by_metric": {
+   "k8s.node.cpu.usage": 161937,
+   "k8s.node.memory.working_set": 161937,
+   "k8s.node.filesystem.usage": 161937,
+   "k8s.node.network.io": 323874,
+   "k8s.node.uptime": 161937,
+   "system.cpu.time": 7497056,
+   "system.disk.io": 647748,
+   "k8s.pod.cpu.usage": 2910314,
+   "k8s.pod.cpu.time": 2910314,
+   "k8s.pod.memory.working_set": 2910314,
+   "k8s.pod.network.io": 5820628,
+   "container.cpu.time": 9428494,
+   "container.memory.working_set": 4714247,
+   "k8s.deployment.pod.desired": 421200,
+   "k8s.deployment.pod.available": 421200,
+   "k8s.container.restart.count": 4714302,
+   "http.server.request.duration": 33468719,
+   "http.server.active_requests": 1915214,
+   "http.client.request.duration": 2387481,
+   "messaging.client.consumed.messages": 671679
+  },
+  "by_kind": {
+   "gauge": 3234188,
+   "sum": 42720144,
+   "histogram": 33468719,
+   "exponential_histogram": 2387481
+  },
+  "series_ever_seen": 218631,
+  "series_alive_in_an_hour": {
+   "least": 119339,
+   "median": 122417,
+   "most": 127436
+  },
+  "generator_sha256": "49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f"
+ }
+}

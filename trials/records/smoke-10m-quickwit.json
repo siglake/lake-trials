@@ -1,0 +1,128 @@
+{
+ "engine": "Quickwit 0.9.3",
+ "rows": 10000000,
+ "asked": 16,
+ "equal": 16,
+ "about": {
+  "image": "quickwit/quickwit@sha256:7c3f5061ea7c00921205c295833f152871d057ec1a9e4c9b1d36131dacc420bd",
+  "version": "v0.9.3",
+  "commit": "15e3429ec22454c6fb2ad2090d14033689c45490",
+  "licence": "Apache-2.0",
+  "harness": "trials/hard/quickwit.sh, one round (one cold request and five warm an operation)",
+  "live_splits": 7
+ },
+ "results": [
+  {
+   "name": "all_rows",
+   "id": "H01",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "scattered_word",
+   "id": "H02",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "clustered_word",
+   "id": "H03",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "exact_phrase",
+   "id": "H04",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "hot_tenant_scattered",
+   "id": "H05",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "archived_hour",
+   "id": "H06",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "recent_hour",
+   "id": "H07",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "archived_tenant_day",
+   "id": "H08",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "recent_tenant_day",
+   "id": "H09",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "historical_backfill",
+   "id": "H10",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "last_day_phrase",
+   "id": "H11",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "long_document_tail",
+   "id": "H12",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "absent_word",
+   "id": "H13",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "distinct_tenants",
+   "id": "H14",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "top_services",
+   "id": "H15",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  },
+  {
+   "name": "latest_25",
+   "id": "H16",
+   "status": "passed",
+   "requests": 6,
+   "answers_equal_to_oracle": 6
+  }
+ ]
+}

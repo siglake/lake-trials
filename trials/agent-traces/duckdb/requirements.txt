@@ -1,0 +1,4 @@
+# DuckDB for the engine run of the agent-trace test: the release named, the wheel for Python 3.12
+# on Linux arm64 by its SHA-256 as PyPI gives it. Install with:  pip install --require-hashes -r requirements.txt
+duckdb==2.0.1 \
+    --hash=sha256:ba06918b64d4061bd9ed722dc10adf66f9a10f96426e2403db93a36f590ba3dc

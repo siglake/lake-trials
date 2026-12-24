@@ -1,0 +1,20 @@
+# The load logs of the two runs on the larger machine that ended by themselves, as the load script wrote them
+# (each line: unix seconds, then the adapter's output), with the bucket's name replaced.
+
+# Run lt10e-10b: every published setting.
+1798025335.263933383 duckdb-parquet: HTTP Error: HTTP PUT error uploading to 's3://<bucket>/runs/lt10e-10b/duckdb/otel_logs/part_000.parquet' (HTTP 400 Bad Request)
+1798025335.264770741 
+1798025335.265565897 ExpiredToken: The provided token has expired.
+1798025335.266363092 
+1798025335.267180853 Bad Request - this can be caused by the S3 region being set incorrectly.
+1798025335.267934718 * Provided region is: "us-west-2"
+1798025335.268668159 
+1798025335.269450095 Additionally, Failed to abort S3 multipart upload: HTTP DELETE error aborting multipart upload for 's3://<bucket>/runs/lt10e-10b/duckdb/otel_logs/part_000.parquet' (HTTP 400 Bad Request)
+1798025335.270189777 
+1798025335.270987000 ExpiredToken: The provided token has expired.
+1798025335.271802556 
+1798025335.272616005 Bad Request - this can be caused by the S3 region being set incorrectly.
+1798025335.273465116 * Provided region is: "us-west-2"
+
+# Run lt10f-10b: memory_limit 192GB for the load, DuckDB's default s3_uploader_max_filesize.
+1798010362.595756798 duckdb-parquet: IO Error: S3 upload exceeds the configured maximum file size of 80000000000 bytes

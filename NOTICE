@@ -1,0 +1,87 @@
+Lake Trials
+
+The licence of this repository's own files has not been stated yet. The licence
+texts under third-party/ are those of the work of others listed below, and
+cover nothing else here.
+
+Work of others in this repository: what it is, where it is, and under what
+licence. trials/NOTICE says more of the two corpora.
+
+1. SearchBench, by SereneDB
+   https://github.com/serenedb/searchbench
+   Copyright 2026 SereneDB GmbH
+   Apache License, Version 2.0: third-party/apache-2.0.txt
+   Its own NOTICE: third-party/searchbench-notice.txt
+
+   What is here was taken from the fork in which Datadog published its runs,
+   https://github.com/quickwit-oss/searchbench
+   at commit 1c980fe76da93132c3010d974e5746df7d276b10:
+
+   - trials/searchbench/patches/ holds five patches to its files. The changes
+     are ours. The lines around them and the lines they replace are
+     SearchBench's.
+   - The texts of its Hippodrome queries, and figures from Datadog's published
+     run runs/hippo-20261105, are in the Hippodrome data files under
+     lake-trials/site/data/ and web/site/data/, and in
+     lake-trials/site/data/published-field.json. We worked out totals, means and
+     costs from those figures.
+   - trials/records/hippodrome-1b-*-round-* are files that SearchBench wrote in
+     runs of ours. trials/records/README.md says what was changed in Quickwit's.
+   - Some requests written by trials/hard/ops.py and trials/hard/shaped.py
+     follow the forms of its adapters' queries.
+
+   Its NOTICE says that it fetches its log corpus from ClickHouse's TextBench.
+   SearchBench itself is not here: trials/searchbench/fetch.sh fetches it.
+
+2. The OpenTelemetry log corpus of ClickHouse's TextBench
+   https://github.com/ClickHouse/TextBench
+   s3://public-pme/text_bench/part_000.parquet, a public bucket
+
+   TextBench's page gives Apache-2.0 for its repository and states no terms for
+   the data.
+
+   Log message bodies of this corpus are in the reference answers
+   trials/hard/shaped/truth-*.json.gz. Times, service names and severities of
+   its rows are in trials/records/hippodrome-1b-quickwit-round-*.results.log.gz.
+   The hard log corpus is made from it, with changes that
+   bench/hippodrome_stress/scale_corpus.md describes.
+
+3. Open-SWE-Traces, by NVIDIA
+   https://huggingface.co/datasets/nvidia/Open-SWE-Traces
+   Creative Commons Attribution 4.0 International (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+
+   Names of models, repositories, tools and agents read from it are in
+   trials/agent-traces/records/, in the truth files and in the records. The trace
+   corpus is made from it, with changes that trials/agent-traces/README.md
+   describes.
+
+4. Unicode Character Database 18.0.0
+   https://www.unicode.org/Public/18.0.0/ucd/
+   Copyright © 1991-2026 Unicode, Inc.
+   Unicode License V3: third-party/unicode-license-v3.txt
+
+   trials/hard/shaped/word_characters.txt is worked out from two of its files,
+   which it names.
+
+5. Fonts, in lake-trials/site/assets/fonts/ and web/site/assets/fonts/
+   SIL Open Font License, Version 1.1, beside the fonts
+
+   - inter.woff2: Copyright 2016 The Inter Project Authors
+     (https://github.com/rsms/inter), inter-license.txt
+   - mono.woff2: Copyright 2020 The JetBrains Mono Project Authors
+     (https://github.com/JetBrains/JetBrainsMono), mono-license.txt
+
+6. OpenTelemetry semantic conventions
+   https://github.com/open-telemetry/semantic-conventions
+   Apache License, Version 2.0: third-party/apache-2.0.txt
+
+   The names, units and attributes of the metrics in trials/hard-metrics/gen.py,
+   the bounds of its explicit histogram and some of its descriptions are from
+   it, as it stood at commit 5f5350e.
+
+The engines and tools that were run are not here either. The scripts fetch
+their published images and packages, each under its own licence.
+
+The names of products and companies belong to their owners. They are used to
+say what was measured.

@@ -1,0 +1,51 @@
+diff --git a/datadog-byoc/client/src/main.rs b/datadog-byoc/client/src/main.rs
+index 229a4ca..ecaa8ff 100644
+--- a/datadog-byoc/client/src/main.rs
++++ b/datadog-byoc/client/src/main.rs
+@@ -1,7 +1,7 @@
+ //! Parquet -> Quickwit ingest API client for SearchBench.
+ //!
+ //! Sends the same documents as `quickwit/ingest.py` (same field renames,
+-//! Timestamp as epoch milliseconds, maps as JSON objects, explicit nulls,
++//! Timestamp as epoch microseconds, maps as JSON objects, explicit nulls,
+ //! 2000-row requests to `/api/v1/<index>/ingest`), but converts with
+ //! `arrow_json` instead of building a Python dict per row: ingest.py tops out
+ //! at ~20k docs/s per process, which caps a load before Quickwit does.
+@@ -131,9 +131,9 @@ fn to_ndjson(batch: &RecordBatch) -> Result<Vec<u8>> {
+         };
+         let col = batch.column(i);
+         if let DataType::Timestamp(_, _) = f.data_type() {
+-            // ingest.py: col.cast(int64) / 1_000_000 -> epoch ms for this ns corpus.
++            // Matched Siglake stored-precision arm: original ns -> epoch microseconds.
+             let ints = arrow_cast::cast(col, &DataType::Int64)?;
+-            let ms: Int64Array = ints.as_primitive::<Int64Type>().unary(|v| v / 1_000_000);
++            let ms: Int64Array = ints.as_primitive::<Int64Type>().unary(|v| v / 1_000);
+             fields.push(Field::new(out, DataType::Int64, true));
+             cols.push(Arc::new(ms));
+         } else {
+diff --git a/datadog-byoc/client/src/tests.rs b/datadog-byoc/client/src/tests.rs
+index 0f2ad04..904a988 100644
+--- a/datadog-byoc/client/src/tests.rs
++++ b/datadog-byoc/client/src/tests.rs
+@@ -116,7 +116,7 @@ fn timestamp_rename_nulls_and_unknown_columns() {
+     ])
+     .unwrap();
+     let actual = String::from_utf8(to_ndjson(&batch).unwrap()).unwrap();
+-    assert_eq!(actual, "{\"Timestamp\":1700000000123,\"Body\":\"hello\\nworld\"}\n{\"Timestamp\":null,\"Body\":null}\n");
++    assert_eq!(actual, "{\"Timestamp\":1700000000123456,\"Body\":\"hello\\nworld\"}\n{\"Timestamp\":null,\"Body\":null}\n");
+ }
+ 
+ #[test]
+diff --git a/datadog-byoc/config/index_config.json b/datadog-byoc/config/index_config.json
+index 6aa6a80..fdf3d19 100644
+--- a/datadog-byoc/config/index_config.json
++++ b/datadog-byoc/config/index_config.json
+@@ -17,7 +17,7 @@
+      "unix_timestamp",
+      "rfc3339"
+     ],
+-    "fast_precision": "milliseconds",
++    "fast_precision": "microseconds",
+     "fast": true,
+     "indexed": false
+    },

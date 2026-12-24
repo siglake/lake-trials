@@ -1,0 +1,175 @@
+# Grafana Tempo 3.1.2 for the agent-trace test: one process (monolithic mode, -target=all, which is
+# the default), its blocks in S3. Read with -config.expand-env=true: tempo.sh gives the three
+# TEMPO_S3_* values. Everything not written here is Tempo's default. Every line that is not a
+# default has its reason beside it; README.md in this directory quotes the documentation for each.
+
+server:
+  # Defaults 30s each. The test ends a request after 60 s by its own clock; with these a request is
+  # not ended sooner by the server it is sent to.
+  http_server_read_timeout: 5m
+  http_server_write_timeout: 5m
+  # Defaults 16 MiB each. In one process too the querier hands what it read to the query frontend
+  # as a gRPC message, and a trace by its id is one message: with the defaults a run over 16 MiB is
+  # answered "500 response larger than the max". 47 of the small tier's 17,810 runs are over 60 MB
+  # and the largest is 186 MB; with these and the querier's limit below any run can be returned.
+  # ("To increase the maximum message size, you can increase the gRPC message size limit in the
+  # server block.")
+  grpc_server_max_recv_msg_size: 1073741824
+  grpc_server_max_send_msg_size: 1073741824
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        http:
+          endpoint: "127.0.0.1:4318"   # the receiver's own default address, written out
+  # Default 2048: "Any key or value that exceeds this limit will be truncated before storing".
+  # A model call's messages are 111 kB at the median and over 1 MB at most, in one attribute.
+  # 0 "would disable this check against attribute size".
+  max_attribute_bytes: 0
+
+live_store:
+  # Default 250 MB: requests wait in Tempo while the traces it holds in memory are more than this,
+  # and it is what sets the pace of a load of this corpus, whose requests are 4 MB each. With the
+  # default Tempo took the first 60,046 spans of the small tier at 25.8 MiB/s of OTLP; with this,
+  # the first 300,043 at 456.6 MiB/s and 22.8 GiB resident at most.
+  max_live_traces_bytes: 4000000000
+  wal:
+    # Default 2m: a span's times move its block's start and end only if they are within this of
+    # the moment it arrives. The corpus's spans are of September 2026 and arrive in December.
+    ingestion_time_range_slack: 8760h
+
+storage:
+  trace:
+    backend: s3
+    s3:
+      bucket: ${TEMPO_S3_BUCKET}
+      prefix: ${TEMPO_S3_PREFIX}
+      endpoint: s3.${TEMPO_S3_REGION}.amazonaws.com
+      region: ${TEMPO_S3_REGION}
+    block:
+      # Default: fourteen attributes of Kubernetes and HTTP that this corpus has none of. These are
+      # what `tempo-cli suggest columns` of the same release printed for blocks of this corpus (the
+      # first 60,046 spans of the small tier, loaded with the default columns and asked nothing),
+      # as it printed them, none added and none taken out: suggest-columns.txt is the command and
+      # all it printed. It is the documentation's way to choose them, by what the blocks hold; the
+      # tool reads the blocks and nothing of what is asked.
+      parquet_dedicated_columns:
+        - scope: span
+          name: gen_ai.input.messages
+          type: string
+          options:
+            - blob
+        - scope: span
+          name: gen_ai.tool.definitions
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.tool.call.result
+          type: string
+          options:
+            - blob
+        - scope: span
+          name: gen_ai.output.messages
+          type: string
+          options:
+            - blob
+        - scope: span
+          name: gen_ai.tool.call.arguments
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.conversation.id
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.tool.call.id
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.agent.name
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.operation.name
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.request.model
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.tool.name
+          type: string
+          options: []
+        - scope: span
+          name: gen_ai.tool.type
+          type: string
+          options: []
+        - scope: span
+          name: agent_traces.input.characters
+          type: int
+          options: []
+        - scope: span
+          name: agent_traces.output.characters
+          type: int
+          options: []
+        - scope: span
+          name: process.exit.code
+          type: int
+          options: []
+        - scope: resource
+          name: service.instance.id
+          type: string
+          options: []
+    wal:
+      path: /var/tempo/wal             # the default, written out as the documentation's examples do
+      ingestion_time_range_slack: 8760h   # as live_store.wal above, for the same reason
+
+# Default 336h, by a block's end time: every block of this corpus would be past it on arrival.
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 8760h
+backend_worker:
+  compaction:
+    block_retention: 8760h
+
+query_frontend:
+  search:
+    # Default 168h. The questions are of the whole corpus: 34 hours on the small tier, 270 on the large.
+    max_duration: 8760h
+  metrics:
+    # Default 24h, for the same reason.
+    max_duration: 8760h
+
+querier:
+  # Defaults 10s and 30s; as server's two timeouts above.
+  trace_by_id:
+    query_timeout: 5m
+  search:
+    query_timeout: 5m
+  # Default 16 MiB; as server's two gRPC limits above ("querier workers can be configured to use a
+  # larger message size limit").
+  frontend_worker:
+    grpc_client_config:
+      max_send_msg_size: 1073741824
+
+overrides:
+  defaults:
+    ingestion:
+      # Defaults 30 MB a second and 30 MB at once, refused beyond with RATE_LIMITED. The test sends
+      # as fast as it is answered on 16 connections; these leave the pace to the server's own
+      # holding back (it answers a request when it has room) and refuse nothing by rate.
+      rate_limit_bytes: 10000000000
+      burst_size_bytes: 10000000000
+    global:
+      # Default 5 MB, "0 disables the size check". A run's spans are 7 MB together at the mean:
+      # every model call carries the conversation so far.
+      max_bytes_per_trace: 0
+
+usage_report:
+  # Default true: "Tempo will report anonymous usage data about the shape of a deployment to
+  # Grafana Labs". Off, as in the documentation's own examples.
+  reporting_enabled: false

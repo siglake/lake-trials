@@ -1,0 +1,18 @@
+AWS_REGION=us-west-2
+MACHINE=m9gd.4xlarge: 16 vCPU, 62 GiB, one NVMe disk
+KERNEL=6.18.65-135.195.amzn2023.aarch64
+DOCKER=25.0.14 (Amazon Linux 2023 package docker-25.0.18-1.amzn2023.0.4), data on the NVMe disk; the container on the host's network
+CLICKHOUSE=26.11.24.18: clickhouse/clickhouse-server:26.11.24.18@sha256:ed6637bcf984284c9f19dd9ca90e4414934eac7fa7ff0549f324603bcb2d1e19 (arm64)
+CLICKHOUSE_LICENCE=Apache License 2.0: LICENSE at the tag v26.11.24.18-stable of the source, SHA-256 af5d33e7f3dbbd25e889d8bdc61c83562c257d20c22386bb04106cd22937341a (the image carries no licence file)
+COLLECTOR=otelcol-contrib 0.167.0: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.167.0/otelcol-contrib_0.167.0_linux_arm64.tar.gz
+COLLECTOR_SHA256=2d5c09d39b8bfb3d5d86c6d5646388ffbd59c08262129e1efa0e24a969ee14ad
+COLLECTOR_LICENCE=Apache License 2.0: LICENSE at the tag v0.167.0 of opentelemetry-collector-releases and of opentelemetry-collector-contrib, SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 (the tarball carries no licence file)
+COLLECTOR_CONFIG=clickhouse/collector-long-spans.yaml (clickhouse/collector.yaml, the exporter's defaults, for the load the record keeps under setup.on_the_exporters_defaults)
+SENDER=siglake 1.0.0 (94a68304130f) of https://github.com/siglake/siglake/releases/download/v1.0.0/siglake-1.0.0-linux-arm64.tar.gz, SHA-256 b0eeecc4619c2b9ada598bdb8dd331f1c8fa725124fa3c3803066deada6e0ed8: siglake loadgen --target 127.0.0.1:4318 --shape traces --payloads /data/tc1/tier/requests.payload --connections 16
+REQUESTS_SHA256=f3f77a0b9ff0e92ef5855869133139ab6b9348dcb62208dcb5ebab3128750a8b
+S3_DISK=https://<bucket>.s3.us-west-2.amazonaws.com/runs/tc1-ch-c/clickhouse/ (clickhouse/storage_s3.xml; support_batch_delete false was added after the load)
+LOAD=OTELCOL=/data/tc1/otel/otelcol-contrib SIGLAKE=/data/tc1/release/siglake COLLECTOR_CONFIG=clickhouse/collector-long-spans.yaml clickhouse/clickhouse_load.sh tc1-ch-c /data/tc1/tier/requests.payload https://<bucket>.s3.us-west-2.amazonaws.com/runs/tc1-ch-c/clickhouse/ /data/tc1/work/c
+QUIET=180
+OLD_PARTS=clickhouse/clickhouse_old_parts.sh tc1-ch-c https://<bucket>.s3.us-west-2.amazonaws.com/runs/tc1-ch-c/clickhouse/ /data/tc1/work/c
+QUESTIONS=python3 questions.py timed --engine clickhouse --url http://127.0.0.1:8123 --parameters tier/parameters.json --truth tier/truth --out work/c/timed --rounds 5 --warm 5 --stop "clickhouse/clickhouse.sh stop tc1-ch-c" --start "clickhouse/clickhouse.sh start tc1-ch-c"
+PYTHON=3.9.25 for questions.py and clickhouse_watch.py

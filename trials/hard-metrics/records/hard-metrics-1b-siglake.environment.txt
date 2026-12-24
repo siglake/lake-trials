@@ -1,0 +1,27 @@
+release=GitHub release v1.0.0 of siglake/siglake, siglake-1.0.0-linux-arm64.tar.gz
+tarball_sha256=b0eeecc4619c2b9ada598bdb8dd331f1c8fa725124fa3c3803066deada6e0ed8 (checked against the release's .sha256)
+siglake --version: siglake 1.0.0 (94a68304130f)
+siglake-query --version: siglake-query 1.0.0 (94a68304130f)
+--- the server while loading: its own defaults, nothing but where the table and its log are and that the table is of metrics
+siglake serve --stats-log <file> --sink s3://<bucket>/runs/hm2-1b-12181906 --wal-dir /data/wal --scratch-dir /data/scratch --shape metrics
+--- the loader, on the same machine
+siglake loadgen --payloads <the corpus's requests in one file> --connections 16 --wait-committed --wait-merged --shape metrics
+--- the reader for the questions: its own defaults
+siglake-query serve --metrics-table hm=s3://<bucket>/runs/hm2-1b-12181906 --listen 127.0.0.1:7280
+--- what the reader said of its limits when it started
+the questions under way may hold 30421 MiB together
+their scans may hold 15210 MiB of the row groups they read, and a row group waits for room; past 50479 MiB held by the reader none is started while another is read
+past 59155 MiB held by the reader a question that asks for more memory is given up
+64 questions are answered at once, and one more is told to come back
+--- environment of the programs
+SIGLAKE_TEST_BUCKET=<bucket>
+SIGLAKE_CATALOG is unset: the table is told by its location
+--- host
+machine=m9gd.4xlarge region=us-west-2 kernel=6.18.65-133.195.amzn2023.aarch64 PRETTY_NAME="Amazon Linux 2023.12.20261217" cpus=16 memory_kb=64614020
+table and corpus in S3 in the same region; the log and scratch on the machine's own NVMe disk
+--- the corpus and the asker
+gen.py sha256 49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f; questions.py sha256 c348e812b02fea0808b7f9e9b0e1f8a64ce5a2e7d4b50b86997df59747ea40dd
+the shards that were loaded were written by gen.py as it was before finish was changed, sha256 61f81e0332b921124d132eecb4ef025118897522c61694b8ff32c81a4325c7ff: the same code makes the points
+the questions were asked by questions.py as it was before record was made to write more, sha256 ccfa30790616bd1a6420721aefc3c10c5af1b7bf0580356a6585da5a27bfb5e9: the same code asks
+Python 3.12.16 duckdb==1.5.5 numpy==2.5.5 opentelemetry-proto==1.46.2 protobuf==7.37.0 pyarrow==25.0.1 zstandard==0.26.0 
+manifest sha256 d587636832b249ca622602d0507fa5383c55a7251b16543759797222dec5ef9d

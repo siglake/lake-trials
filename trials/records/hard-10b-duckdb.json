@@ -1,0 +1,266 @@
+{
+ "source": "siglake-benchmarks trials/hard (run lt10f-10b3, 2026-12-23): the table set up by SearchBench's duckdb adapter at commit 1c980fe with the settings of its published Hippodrome run, loaded with the hard corpus",
+ "protocol": "Each query: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and five warm ones; three rounds. Medians of the 3 cold and of the 15 warm requests.",
+ "engine": "DuckDB 2.0.0 over Parquet",
+ "machine": "m8gd.4xlarge",
+ "rows": 10000000000,
+ "load_machine_changed": {
+  "rule_not_kept": "the table was made on a machine with four times the memory of the test's (the sort's temporary files, 7.15 TB at most, lay on an added volume of 12,000 GiB, as on the test's machine, where the load did not complete: neither machine's own disk holds them)",
+  "load_machine": "r8gd.8xlarge",
+  "load_machine_memory_gib": 256,
+  "load_settings_changed": [
+   "memory_limit 192GB for the load (published: 48GB, with which the questions were asked)",
+   "s3_uploader_max_filesize 800GB for the load (DuckDB's default: 80GB; the published adapter does not set it)"
+  ],
+  "asked_on": "m8gd.4xlarge",
+  "earlier_attempt": "attempt-10b-duckdb-test-machine.json"
+ },
+ "load": {
+  "visible_seconds": 21327.411231040955,
+  "settled_seconds": 21327.411231040955,
+  "quiet_seconds": 0,
+  "wall_seconds": 21327.411231040955,
+  "live_splits": 1,
+  "live_unit": "files",
+  "live_bytes": 508178929036,
+  "physical_bytes_including_history": 508178929036,
+  "s3_objects": 1,
+  "input_files": 1000,
+  "input_bytes": 446052896961,
+  "input": "the corpus's Parquet files as stored (ZSTD inside), read from local disk",
+  "rows_per_second": 468880,
+  "mib_per_second": 19.9,
+  "s3_bytes_after_queries": 508178929036,
+  "s3_objects_after_queries": 1
+ },
+ "setup": {
+  "version": "v2.0.0",
+  "units": {
+   "count": 1,
+   "unit": "files"
+  },
+  "live_bytes": 508178929036,
+  "settings": {
+   "threads": 16,
+   "memory_limit": "48GB",
+   "external_file_cache": "false",
+   "metadata_cache": "true",
+   "sort_by": "ServiceName, Timestamp",
+   "sort_row_group_size": 122880
+  }
+ },
+ "notes": [
+  "Clock: cold_ms and warm_ms run from the sending of a request until the last byte of the answer's rows has been read from the adapter's worker, before the reply is decoded or compared. cold_whole_ms and warm_whole_ms are the same requests timed around the adapter's whole call: after the rows the worker reads DuckDB's HTTP log for the request's GETs and empties it before it sends its last line, and the asker decodes the reply. That held 3.0 ms for all_rows and 133.0 to 286.0 ms for archived_hour, recent_hour and last_day_phrase, 0.5 to 0.8% of the whole call, as the median over an operation's 18 requests.",
+  "Its table was not made by this test's rule, so its load is not ranked. The rule loads the table and asks the questions on one m8gd.4xlarge (16 vCPU, 64 GiB). There the load of ten billion rows did not complete in two attempts: attempt-10b-duckdb-test-machine.json. Here the table was made on one r8gd.8xlarge (32 vCPU, 256 GiB) in the same region, and the questions were then asked of that table on one m8gd.4xlarge with every published setting. load is the larger machine's; machine, setup and every query's figures are the m8gd.4xlarge's.",
+  "The load is the adapter's one COPY statement, as at a billion rows: the corpus's 1,000 Parquet files read from local disk, all ten billion rows sorted by (ServiceName, Timestamp), one Parquet file written to S3, with 16 threads as published (the larger machine has 32 vCPU). Two settings differ from the published ones, for the load alone: memory_limit 192GB (published: 48GB) and s3_uploader_max_filesize 800GB (DuckDB's default is 80GB and the adapter does not set it; the file is 508 GB). The load script takes the first from DUCKDB_LOAD_MEMORY_LIMIT and the adapter takes the second from DUCKDB_SETTINGS; both are in the environment file. As on the test's machine, an EBS gp3 volume of 12,000 GiB (16,000 IOPS, 1,000 MiB/s) was mounted at DuckDB's temporary directory: neither machine's own disk (950 GB there, 1,900 GB here, the corpus on it) holds the sort's temporary files.",
+  "The load's 21,327.4 s (07:56:47 to 13:52:15 UTC on 23 December): reading and sorting until the file's upload began, 5,980 s into the load, with the volume written at 892 MiB/s on average; then 15,347 s of writing the file, 33.1 MB/s of it on average (40 MB/s over its first 80 GB, 29 MB/s over the next 80), with the volume read at 373 MiB/s and written at 474 MiB/s on average and 90% busy. Sampled once in that phase, the worker used 7.9 cores' worth of CPU and 14% of the machine's time was waiting on the disk.",
+  "Memory and temporary files, sampled every ten seconds through the load (hard-10b-duckdb.load-watch.txt.gz): the worker's resident memory stood at 193.8 GB twenty seconds after its start, was above the limit of 192 GB in 1,978 of its 2,130 samples, and rose with the temporary files, about 4 GB for each TB of them, to 224.7 GB at most: 32.7 GB above the limit, on a machine of 265.5 GB. The kernel killed nothing. The temporary files held 7,152,236,466,176 bytes at most (7.15 TB), and still grew while the file was written (they held 6.15 TB twenty minutes into the writing).",
+  "Why the memory limit was raised: with every published setting on the larger machine (run lt10e-10b below) the file was written at 5.0 MB/s (76.56 GB in 4 h 14 min), by which its 508 GB would have taken about 28 hours; with 192GB the same phase wrote at 33.1 MB/s. In that phase the volume was 45% busy with 48GB (read at 85 MiB/s, written at 137 MiB/s) and 90% busy with 192GB.",
+  "Every run on the larger machine, each from nothing on an emptied volume. (1) lt10e-10b, every published setting: ended 6 h 27 min after its worker's start, with 76.56 GB of the file uploaded, on \"ExpiredToken: The provided token has expired\" (next note); its temporary files held 8.49 TB at most and its resident memory reached 85.1 GB. (2) lt10f-10b, memory_limit 192GB for the load and DuckDB's default upload limit: ended 2 h 16 min after its worker's start with DuckDB's \"IO Error: S3 upload exceeds the configured maximum file size of 80000000000 bytes\"; no object was left on S3. (3) lt10f-10b2, the published 48GB with the upload limit raised: stopped by us after 28 minutes, in favour of 192GB, when the pace of (1) was known. (4) lt10f-10b3: this record's. (5) lt10e-10b2, started in case the token of (4) ended before its file: DuckDB wrote the file to the machine's own disk, to be copied to S3 afterwards; stopped when the table of (4) was complete, and nothing of it is in this record. The load logs of (1) and (2) are hard-10b-duckdb.failed-loads.txt.",
+  "The token. The adapter makes its S3 secret once, when its worker starts, from the machine's role, and every part of the file is signed with it. Run (1)'s worker took its token eleven minutes after its machine's launch; S3 accepted its last part 6 h 24 min after the worker's start and refused the next 6 h 27 min after it. This record's load took 5 h 55 min, and its worker took a token that was not new: the machine's role was seen renewed at 11:22:32, 12:17:46 and 13:13:55 UTC, about every 56 minutes, which puts the token's issue at about 07:40 and, by run (1)'s measure, its end ten to twenty-five minutes after the file was complete. That margin is reckoned from those times, not measured. On EC2 with the machine's role, the published adapter cannot write a file that takes longer than its token lasts.",
+  "The questions were asked on one m8gd.4xlarge (64 GiB), the test's machine, started for this once the table was complete, by a worker with every published setting (16 threads, memory_limit 48GB, nothing else): the answers pass from 13:59 UTC, then three rounds by the rule from 14:13 to 15:32 UTC on 23 December. The larger machine was gone by then.",
+  "Four of the sixteen have figures: all_rows, archived_hour, recent_hour and last_day_phrase, each with 18 of 18 answers the oracle's. latest_25 has none: its cold request took 55.2 s and 54.5 s in the first two rounds and its ten warm requests 52.7 to 59.3 s, all twelve answers the oracle's, and its cold request of the third round ran past the rule's 60 s. The other eleven (scattered_word, clustered_word, exact_phrase, hot_tenant_scattered, archived_tenant_day, recent_tenant_day, historical_backfill, long_document_tail, absent_word, distinct_tenants, top_services) ran past 60 s on the cold request of each of the three rounds, and no warm request is asked after a cold one that fails: 3 requests each. Of the 118 requests 84 gave the oracle's answer and 34 were ended at 60 s; none gave another answer.",
+  "trial.sh ends at its answers pass when an answer is not the oracle's within 60 s. Asked once there, five were (all_rows 3.0 s, archived_hour 54.7 s, recent_hour 30.4 s, last_day_phrase 38.8 s, latest_25 56.4 s) and eleven were ended at 60 s; none gave another answer. trial.sh's remaining commands, the timed run and this record, were then run with the same arguments, from a copy of trial.sh without its load and answers lines. No deadline was changed and nothing was asked again until it passed.",
+  "Observed on the asking node, and not offered as the cause of anything above: the network interface's own counters were logged every ten seconds from the worker's start (hard-10b-duckdb.network-counters.txt.gz). During the three rounds 1.96 TB arrived, 417 MB/s on average and 1,178 MB/s over the fastest ten seconds, and bw_in_allowance_exceeded, the count of packets held back or dropped because inbound traffic was over the instance's allowance, rose by 41,784,600, in 296 of the 469 ten-second intervals.",
+  "The environment file holds the load's environment as the load script wrote it on the larger machine and, below it, the asking's as trials/hard/env.sh sets it on the test's machine."
+ ],
+ "queries": [
+  {
+   "id": "H01",
+   "name": "all_rows",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 3142.4,
+   "cold_p95_ms": 3159.6,
+   "warm_ms": 608.0,
+   "warm_p95_ms": 616.5,
+   "cold_whole_ms": 3154.1,
+   "warm_whole_ms": 610.8,
+   "cold_gets": 106,
+   "cold_bytes": 220294299,
+   "warm_gets": 0,
+   "warm_bytes": 0,
+   "warm_cpu_seconds": 0.62,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "H02",
+   "name": "scattered_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H03",
+   "name": "clustered_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H04",
+   "name": "exact_phrase",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H05",
+   "name": "hot_tenant_scattered",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H06",
+   "name": "archived_hour",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 41976.7,
+   "cold_p95_ms": 43574.5,
+   "warm_ms": 38983.2,
+   "warm_p95_ms": 42450.1,
+   "cold_whole_ms": 42187.6,
+   "warm_whole_ms": 39188.6,
+   "cold_gets": 8428,
+   "cold_bytes": 7212207976,
+   "warm_gets": 8322,
+   "warm_bytes": 6991913677,
+   "warm_cpu_seconds": 29.28,
+   "ready_seconds": 0.6
+  },
+  {
+   "id": "H07",
+   "name": "recent_hour",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 29743.3,
+   "cold_p95_ms": 30545.3,
+   "warm_ms": 27580.5,
+   "warm_p95_ms": 29034.4,
+   "cold_whole_ms": 29880.5,
+   "warm_whole_ms": 27714.8,
+   "cold_gets": 5474,
+   "cold_bytes": 4722603306,
+   "warm_gets": 5368,
+   "warm_bytes": 4502309007,
+   "warm_cpu_seconds": 20.65,
+   "ready_seconds": 0.6
+  },
+  {
+   "id": "H08",
+   "name": "archived_tenant_day",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H09",
+   "name": "recent_tenant_day",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H10",
+   "name": "historical_backfill",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H11",
+   "name": "last_day_phrase",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "status": "passed",
+   "cold_ms": 38246.4,
+   "cold_p95_ms": 42238.0,
+   "warm_ms": 35582.8,
+   "warm_p95_ms": 39600.4,
+   "cold_whole_ms": 38532.3,
+   "warm_whole_ms": 35869.3,
+   "cold_gets": 11745,
+   "cold_bytes": 21625908082,
+   "warm_gets": 11639,
+   "warm_bytes": 21405613783,
+   "warm_cpu_seconds": 83.42,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "H12",
+   "name": "long_document_tail",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H13",
+   "name": "absent_word",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H14",
+   "name": "distinct_tenants",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H15",
+   "name": "top_services",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   }
+  },
+  {
+   "id": "H16",
+   "name": "latest_25",
+   "requests": 13,
+   "answers_equal_to_oracle": 12,
+   "status": "timeout",
+   "statuses": {
+    "passed": 12,
+    "timeout": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "source": "siglake-benchmarks trials/hard/loki.sh (run lt10l-12221908, 2026-12-22): Grafana Loki 3.7.11 from its official image, one process with its chunks and its index in S3, configured by trials/hard/loki/loki.yaml, was to be loaded with the hard corpus through its OTLP endpoint; the one attempt did not complete",
+ "protocol": "Each query: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and five warm ones; three rounds. Medians of the 3 cold and of the 15 warm requests.",
+ "engine": "Loki 3.7.11",
+ "machine": "m8gd.4xlarge",
+ "rows": 10000000000,
+ "load": {
+  "completed": false,
+  "status": "did not complete",
+  "attempts": [
+   {
+    "attempt": 1,
+    "run": "lt10l-12221908",
+    "memory_limit": "56 GiB for the container and GOMEMLIMIT=50GiB inside it",
+    "memory_limit_is": "the settings of the record at a billion rows (trials/hard/loki.sh)",
+    "load_script_started_utc": "2026-12-22T19:08:06Z",
+    "sending_started_utc": "2026-12-22T19:08:24Z",
+    "ended_utc": "2026-12-23T07:09:31Z",
+    "seconds_into_sending": 43267,
+    "ended_by": "Loki's reply 503 to one request of 2,000 rows, after 1,955,398 requests answered 204 (3,875,389,602 of the 10,000,000,000 rows taken); the sender sends each request once and stops at the first reply that is not 2xx, since Loki may have taken part of such a request and a resend could store rows twice",
+    "ended_in_its_own_words": "rpc error: code = DeadlineExceeded desc = context deadline exceeded",
+    "rows_taken": 3875389602,
+    "requests_answered_204": 1955398,
+    "requests_answered_503": 1,
+    "otlp_bytes_taken": 3188501814890,
+    "otlp_bytes_sent_zstd": 270111021737,
+    "connections": 16,
+    "sender_rows_per_second": 89569,
+    "sender_otlp_mib_per_second": 70.3,
+    "sender_rows_per_second_by_quarter_billion_rows": [
+     157075,
+     157065,
+     151323,
+     138712,
+     138712,
+     141060,
+     115586,
+     112466,
+     109443,
+     89385,
+     78385,
+     73514,
+     57194,
+     53556,
+     50308
+    ],
+    "sender_rows_per_second_over_last_ten_minutes": 39198,
+    "slowest_answered_request_seconds": 5.3,
+    "loki_lines_received": 3875391602,
+    "loki_discarded_samples": 0,
+    "loki_streams_created": 37225,
+    "loki_streams_removed": 2668,
+    "loki_streams_open_at_end": 34585,
+    "loki_ingester_append_timeouts": 1,
+    "loki_ingester_appends": 1955399,
+    "loki_rate_store_refresh_failures": 9,
+    "loki_chunks_stored": 1845342,
+    "loki_chunks_in_memory_70_s_after": 34557,
+    "resident_memory_gb_from_1445_million_rows": [
+     50.6,
+     53.4
+    ],
+    "heap_gb_from_1445_million_rows": [
+     39.0,
+     49.5
+    ],
+    "container_after": "running: not restarted, not killed (Docker: status running, OOMKilled false, RestartCount 0)",
+    "s3_objects_under_prefix_after": 1844682,
+    "s3_bytes_under_prefix_after": 402622767204,
+    "s3_listed_utc": "2026-12-23T07:10:40Z to 07:16:42Z, while Loki went on flushing chunks"
+   }
+  ],
+  "input_files": 1000,
+  "input_bytes": 446052896961,
+  "input": "the corpus's rows as OTLP requests (the payload file Siglake's loads are sent: at most 2,000 records a request, zstd), in arrival order through /otlp/v1/logs"
+ },
+ "setup": {
+  "version": "3.7.11",
+  "revision": "56f8c86a",
+  "go": "",
+  "image_pulled": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+  "image": "sha256:18be9791980564896c3f5b4e934004ee96727991d4bef38e99436fdb997b54ce",
+  "memory_limit": 60129542144,
+  "licence": "AGPL-3.0-only"
+ },
+ "notes": [
+  "The load did not complete, so there is no table and nothing was asked: none of the sixteen operations, and none of the forty-one shaped questions. No rate of a finished load and no stored size can be given.",
+  "The load is the billion's in every setting: the same image by digest (grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e), the same loki.yaml once comments are set aside (attempt-10b-loki-time-sharding.loki.yaml: late records taken by time sharding in buckets of a week, max_chunk_age 336h), a container with 56 GiB of the machine's 61 and GOMEMLIMIT=50GiB, and the payload Siglake's own loads are sent (the corpus's 1,000 files as 5,045,670 OTLP requests of at most 2,000 records, zstd, 8,227,722,152,510 bytes of OTLP when unpacked), every request POSTed once to /otlp/v1/logs over 16 connections in the file's order by trials/hard/loki_send.py, on the engine's own machine.",
+  "How it ended: 43,267 s after the sending began (2026-12-22T19:08:24Z to 2026-12-23T07:09:31Z), with 1,955,398 requests answered 204 and 3,875,389,602 rows taken, one request of 2,000 rows was answered 503 with the body \"rpc error: code = DeadlineExceeded desc = context deadline exceeded\". The sender retries nothing and stops at the first reply that is not 2xx: Loki may have taken part of such a request, so sending it again could store rows twice. Loki's own count of lines received is 3,875,391,602, the refused request's among them, and of discarded records 0.",
+  "Loki itself did not end: its container was still running afterwards, not restarted and not killed by the kernel or by Docker, with 34,557 chunks in memory 70 s later (attempt-10b-loki-time-sharding.metrics-after-failure.txt.gz is its /metrics then). Its log holds 9 lines at level error in the whole run: one in its first second (\"error getting ingester clients\", the ring still empty) and 8 between 01:41 and 06:44 UTC on 23 December, each \"unable to get stream rates from ingester\" with \"rpc error: code = DeadlineExceeded desc = context deadline exceeded\" (at 01:41, 02:58, 03:28, 03:41, 04:17, 06:40, 06:40, 06:44): the same deadline on a call of its own, for five hours before a push met it. There is no line at level error at the second of the refused request. Loki's counters say the same: loki_distributor_ingester_append_timeouts_total is 1 of 1,955,399 appends, and loki_rate_store_refresh_failures_total 9, the 9 lines above.",
+  "The rate fell as the load went. The sender's rate over each quarter billion rows, from the first: 157,075, 157,065, 151,323, 138,712, 138,712, 141,060, 115,586, 112,466, 109,443, 89,385, 78,385, 73,514, 57,194, 53,556, 50,308 rows/s; 39,198 rows/s over its last ten minutes; 89,569 rows/s (70.3 MiB/s of OTLP) over the whole of it.",
+  "Streams and memory. Ten billion rows over the corpus's ninety days are 111 million rows a day, and the load took 71, 92, 114, 160, 244 minutes to pass the corpus's first five weeks (the first is of six days). Each week's streams stayed open when the next began: the count of open streams rose by about 5,100 as each week began and by about 1,000 a day's rows later, and few went idle (37,225 streams created in all, 2,668 removed). Open streams after each rise, with the rows sent by then: 5,159 at 0.01 billion; 10,309 at 0.67 billion; 11,339 at 0.78 billion; 16,464 at 1.45 billion; 17,489 at 1.56 billion; 22,599 at 2.22 billion; 23,625 at 2.34 billion; 28,720 at 3.00 billion; 29,737 at 3.11 billion; 34,736 at 3.78 billion. From the 1,445th million row to the end the process's resident memory was 50.6 to 53.4 GB (the container's limit of 56 GiB is 60.1 GB) and its heap 39.0 to 49.5 GB, with GOMEMLIMIT at 53.7 GB. attempt-10b-loki-time-sharding.load-watch.txt has a line a minute.",
+  "A reckoning, not a measurement: 6,124,610,398 rows were left. At the last ten minutes' 39,198 rows/s, had the rate stopped falling there and had no request been refused, the sending alone would have gone on for 43 more hours, with 61% of the rows still to come.",
+  "What the attempt left under the run's prefix in S3: 1,844,682 objects of 402,622,767,204 bytes when listed in the six minutes after the sending ended (Loki's count of chunks stored: 1,845,342). They are part of a table and were not asked anything.",
+  "One machine, nothing added to it: the payload (697,247,366,772 bytes), Loki's write-ahead log (up to 83 GiB during the load) and its other directories were on the machine's own disk, which stood at 76 to 84% full.",
+  "This record is of the first of the two ways with late records that the billion's record describes, the one that record ran.",
+  "The environment file, loki.yaml, the sender's log and the minute samples are beside this record as they are beside the billion's."
+ ],
+ "queries": [
+  {
+   "id": "H01",
+   "name": "all_rows",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H02",
+   "name": "scattered_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H03",
+   "name": "clustered_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H04",
+   "name": "exact_phrase",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H05",
+   "name": "hot_tenant_scattered",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H06",
+   "name": "archived_hour",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H07",
+   "name": "recent_hour",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H08",
+   "name": "archived_tenant_day",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H09",
+   "name": "recent_tenant_day",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H10",
+   "name": "historical_backfill",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H11",
+   "name": "last_day_phrase",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H12",
+   "name": "long_document_tail",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H13",
+   "name": "absent_word",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H14",
+   "name": "distinct_tenants",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H15",
+   "name": "top_services",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  },
+  {
+   "id": "H16",
+   "name": "latest_25",
+   "status": "not_asked",
+   "reason": "no table: the load did not complete"
+  }
+ ]
+}

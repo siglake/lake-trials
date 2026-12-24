@@ -1,0 +1,56 @@
+For open-source Quickwit 0.9.3 in the Quickwit adapter, two changes.
+- 0.9.3 has no `docs_clustering` setting in its node configuration and does not
+  start with one: the section is taken out of the S3 node configuration. The
+  adapter's own words on it: it changes the order of documents in a fresh split
+  and no answer.
+- The adapter names every result "Datadog BYOC", whichever image it ran.
+  QW_ENGINE_NAME gives the results the name of what ran; unset, nothing changes.
+
+diff --git a/datadog-byoc/benchmark.sh b/datadog-byoc/benchmark.sh
+index 8874c25..2c1a591 100755
+--- a/datadog-byoc/benchmark.sh
++++ b/datadog-byoc/benchmark.sh
+@@ -2,8 +2,10 @@
+ # Quickwit entrypoint: ES-compatible DSL posted to /api/v1/_elastic/<index>/_search
+ set -e
+ cd "$(dirname "$0")"
+-export ENGINE_NAME="Datadog BYOC"
+-export ENGINE_TAGS='["Rust","Tantivy","REST","ES-compatible","Quickwit fork"]'
++# QW_ENGINE_NAME names the engine in the result files when QW_IMAGE is another image than this adapter's own.
++export ENGINE_NAME="${QW_ENGINE_NAME:-Datadog BYOC}"
++if [[ -n "${QW_ENGINE_NAME:-}" ]]; then export ENGINE_TAGS='["Rust","Tantivy","REST","ES-compatible"]'
++else export ENGINE_TAGS='["Rust","Tantivy","REST","ES-compatible","Quickwit fork"]'; fi
+ export SEARCHBENCH_QUERIES="${SEARCHBENCH_QUERIES:-queries.dsl}"
+ # Process-wide indexing mode, exported here so the driver, ./start, ./load and the
+ # run's recorded environment all see the same value (default true; see config/dataset-defaults.sh).
+diff --git a/datadog-byoc/config/quickwit_s3.yaml b/datadog-byoc/config/quickwit_s3.yaml
+index d096276..9891e4c 100644
+--- a/datadog-byoc/config/quickwit_s3.yaml
++++ b/datadog-byoc/config/quickwit_s3.yaml
+@@ -33,26 +33,3 @@ searcher:
+   partial_request_cache_capacity: 0
+   predicate_cache_capacity: 0
+   request_timeout_secs: 300
+-
+-# Document clustering (Quickwit main; experimental, node-level, fresh splits only).
+-# The Datadog logs policy mapped onto this OTel corpus:
+-#   structure -> structure     (key set; LogAttributes/ResourceAttributes vary)
+-#   source    -> ServiceName   (17 values)
+-#   status    -> SeverityText  (6 values)
+-#   message   -> Body, tokenized (token-type pattern, not literal values)
+-# Each fresh split is reordered hierarchically in that order, largest groups
+-# first; merges preserve it. It only changes doc order, so query results are
+-# unaffected (verified by the smoke diff). Disable with QW_DISABLE_DOCS_CLUSTERING=true
+-# (./start maps QW_CLUSTERING=off to it) to measure the unclustered baseline.
+-docs_clustering:
+-  - fingerprint:
+-      - kind: structure
+-  - fingerprint:
+-      - kind: raw
+-        path: ServiceName
+-  - fingerprint:
+-      - kind: raw
+-        path: SeverityText
+-  - fingerprint:
+-      - kind: tokenized
+-        path: Body

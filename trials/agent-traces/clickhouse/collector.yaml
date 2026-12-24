@@ -1,0 +1,26 @@
+# The OpenTelemetry Collector between the sender and ClickHouse: OTLP over HTTP in, the ClickHouse
+# exporter out, and nothing between them, as the exporter's README has it since batching moved into
+# the exporter's sending queue.
+#
+# Every setting of the exporter that is not written here is its default (v0.167.0): no time-to-live,
+# lz4 on the wire, asynchronous inserts, 5 s for an attempt, a sending queue of 1,000 requests read
+# by 10 consumers and batched to at least 8,192 spans or 200 ms, and failed batches tried again for
+# up to 300 s. The two that are written:
+#   database       the README's example names `otel`;
+#   create_schema  ${env:CREATE_SCHEMA}: true once, for the exporter to make its tables, then false
+#                  for the load, after the tables were made again on the S3 disk (clickhouse_load.sh).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+exporters:
+  clickhouse:
+    endpoint: tcp://127.0.0.1:9000?dial_timeout=10s
+    database: otel
+    create_schema: ${env:CREATE_SCHEMA}
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [clickhouse]

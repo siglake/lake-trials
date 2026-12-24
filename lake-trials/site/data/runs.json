@@ -1,0 +1,63 @@
+{
+  "tests": [
+    {
+      "id": "hippodrome-1b",
+      "label": "Hippodrome",
+      "rows": 1000000000,
+      "unit": "query",
+      "questions": 57,
+      "release": "1.0.1",
+      "measured": "20 December, release 1.0.1",
+      "data": "data/hippodrome-1b-59ab783432c10860.json",
+      "csv": "data/hippodrome-1b-d8967088874bde4c.csv"
+    },
+    {
+      "id": "hard-1b",
+      "label": "Hard corpus",
+      "rows": 1000000000,
+      "unit": "operation",
+      "questions": 16,
+      "release": "1.0.1",
+      "measured": "20 December, release 1.0.1",
+      "data": "data/hard-1b-377f4a33de3c99c7.json",
+      "csv": "data/hard-1b-eeb4487bcd7edb21.csv",
+      "sets": [
+        {
+          "id": "operations",
+          "unit": "operation",
+          "questions": 16
+        },
+        {
+          "id": "shaped",
+          "unit": "query",
+          "questions": 41,
+          "csv": "data/hard-1b-shaped-519675ee306b6ad0.csv"
+        }
+      ]
+    },
+    {
+      "id": "hard-10b",
+      "label": "Hard corpus",
+      "rows": 10000000000,
+      "unit": "operation",
+      "questions": 16,
+      "release": "1.0.1",
+      "measured": "20 December, release 1.0.1",
+      "data": "data/hard-10b-e7c9eaf344b8977e.json",
+      "csv": "data/hard-10b-2d483c77a14558a0.csv",
+      "sets": [
+        {
+          "id": "operations",
+          "unit": "operation",
+          "questions": 16
+        },
+        {
+          "id": "shaped",
+          "unit": "query",
+          "questions": 41,
+          "csv": "data/hard-10b-shaped-3ca44003a8cc1288.csv"
+        }
+      ]
+    }
+  ]
+}

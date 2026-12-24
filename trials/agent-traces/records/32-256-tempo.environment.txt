@@ -1,0 +1,16 @@
+AWS_REGION=us-west-2
+MACHINE=m9gd.4xlarge: 16 vCPU, 62 GiB, one NVMe disk
+KERNEL=6.18.65-135.195.amzn2023.aarch64
+DOCKER=25.0.14 (Amazon Linux 2023 package docker-25.0.18-1.amzn2023.0.4), data on the NVMe disk; the container on the host's network
+TEMPO=3.1.2 (tag v3.1.2, commit 91520114b, published 2026-12-10): grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731 from Docker Hub (arm64 image sha256:89a68dff5668bf121531b0f6af3a5c55e5c3ebb6173ac366434709094cbe538d), -target=all
+TEMPO_LICENCE=AGPL-3.0-only: LICENSE at the tag v3.1.2 of github.com/grafana/tempo, SHA-256 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0, and LICENSING.md beside it
+TEMPO_CONFIG=tempo/tempo.yaml, read with -config.expand-env=true
+TEMPO_CLI=grafana/tempo-cli:3.1.2@sha256:900b98a247a8fa7792aef8e2accb41132f5e0ec714ef15492184212c6e3c3327 from Docker Hub, for tempo/suggest-columns.txt and nothing else
+SENDER=siglake 1.0.0 (94a68304130f) of https://github.com/siglake/siglake/releases/download/v1.0.0/siglake-1.0.0-linux-arm64.tar.gz, SHA-256 b0eeecc4619c2b9ada598bdb8dd331f1c8fa725124fa3c3803066deada6e0ed8: siglake loadgen --target 127.0.0.1:4318 --shape traces --payloads /data/tp1/tier32/requests.payload --connections 16
+REQUESTS_SHA256=390a9be39b54b6c15ba630e4ade3e34bb83c2e6958d82acad7523aed8bceff30
+STORE=s3://<bucket>/runs/tp1-32-256/tempo
+LOAD=SIGLAKE=/data/tp1/release/siglake tempo/tempo_load.sh tp1-32-256 /data/tp1/tier32/requests.payload s3://<bucket>/runs/tp1-32-256/tempo /data/tp1/work/32 /data/tp1/tier32/parameters.json
+QUIET=720
+QUESTIONS=python3 questions.py timed --engine tempo --url http://127.0.0.1:3200 --parameters /data/tp1/tier32/parameters.json --truth /data/tp1/tier32/truth --out /data/tp1/work/32/timed --rounds 3 --warm 5 --stop "tempo/tempo.sh stop tp1-32-256" --start "tempo/tempo.sh start tp1-32-256 /data/tp1/work/32/tempo.pid" --pid-file /data/tp1/work/32/tempo.pid
+NEAREST=python3 questions.py ask --engine tempo --nearest --url http://127.0.0.1:3200 --parameters /data/tp1/tier32/parameters.json --out /data/tp1/work/32/nearest.jsonl --rounds 3 --restart "stop, the page cache dropped, start" --timeout 300
+PYTHON=3.9.25 for questions.py, tempo_watch.py and tempo_loaded.py

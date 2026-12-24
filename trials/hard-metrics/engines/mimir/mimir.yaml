@@ -1,0 +1,75 @@
+# Grafana Mimir 3.2.7 as one process (its default target, `all`).
+#
+# The shape is the monolith of Mimir's "Get started with Grafana Mimir"
+# (demo.yaml: one tenant, the rings in memberlist, one copy of everything),
+# with the blocks on S3 as "Configure Grafana Mimir object storage backend"
+# gives it. run.sh starts it with -config.expand-env=true, which puts the
+# MM_* of its environment in the places below. NOTES.md says of every setting
+# here that is not Mimir's default why it is set.
+multitenancy_enabled: false
+
+usage_stats:
+  enabled: false
+
+server:
+  http_listen_port: 9009
+  grpc_server_max_recv_msg_size: 268435456
+
+ingester_client:
+  grpc_client_config:
+    max_send_msg_size: 268435456
+
+common:
+  storage:
+    backend: ${MM_BACKEND}
+    s3:
+      endpoint: s3.${MM_S3_REGION}.amazonaws.com
+      region: ${MM_S3_REGION}
+
+blocks_storage:
+  storage_prefix: ${MM_PREFIX}
+  s3:
+    bucket_name: ${MM_S3_BUCKET}
+  filesystem:
+    dir: /mimir/blocks
+  tsdb:
+    dir: /mimir/tsdb
+  bucket_store:
+    sync_dir: /mimir/tsdb-sync
+
+compactor:
+  data_dir: /mimir/compactor
+  sharding_ring:
+    kvstore:
+      store: memberlist
+
+distributor:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+
+ingester:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+    replication_factor: 1
+
+ruler_storage:
+  backend: filesystem
+  filesystem:
+    dir: /mimir/rules
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+
+limits:
+  max_global_series_per_user: 0
+  ingestion_rate: 1000000000
+  ingestion_burst_size: 1000000000
+  out_of_order_time_window: 1h
+  otel_native_delta_ingestion: true
+  enabled_promql_extended_range_selectors: anchored
+  promote_otel_resource_attributes: "cloud.availability_zone,container.image.name,container.image.tags,host.name,host.type,k8s.cluster.name,k8s.container.name,k8s.cronjob.name,k8s.daemonset.name,k8s.deployment.name,k8s.deployment.uid,k8s.job.name,k8s.namespace.name,k8s.node.name,k8s.node.uid,k8s.pod.name,k8s.pod.uid,os.type,service.instance.id,service.name,service.namespace,service.version,telemetry.sdk.language,telemetry.sdk.name,telemetry.sdk.version"

@@ -1,0 +1,496 @@
+{
+ "what": "The agent-trace test's questions as its questions.py holds them. A name in braces stands for a value picked from the corpus.",
+ "test": "agent-traces",
+ "files_sha256": {
+  "trials/agent-traces/questions.py": "ae0675212395e1652ae6889e71b53a0e74fa0683e8bfb193cbd963c143e0e8e3"
+ },
+ "questions": [
+  {
+   "id": "A01",
+   "name": "trace_outline",
+   "family": "a trace by its id",
+   "description": "Every span of one run, as a waterfall draws it",
+   "forms": {
+    "siglake": {
+     "text": "select encode(span_id, 'hex') as span_id, encode(parent_span_id, 'hex') as parent_span_id, span_name, timestamp_ns, duration_ns, status_code from traces where trace_id = X'{trace}' order by timestamp_ns, span_id"
+    },
+    "duckdb": {
+     "text": "select span_id, parent_span_id, name as span_name, start_us * 1000 as timestamp_ns, (end_us - start_us) * 1000 as duration_ns, status_code from spans where trace_id = '{trace}' order by start_us, span_id"
+    },
+    "clickhouse": {
+     "text": "with '{trace}' as wanted, (select min(Start) from otel_traces_trace_id_ts where TraceId = wanted) as first_second, (select max(End) + 1 from otel_traces_trace_id_ts where TraceId = wanted) as last_second select SpanId as span_id, ParentSpanId as parent_span_id, SpanName as span_name, toUnixTimestamp64Nano(Timestamp) as timestamp_ns, Duration as duration_ns, multiIf(StatusCode = 'Error', 2, StatusCode = 'Ok', 1, 0) as status_code from otel_traces where TraceId = wanted and Timestamp >= first_second and Timestamp <= last_second order by Timestamp, SpanId"
+    },
+    "duckdb-store": {
+     "text": "select SpanId as span_id, ParentSpanId as parent_span_id, SpanName as span_name, epoch_ns(Timestamp) as timestamp_ns, Duration as duration_ns, case StatusCode when 'Error' then 2 when 'Ok' then 1 else 0 end as status_code from traces where TraceId = '{trace}' order by Timestamp, SpanId"
+    },
+    "tempo": {
+     "text": "GET /api/v2/traces/{trace}",
+     "note": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order."
+    }
+   }
+  },
+  {
+   "id": "A02",
+   "name": "trace_whole",
+   "family": "a trace by its id",
+   "description": "Every span of one run with all it carries",
+   "forms": {
+    "siglake": {
+     "text": "select encode(span_id, 'hex') as span_id, span_name, span_attributes, span_attributes_int from traces where trace_id = X'{trace}' order by timestamp_ns, span_id"
+    },
+    "duckdb": {
+     "text": "select span_id, name as span_name, input_messages, output_messages, tool_definitions, tool_arguments, tool_result, input_characters from spans where trace_id = '{trace}' order by start_us, span_id"
+    },
+    "clickhouse": {
+     "text": "with '{trace}' as wanted, (select min(Start) from otel_traces_trace_id_ts where TraceId = wanted) as first_second, (select max(End) + 1 from otel_traces_trace_id_ts where TraceId = wanted) as last_second select SpanId as span_id, SpanName as span_name, SpanAttributes from otel_traces where TraceId = wanted and Timestamp >= first_second and Timestamp <= last_second order by Timestamp, SpanId"
+    },
+    "duckdb-store": {
+     "text": "select SpanId as span_id, SpanName as span_name, SpanAttributes from traces where TraceId = '{trace}' order by Timestamp, SpanId"
+    },
+    "tempo": {
+     "text": "GET /api/v2/traces/{trace}",
+     "note": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order."
+    }
+   }
+  },
+  {
+   "id": "A03",
+   "name": "trace_whole_long",
+   "family": "a trace by its id",
+   "description": "The same of a long run: the one at the 99th percentile of spans",
+   "forms": {
+    "siglake": {
+     "text": "select encode(span_id, 'hex') as span_id, span_name, span_attributes, span_attributes_int from traces where trace_id = X'{long_trace}' order by timestamp_ns, span_id"
+    },
+    "duckdb": {
+     "text": "select span_id, name as span_name, input_messages, output_messages, tool_definitions, tool_arguments, tool_result, input_characters from spans where trace_id = '{long_trace}' order by start_us, span_id"
+    },
+    "clickhouse": {
+     "text": "with '{long_trace}' as wanted, (select min(Start) from otel_traces_trace_id_ts where TraceId = wanted) as first_second, (select max(End) + 1 from otel_traces_trace_id_ts where TraceId = wanted) as last_second select SpanId as span_id, SpanName as span_name, SpanAttributes from otel_traces where TraceId = wanted and Timestamp >= first_second and Timestamp <= last_second order by Timestamp, SpanId"
+    },
+    "duckdb-store": {
+     "text": "select SpanId as span_id, SpanName as span_name, SpanAttributes from traces where TraceId = '{long_trace}' order by Timestamp, SpanId"
+    },
+    "tempo": {
+     "text": "GET /api/v2/traces/{long_trace}",
+     "note": "The reply is the run's spans, grouped by resource and scope; the adapter picks the truth's fields out of each and puts the spans in the truth's order."
+    }
+   }
+  },
+  {
+   "id": "A04",
+   "name": "final_output",
+   "family": "a trace by its id",
+   "description": "What the last model call of one run answered",
+   "forms": {
+    "siglake": {
+     "text": "select encode(span_id, 'hex') as span_id, span_attributes['gen_ai.output.messages'] as output_messages from traces where trace_id = X'{trace}' and span_attributes['gen_ai.operation.name'] = 'chat' order by timestamp_ns desc limit 1"
+    },
+    "duckdb": {
+     "text": "select span_id, output_messages from spans where trace_id = '{trace}' and operation = 'chat' order by start_us desc limit 1"
+    },
+    "clickhouse": {
+     "text": "with '{trace}' as wanted, (select min(Start) from otel_traces_trace_id_ts where TraceId = wanted) as first_second, (select max(End) + 1 from otel_traces_trace_id_ts where TraceId = wanted) as last_second select SpanId as span_id, SpanAttributes['gen_ai.output.messages'] as output_messages from otel_traces where TraceId = wanted and Timestamp >= first_second and Timestamp <= last_second and has(SpanAttributeItems, 'gen_ai.operation.name=chat') order by Timestamp desc limit 1"
+    },
+    "duckdb-store": {
+     "text": "select SpanId as span_id, SpanAttributes['gen_ai.output.messages'] as output_messages from traces where TraceId = '{trace}' and SpanAttributes['gen_ai.operation.name'] = 'chat' order by Timestamp desc limit 1"
+    },
+    "tempo": {
+     "cannot_be_said": "Cannot be said in TraceQL: it has no order among the spans of a trace and nothing that keeps the last of them. A trace by its id returns every span, and with `q` every model call (\"A single TraceQL spanset filter [...] that returns only the matching spans\"); taking the last would be the asker's work. The text itself comes back with trace_whole.",
+     "note": "The nearest thing that can be said. The run by its id with a filter (`q`), which returns its model calls and no other span, each with what it answered and when it began. It lacks the choosing of the last."
+    }
+   },
+   "first_rows": 1
+  },
+  {
+   "id": "A05",
+   "name": "latest_for_repository",
+   "family": "the latest runs",
+   "description": "The twenty latest runs on one repository",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, timestamp_ns, duration_ns, span_attributes['gen_ai.request.model'] as model, span_attributes_int['swe.resolved'] as resolved from traces where span_attributes['gen_ai.operation.name'] = 'invoke_agent' and span_attributes['swe.repository'] = '{repository}' order by timestamp_ns desc, trace_id limit 20"
+    },
+    "duckdb": {
+     "text": "select trace_id, start_us * 1000 as timestamp_ns, (end_us - start_us) * 1000 as duration_ns, model, resolved from spans where operation = 'invoke_agent' and repository = '{repository}' order by start_us desc, trace_id limit 20"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, toUnixTimestamp64Nano(Timestamp) as timestamp_ns, Duration as duration_ns, SpanAttributes['gen_ai.request.model'] as model, toInt64OrNull(SpanAttributes['swe.resolved']) as resolved from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=invoke_agent') and has(SpanAttributeItems, 'swe.repository={repository}') order by Timestamp desc, TraceId limit 20"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, epoch_ns(Timestamp) as timestamp_ns, Duration as duration_ns, SpanAttributes['gen_ai.request.model'] as model, cast(SpanAttributes['swe.resolved'] as bigint) as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' and SpanAttributes['swe.repository'] = '{repository}' order by Timestamp desc, TraceId limit 20"
+    },
+    "tempo": {
+     "text": "GET /api/search\n  q = { span.gen_ai.operation.name = \"invoke_agent\" && span.swe.repository = \"{repository}\" } | select(span.gen_ai.request.model, span.swe.resolved) with (most_recent=true)\n  limit = 20\n  start = {start}, end = {end}",
+     "note": "One search, as it is. `with (most_recent=true)` is the hint of the documentation's section \"Retrieve most recent results (experimental)\"; the adapter picks the fields out of the reply and changes nothing. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   },
+   "first_rows": 20
+  },
+  {
+   "id": "A06",
+   "name": "latest_for_model",
+   "family": "the latest runs",
+   "description": "The twenty latest runs of one model",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, timestamp_ns, service_name, span_attributes['swe.repository'] as repository, span_attributes_int['swe.resolved'] as resolved from traces where span_attributes['gen_ai.operation.name'] = 'invoke_agent' and span_attributes['gen_ai.request.model'] = '{model}' order by timestamp_ns desc, trace_id limit 20"
+    },
+    "duckdb": {
+     "text": "select trace_id, start_us * 1000 as timestamp_ns, service_name, repository, resolved from spans where operation = 'invoke_agent' and model = '{model}' order by start_us desc, trace_id limit 20"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, toUnixTimestamp64Nano(Timestamp) as timestamp_ns, ServiceName as service_name, SpanAttributes['swe.repository'] as repository, toInt64OrNull(SpanAttributes['swe.resolved']) as resolved from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=invoke_agent') and has(SpanAttributeItems, 'gen_ai.request.model={model}') order by Timestamp desc, TraceId limit 20"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, epoch_ns(Timestamp) as timestamp_ns, ServiceName as service_name, SpanAttributes['swe.repository'] as repository, cast(SpanAttributes['swe.resolved'] as bigint) as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' and SpanAttributes['gen_ai.request.model'] = '{model}' order by Timestamp desc, TraceId limit 20"
+    },
+    "tempo": {
+     "text": "GET /api/search\n  q = { span.gen_ai.operation.name = \"invoke_agent\" && span.gen_ai.request.model = \"{model}\" } | select(resource.service.name, span.swe.repository, span.swe.resolved) with (most_recent=true)\n  limit = 20\n  start = {start}, end = {end}",
+     "note": "One search, as it is. `with (most_recent=true)` is the hint of the documentation's section \"Retrieve most recent results (experimental)\"; the adapter picks the fields out of the reply and changes nothing. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   },
+   "first_rows": 20
+  },
+  {
+   "id": "A07",
+   "name": "calls_by_tool",
+   "family": "counts and groupings",
+   "description": "Tool calls by tool",
+   "forms": {
+    "siglake": {
+     "text": "select span_attributes['gen_ai.tool.name'] as tool, count(*) as calls from traces where span_attributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "duckdb": {
+     "text": "select tool_name as tool, count(*) as calls from spans where operation = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "clickhouse": {
+     "text": "select SpanAttributes['gen_ai.tool.name'] as tool, count() as calls from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=execute_tool') group by tool order by calls desc, tool"
+    },
+    "duckdb-store": {
+     "text": "select SpanAttributes['gen_ai.tool.name'] as tool, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"execute_tool\" } | count_over_time() by (span.gen_ai.tool.name)\n  start = {start}, end = {end}",
+     "note": "The reply names its rows in no order, and the adapter puts them in the truth's. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   }
+  },
+  {
+   "id": "A08",
+   "name": "failures_by_tool",
+   "family": "counts and groupings",
+   "description": "Failed tool calls by tool, beside all its calls",
+   "forms": {
+    "siglake": {
+     "text": "select span_attributes['gen_ai.tool.name'] as tool, count(*) filter (where status_code = 2) as failed, count(*) as calls from traces where span_attributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "duckdb": {
+     "text": "select tool_name as tool, count(*) filter (where status_code = 2) as failed, count(*) as calls from spans where operation = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "clickhouse": {
+     "text": "select SpanAttributes['gen_ai.tool.name'] as tool, countIf(StatusCode = 'Error') as failed, count() as calls from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=execute_tool') group by tool order by failed desc, tool"
+    },
+    "duckdb-store": {
+     "text": "select SpanAttributes['gen_ai.tool.name'] as tool, count(*) filter (where StatusCode = 'Error') as failed, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1 order by 2 desc, 1"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"execute_tool\" && span:status = error } | count_over_time() by (span.gen_ai.tool.name)\n  start = {start}, end = {end}\nGET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"execute_tool\" } | count_over_time() by (span.gen_ai.tool.name)\n  start = {start}, end = {end}",
+     "note": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   }
+  },
+  {
+   "id": "A09",
+   "name": "failures_by_period_and_agent",
+   "family": "counts and groupings",
+   "description": "Failed tool calls by period and agent, a period being a ninetieth of the span of time",
+   "forms": {
+    "siglake": {
+     "text": "select (timestamp_ns - {base_ns}) / {period_ns} as period, service_name, count(*) filter (where status_code = 2) as failed, count(*) as calls from traces where span_attributes['gen_ai.operation.name'] = 'execute_tool' group by 1, 2 order by 1, 2"
+    },
+    "duckdb": {
+     "text": "select (start_us * 1000 - {base_ns}) // {period_ns} as period, service_name, count(*) filter (where status_code = 2) as failed, count(*) as calls from spans where operation = 'execute_tool' group by 1, 2 order by 1, 2"
+    },
+    "clickhouse": {
+     "text": "select intDiv(toUnixTimestamp64Nano(Timestamp) - {base_ns}, {period_ns}) as period, ServiceName as service_name, countIf(StatusCode = 'Error') as failed, count() as calls from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=execute_tool') group by period, service_name order by period, service_name"
+    },
+    "duckdb-store": {
+     "text": "select (epoch_ns(Timestamp) - {base_ns}) // {period_ns} as period, ServiceName as service_name, count(*) filter (where StatusCode = 'Error') as failed, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by 1, 2 order by 1, 2"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query_range\n  q = { span.gen_ai.operation.name = \"execute_tool\" && span:status = error } | count_over_time() by (resource.service.name)\n  start = {start}, end = {end}, step = {period}\nGET /api/metrics/query_range\n  q = { span.gen_ai.operation.name = \"execute_tool\" } | count_over_time() by (resource.service.name)\n  start = {start}, end = {end}, step = {period}",
+     "note": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period, and {period} a period in seconds."
+    }
+   }
+  },
+  {
+   "id": "A10",
+   "name": "call_length_p95_by_model",
+   "family": "counts and groupings",
+   "description": "How long a model call takes at the 95th percentile, by model",
+   "forms": {
+    "siglake": {
+     "text": "select span_attributes['gen_ai.request.model'] as model, count(*) as calls, percentile_cont(0.95) within group (order by duration_ns) as p95_ns from traces where span_attributes['gen_ai.operation.name'] = 'chat' group by 1 order by 1"
+    },
+    "duckdb": {
+     "text": "select model, count(*) as calls, quantile_cont((end_us - start_us) * 1000, 0.95) as p95_ns from spans where operation = 'chat' group by 1 order by 1"
+    },
+    "clickhouse": {
+     "text": "select SpanAttributes['gen_ai.request.model'] as model, count() as calls, quantileExactInclusive(0.95)(Duration) as p95_ns from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') group by model order by model"
+    },
+    "duckdb-store": {
+     "text": "select SpanAttributes['gen_ai.request.model'] as model, count(*) as calls, quantile_cont(Duration, 0.95) as p95_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' group by 1 order by 1"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"chat\" } | count_over_time() by (span.gen_ai.request.model)\n  start = {start}, end = {end}\nGET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"chat\" } | quantile_over_time(span:duration, .95) by (span.gen_ai.request.model)\n  start = {start}, end = {end}",
+     "note": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. Tempo gives a duration in seconds, which the adapter writes as nanoseconds. quantile_over_time works the percentile out from a histogram of the durations in buckets of powers of two, between which it interpolates (Log2Quantile in its source), and not from the durations themselves. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   }
+  },
+  {
+   "id": "A11",
+   "name": "characters_by_model_and_period",
+   "family": "counts and groupings",
+   "description": "What the models were given and answered, in characters, by model and period",
+   "forms": {
+    "siglake": {
+     "text": "select (timestamp_ns - {base_ns}) / {period_ns} as period, span_attributes['gen_ai.request.model'] as model, count(*) as calls, sum(span_attributes_int['agent_traces.input.characters']) as input_characters, sum(span_attributes_int['agent_traces.output.characters']) as output_characters from traces where span_attributes['gen_ai.operation.name'] = 'chat' group by 1, 2 order by 1, 2"
+    },
+    "duckdb": {
+     "text": "select (start_us * 1000 - {base_ns}) // {period_ns} as period, model, count(*) as calls, sum(input_characters) as input_characters, sum(output_characters) as output_characters from spans where operation = 'chat' group by 1, 2 order by 1, 2"
+    },
+    "clickhouse": {
+     "text": "select intDiv(toUnixTimestamp64Nano(Timestamp) - {base_ns}, {period_ns}) as period, SpanAttributes['gen_ai.request.model'] as model, count() as calls, sum(toInt64(SpanAttributes['agent_traces.input.characters'])) as input_characters, sum(toInt64(SpanAttributes['agent_traces.output.characters'])) as output_characters from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') group by period, model order by period, model"
+    },
+    "duckdb-store": {
+     "text": "select (epoch_ns(Timestamp) - {base_ns}) // {period_ns} as period, SpanAttributes['gen_ai.request.model'] as model, count(*) as calls, sum(cast(SpanAttributes['agent_traces.input.characters'] as bigint)) as input_characters, sum(cast(SpanAttributes['agent_traces.output.characters'] as bigint)) as output_characters from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' group by 1, 2 order by 1, 2"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query_range\n  q = { span.gen_ai.operation.name = \"chat\" } | count_over_time() by (span.gen_ai.request.model)\n  start = {start}, end = {end}, step = {period}\nGET /api/metrics/query_range\n  q = { span.gen_ai.operation.name = \"chat\" } | sum_over_time(span.agent_traces.input.characters) by (span.gen_ai.request.model)\n  start = {start}, end = {end}, step = {period}\nGET /api/metrics/query_range\n  q = { span.gen_ai.operation.name = \"chat\" } | sum_over_time(span.agent_traces.output.characters) by (span.gen_ai.request.model)\n  start = {start}, end = {end}, step = {period}",
+     "note": "Said in three calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period, and {period} a period in seconds."
+    }
+   }
+  },
+  {
+   "id": "A12",
+   "name": "resolved_by_agent_and_model",
+   "family": "counts and groupings",
+   "description": "Runs and the runs that solved their task, by agent and model",
+   "forms": {
+    "siglake": {
+     "text": "select service_name, span_attributes['gen_ai.request.model'] as model, count(*) as runs, count(*) filter (where span_attributes_int['swe.resolved'] = 1) as resolved from traces where span_attributes['gen_ai.operation.name'] = 'invoke_agent' group by 1, 2 order by 1, 2"
+    },
+    "duckdb": {
+     "text": "select service_name, model, count(*) as runs, count(*) filter (where resolved = 1) as resolved from spans where operation = 'invoke_agent' group by 1, 2 order by 1, 2"
+    },
+    "clickhouse": {
+     "text": "select ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, count() as runs, countIf(SpanAttributes['swe.resolved'] = '1') as resolved from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=invoke_agent') group by service_name, model order by service_name, model"
+    },
+    "duckdb-store": {
+     "text": "select ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, count(*) as runs, count(*) filter (where SpanAttributes['swe.resolved'] = '1') as resolved from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' group by 1, 2 order by 1, 2"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"invoke_agent\" } | count_over_time() by (resource.service.name, span.gen_ai.request.model)\n  start = {start}, end = {end}\nGET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"invoke_agent\" && span.swe.resolved = 1 } | count_over_time() by (resource.service.name, span.gen_ai.request.model)\n  start = {start}, end = {end}",
+     "note": "Said in two calls, one for each figure of a row, sent one after the other; the adapter sets their replies side by side, and the question's time is of the calls together. The reply names its rows in no order, and the adapter puts them in the truth's. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   }
+  },
+  {
+   "id": "A13",
+   "name": "rare_word",
+   "family": "a search in prompts and outputs",
+   "description": "Model calls and runs that hold a rare word: deadlock",
+   "forms": {
+    "siglake": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from traces where span_attributes['gen_ai.operation.name'] = 'chat' and (span_attributes['gen_ai.input.messages'] like '%deadlock%' or span_attributes['gen_ai.output.messages'] like '%deadlock%')"
+    },
+    "duckdb": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from spans where operation = 'chat' and (contains(input_messages, 'deadlock') or contains(output_messages, 'deadlock'))"
+    },
+    "clickhouse": {
+     "text": "select count() as calls, uniqExact(TraceId) as runs from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') and (SpanAttributes['gen_ai.input.messages'] like '%deadlock%' or SpanAttributes['gen_ai.output.messages'] like '%deadlock%')"
+    },
+    "duckdb-store": {
+     "text": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'deadlock') or contains(SpanAttributes['gen_ai.output.messages'], 'deadlock'))"
+    },
+    "tempo": {
+     "not_asked": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+     "note": "What was sent apart from the timed questions. The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+    }
+   }
+  },
+  {
+   "id": "A14",
+   "name": "common_word",
+   "family": "a search in prompts and outputs",
+   "description": "Model calls and runs that hold a common word: Traceback",
+   "forms": {
+    "siglake": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from traces where span_attributes['gen_ai.operation.name'] = 'chat' and (span_attributes['gen_ai.input.messages'] like '%Traceback%' or span_attributes['gen_ai.output.messages'] like '%Traceback%')"
+    },
+    "duckdb": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from spans where operation = 'chat' and (contains(input_messages, 'Traceback') or contains(output_messages, 'Traceback'))"
+    },
+    "clickhouse": {
+     "text": "select count() as calls, uniqExact(TraceId) as runs from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') and (SpanAttributes['gen_ai.input.messages'] like '%Traceback%' or SpanAttributes['gen_ai.output.messages'] like '%Traceback%')"
+    },
+    "duckdb-store": {
+     "text": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'Traceback') or contains(SpanAttributes['gen_ai.output.messages'], 'Traceback'))"
+    },
+    "tempo": {
+     "not_asked": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+     "note": "What was sent apart from the timed questions. The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+    }
+   }
+  },
+  {
+   "id": "A15",
+   "name": "phrase",
+   "family": "a search in prompts and outputs",
+   "description": "Model calls and runs that hold a phrase: No such file or directory",
+   "forms": {
+    "siglake": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from traces where span_attributes['gen_ai.operation.name'] = 'chat' and (span_attributes['gen_ai.input.messages'] like '%No such file or directory%' or span_attributes['gen_ai.output.messages'] like '%No such file or directory%')"
+    },
+    "duckdb": {
+     "text": "select count(*) as calls, count(distinct trace_id) as runs from spans where operation = 'chat' and (contains(input_messages, 'No such file or directory') or contains(output_messages, 'No such file or directory'))"
+    },
+    "clickhouse": {
+     "text": "select count() as calls, uniqExact(TraceId) as runs from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') and (SpanAttributes['gen_ai.input.messages'] like '%No such file or directory%' or SpanAttributes['gen_ai.output.messages'] like '%No such file or directory%')"
+    },
+    "duckdb-store": {
+     "text": "select count(*) as calls, count(distinct TraceId) as runs from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'No such file or directory') or contains(SpanAttributes['gen_ai.output.messages'], 'No such file or directory'))"
+    },
+    "tempo": {
+     "not_asked": "We did not find the form when the test was run, and TraceQL appears to have one. Its parent operator (`<`) \"looks for spans matching {condB} that are direct parent spans of a child matching {condA}\", a run is the parent of its model calls, and its metrics functions \"can be added as an operator at the end of any TraceQL query\": the runs would be counted by { a model call that holds the text } < { a run } | count_over_time(). That is to be run.",
+     "note": "What was sent apart from the timed questions. The count of the model calls that hold the text (a regular expression, `.*text.*`, on the two attributes). It lacks the count of the runs."
+    }
+   }
+  },
+  {
+   "id": "A16",
+   "name": "latest_with_word",
+   "family": "a search in prompts and outputs",
+   "description": "The twenty latest model calls that hold the rare word",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, encode(span_id, 'hex') as span_id, timestamp_ns from traces where span_attributes['gen_ai.operation.name'] = 'chat' and (span_attributes['gen_ai.input.messages'] like '%deadlock%' or span_attributes['gen_ai.output.messages'] like '%deadlock%') order by timestamp_ns desc, span_id limit 20"
+    },
+    "duckdb": {
+     "text": "select trace_id, span_id, start_us * 1000 as timestamp_ns from spans where operation = 'chat' and (contains(input_messages, 'deadlock') or contains(output_messages, 'deadlock')) order by start_us desc, span_id limit 20"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, SpanId as span_id, toUnixTimestamp64Nano(Timestamp) as timestamp_ns from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') and (SpanAttributes['gen_ai.input.messages'] like '%deadlock%' or SpanAttributes['gen_ai.output.messages'] like '%deadlock%') order by Timestamp desc, SpanId limit 20"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, SpanId as span_id, epoch_ns(Timestamp) as timestamp_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' and (contains(SpanAttributes['gen_ai.input.messages'], 'deadlock') or contains(SpanAttributes['gen_ai.output.messages'], 'deadlock')) order by Timestamp desc, SpanId limit 20"
+    },
+    "tempo": {
+     "cannot_be_said": "Cannot be said in TraceQL: a search returns traces and, of each, some of its matching spans. With most_recent it \"returns traces sorted by start time\": by when the trace began, not by when the matching span did, and nothing orders spans across traces.",
+     "note": "The nearest thing that can be said. A search with most_recent for the twenty runs that began latest among those with a model call that holds the word, with some of those calls of each (three, by default). It lacks the order of the calls themselves, across runs."
+    }
+   },
+   "first_rows": 20
+  },
+  {
+   "id": "A17",
+   "name": "many_tool_calls",
+   "family": "the shape of a run",
+   "description": "The fifty runs with the most tool calls",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, count(*) as calls from traces where span_attributes['gen_ai.operation.name'] = 'execute_tool' group by trace_id order by 2 desc, 1 limit 50"
+    },
+    "duckdb": {
+     "text": "select trace_id, count(*) as calls from spans where operation = 'execute_tool' group by trace_id order by 2 desc, 1 limit 50"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, count() as calls from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=execute_tool') group by TraceId order by calls desc, trace_id limit 50"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, count(*) as calls from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool' group by TraceId order by 2 desc, 1 limit 50"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"execute_tool\" } | count_over_time() by (trace:id) | topk(50)\n  start = {start}, end = {end}",
+     "note": "Each run is a series, and topk keeps the fifty with the greatest value; the adapter puts those rows in order. topk has no second key: which of the runs tied with the fiftieth it keeps is its own choice, which the question leaves open (the test's rule of first rows). {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   },
+   "first_rows": 50
+  },
+  {
+   "id": "A18",
+   "name": "failed_then_tried_again",
+   "family": "the shape of a run",
+   "description": "Failed tool calls by tool, and those whose next call in the run is the same tool",
+   "forms": {
+    "siglake": {
+     "text": "with calls as (select span_attributes['gen_ai.tool.name'] as tool, status_code, lead(span_attributes['gen_ai.tool.name']) over (partition by trace_id order by timestamp_ns, span_id) as next_tool from traces where span_attributes['gen_ai.operation.name'] = 'execute_tool') select tool, count(*) as failed, count(*) filter (where next_tool = tool) as tried_again from calls where status_code = 2 group by 1 order by 2 desc, 1"
+    },
+    "duckdb": {
+     "text": "with calls as (select tool_name as tool, status_code, lead(tool_name) over (partition by trace_id order by start_us, span_id) as next_tool from spans where operation = 'execute_tool') select tool, count(*) as failed, count(*) filter (where next_tool = tool) as tried_again from calls where status_code = 2 group by 1 order by 2 desc, 1"
+    },
+    "clickhouse": {
+     "text": "with calls as (select SpanAttributes['gen_ai.tool.name'] as tool, StatusCode, leadInFrame(SpanAttributes['gen_ai.tool.name']) over (partition by TraceId order by Timestamp, SpanId rows between unbounded preceding and unbounded following) as next_tool from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=execute_tool')) select tool, count() as failed, countIf(next_tool = tool) as tried_again from calls where StatusCode = 'Error' group by tool order by failed desc, tool"
+    },
+    "duckdb-store": {
+     "text": "with calls as (select SpanAttributes['gen_ai.tool.name'] as tool, StatusCode, lead(SpanAttributes['gen_ai.tool.name']) over (partition by TraceId order by Timestamp, SpanId) as next_tool from traces where SpanAttributes['gen_ai.operation.name'] = 'execute_tool') select tool, count(*) as failed, count(*) filter (where next_tool = tool) as tried_again from calls where StatusCode = 'Error' group by 1 order by 2 desc, 1"
+    },
+    "tempo": {
+     "cannot_be_said": "Cannot be said in TraceQL: it relates two spans as parent and child, ancestor and descendant, or siblings (`>`, `<`, `>>`, `<<`, `~`). It has no relation of one span to the next by time, so the tool call that follows a failed one cannot be named.",
+     "note": "The nearest thing that can be said. The count of failed tool calls by tool: the question's first figure. It lacks the second, the failed calls whose next call in the run is of the same tool."
+    }
+   }
+  },
+  {
+   "id": "A19",
+   "name": "longest_runs",
+   "family": "the longest",
+   "description": "The twenty runs that took longest",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, service_name, span_attributes['gen_ai.request.model'] as model, duration_ns from traces where span_attributes['gen_ai.operation.name'] = 'invoke_agent' order by duration_ns desc, trace_id limit 20"
+    },
+    "duckdb": {
+     "text": "select trace_id, service_name, model, (end_us - start_us) * 1000 as duration_ns from spans where operation = 'invoke_agent' order by 4 desc, 1 limit 20"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, Duration as duration_ns from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=invoke_agent') order by Duration desc, TraceId limit 20"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, ServiceName as service_name, SpanAttributes['gen_ai.request.model'] as model, Duration as duration_ns from traces where SpanAttributes['gen_ai.operation.name'] = 'invoke_agent' order by Duration desc, TraceId limit 20"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"invoke_agent\" } | max_over_time(span:duration) by (trace:id, resource.service.name, span.gen_ai.request.model) | topk(20)\n  start = {start}, end = {end}",
+     "note": "Each run is a series, and topk keeps the twenty with the greatest value; the adapter puts those rows in order. Tempo gives a duration in seconds, which the adapter writes as nanoseconds. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   },
+   "first_rows": 20
+  },
+  {
+   "id": "A20",
+   "name": "largest_calls",
+   "family": "the longest",
+   "description": "The twenty model calls given the most to read",
+   "forms": {
+    "siglake": {
+     "text": "select encode(trace_id, 'hex') as trace_id, encode(span_id, 'hex') as span_id, span_attributes['gen_ai.request.model'] as model, span_attributes_int['agent_traces.input.characters'] as input_characters from traces where span_attributes['gen_ai.operation.name'] = 'chat' order by 4 desc, 2 limit 20"
+    },
+    "duckdb": {
+     "text": "select trace_id, span_id, model, input_characters from spans where operation = 'chat' order by 4 desc, 2 limit 20"
+    },
+    "clickhouse": {
+     "text": "select TraceId as trace_id, SpanId as span_id, SpanAttributes['gen_ai.request.model'] as model, toInt64(SpanAttributes['agent_traces.input.characters']) as input_characters from otel_traces where has(SpanAttributeItems, 'gen_ai.operation.name=chat') order by input_characters desc, span_id limit 20"
+    },
+    "duckdb-store": {
+     "text": "select TraceId as trace_id, SpanId as span_id, SpanAttributes['gen_ai.request.model'] as model, cast(SpanAttributes['agent_traces.input.characters'] as bigint) as input_characters from traces where SpanAttributes['gen_ai.operation.name'] = 'chat' order by 4 desc, 2 limit 20"
+    },
+    "tempo": {
+     "text": "GET /api/metrics/query\n  q = { span.gen_ai.operation.name = \"chat\" } | max_over_time(span.agent_traces.input.characters) by (trace:id, span:id, span.gen_ai.request.model) | topk(20)\n  start = {start}, end = {end}",
+     "note": "Each model call is a series, and topk keeps the twenty with the greatest value; the adapter puts those rows in order. {start} is the second the test counts its periods from, {end} a day past the end of the time the tier's runs begin in, rounded up to a whole period."
+    }
+   },
+   "first_rows": 20
+  }
+ ]
+}

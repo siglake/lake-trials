@@ -1,0 +1,3 @@
+engine,name,version,date,source,machine,region,standing,arrangement,place_by_cold,place_by_warm,questions_in_mean,questions,cold_mean_ms,warm_mean_ms,cached_mean_ms,right,right_of,requests_checked,requests_equal,cold_gets,cold_read_bytes,warm_gets,warm_read_bytes,load_points_per_s,load_mib_per_s,stored_bytes_per_point,warm_from_local_disk
+siglake,Siglake,1.0.1,2026-12-20,own,m9gd.4xlarge,us-west-2,ranked,,,,17,18,1282.774,559.001,,17,18,324,306,159029,53418280347,114241,42095806553,6294482,1956.6829551975245,28.67482510276321,
+siglake,Siglake,1.0.0,2026-12-18,own,m9gd.4xlarge,us-west-2,earlier,,,,16,18,1635.169,609.203,,16,18,309,288,152307,50859905969,114375,42097447798,6313598,1962.625295071013,28.674697397755203,

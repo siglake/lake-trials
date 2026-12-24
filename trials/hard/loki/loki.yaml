@@ -1,0 +1,145 @@
+# Grafana Loki 3.7.11, one process ("monolithic" mode, target all) with its
+# chunks and its TSDB index in S3: the configuration of the hard corpus's Loki
+# run. loki.sh fills in the six values that stand between two at-signs in the
+# file as the tree holds it: the region, the bucket and the run's prefix, and
+# the chunk age, the time sharding and the split its header names as settings.
+#
+# A key below is either set to something other than Loki's default, with the
+# reason beside it, or is a default written out for the reader and marked so.
+# Keys not named keep the defaults of 3.7.11
+# (docs/sources/shared/configuration.md at the tag v3.7.11).
+auth_enabled: false                      # one tenant, no X-Scope-OrgID header
+
+server:
+  http_listen_port: 3100
+  # A request may run for as long as its asker waits: the timed runs wait 60 s,
+  # and loki.sh's one count of every row after the load waits until it ends.
+  # The defaults are 30 s.
+  http_server_read_timeout: 3h
+  http_server_write_timeout: 3h
+  # Query results and OTLP requests of 2,000 records pass between the parts of
+  # the one process over gRPC; the default limit is 4 MiB a message.
+  grpc_server_max_recv_msg_size: 268435456
+  grpc_server_max_send_msg_size: 268435456
+
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  instance_addr: 127.0.0.1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: "2025-01-01"                 # before the corpus's first day (2025-09-23)
+      store: tsdb
+      object_store: s3
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+storage_config:
+  aws:
+    s3: s3://@REGION@/@BUCKET@           # credentials: the instance's role, taken by Loki itself
+  object_prefix: @PREFIX@                # every object under the run's prefix
+  tsdb_shipper:
+    active_index_directory: /loki/tsdb-index
+    cache_location: /loki/tsdb-cache
+
+ingester:
+  # The "Recommended Ingester configuration" of Loki's sizing page:
+  chunk_encoding: snappy
+  chunk_idle_period: 30m
+  chunk_target_size: 1572864
+  # NOT Loki's default (2h), which its documentation says to resist changing
+  # (operations/request-validation-rate-limits). The corpus arrives out of
+  # order: of every 100 records about 4 arrive more than a minute behind their
+  # service's newest, some as much as 45 days behind, and Loki takes a record
+  # into a stream only if it is no further than max_chunk_age / 2 behind the
+  # stream's newest. Its documentation names two ways with older records, and
+  # loki.sh has a setting for each (LOKI_MAX_CHUNK_AGE, LOKI_TIME_SHARDING):
+  #
+  # 1. limits_config.shard_streams.time_sharding_enabled, which cuts every
+  #    stream into buckets of max_chunk_age / 2 of event time, so that a
+  #    question about a day does not read the chunks of other weeks. With the
+  #    default 2h that is 2,160 one-hour streams for each service over the
+  #    corpus's 90 days; on the ten-million-row table buckets of 3.5 days were
+  #    146,054 streams and 21.9 GB of heap. 336h, buckets of a week, is what
+  #    loki.sh sets and what the billion rows were loaded with. It held, at
+  #    the machine's limit: a late record keeps its bucket's stream and that
+  #    stream's open chunk in memory, the corpus's late records reach every
+  #    service's buckets of the six weeks before, and the load passes a week
+  #    of the corpus in minutes. Up to 54,052 streams were open at once (about
+  #    1.35 MB of heap each), the process stood at GOMEMLIMIT from the 226th
+  #    million row on, and the rate fell from 183,517 rows/s over the first
+  #    hundred million rows to 46,438 over the seventh.
+  # 2. A larger max_chunk_age alone: 2400h is an out-of-order window of 50
+  #    days and one stream a service (LOKI_MAX_CHUNK_AGE=2400h
+  #    LOKI_TIME_SHARDING=false). Checked on ten million and on fifty million
+  #    rows and not run on the billion. A late record then widens the chunk
+  #    that is open: on the ten-million-row table a chunk spans 568 hours on
+  #    average, where the first way's billion spans 67 within its week.
+  max_chunk_age: @MAX_CHUNK_AGE@
+  wal:
+    enabled: true
+    flush_on_shutdown: true
+
+querier:
+  max_concurrent: 16                     # "around 16 with tsdb" (operations/storage/tsdb.md); the machine has 16 vCPUs
+
+query_scheduler:
+  max_outstanding_requests_per_tenant: 32768   # as operations/storage/tsdb.md gives it
+
+frontend:
+  max_outstanding_per_tenant: 32768
+
+query_range:
+  cache_results: false                   # the default, written out: no cache of results
+  cache_instant_metric_results: false    # the default, written out
+
+limits_config:
+  # --- writing: a backfill of year-old records at a high rate
+  reject_old_samples: false
+  ingestion_rate_mb: 100000
+  ingestion_burst_size_mb: 200000
+  per_stream_rate_limit: 1GB
+  per_stream_rate_limit_burst: 2GB
+  max_global_streams_per_user: 0
+  max_line_size: 0
+  max_structured_metadata_size: 1MB
+  max_structured_metadata_entries_count: 1024
+  shard_streams:
+    enabled: true                        # the default: streams are also split by rate
+    time_sharding_enabled: @TIME_SHARDING@       # see ingester.max_chunk_age
+  otlp_config:
+    resource_attributes:
+      ignore_defaults: true              # one stream label: the service's name
+      attributes_config:
+        - action: index_label
+          attributes:
+            - service.name
+  # --- asking: 90 days and a billion rows in one question
+  max_query_length: 0
+  max_query_series: 1000000
+  max_chunks_per_query: 20000000
+  max_entries_limit_per_query: 5000      # the default
+  max_querier_bytes_read: 0
+  query_timeout: 3h                      # see server: the 60 s of the harness is the limit that counts
+  # Loki cuts a question into pieces of this much time and asks them side by
+  # side. The default is 1h, which suits streams whose chunks span an hour or
+  # two. Here a stream is a week long and late records spread its chunks over
+  # much of that week, so every one-hour piece opens the same chunks again:
+  # on the ten-million-row table (buckets of 3.5 days) the count of every row
+  # took 16 s in pieces of 3.5 days, reading 10,000,000 lines, and 203 s in
+  # pieces of an hour, reading 269,686,197. loki.sh sets the pieces to the
+  # buckets' width, 168h.
+  split_queries_by_interval: @SPLIT@
+  split_instant_metric_queries_by_interval: @SPLIT@
+
+compactor:
+  working_directory: /loki/compactor
+
+analytics:
+  reporting_enabled: false               # no usage report to Grafana Labs

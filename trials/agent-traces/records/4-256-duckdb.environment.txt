@@ -1,0 +1,15 @@
+AWS_REGION=us-west-2
+MACHINE=m9gd.4xlarge: 16 vCPU, 62 GiB, one NVMe disk
+KERNEL=6.18.65-135.195.amzn2023.aarch64
+DUCKDB=2.0.1 (v2.0.1, 8d78114e90): duckdb-2.0.1-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl from PyPI, pip install --require-hashes -r duckdb/requirements.txt
+DUCKDB_WHEEL_SHA256=ba06918b64d4061bd9ed722dc10adf66f9a10f96426e2403db93a36f590ba3dc
+DUCKDB_LICENCE=MIT: the wheel's licenses/LICENSE, SHA-256 075c33400ffcb0c586dd106a029d3e733e9da3693f8fcb9cebfc651c8a2f14e3
+DUCKDB_EXTENSIONS=httpfs f71cfdb4bf, aws 9ba41b09a0, installed by DuckDB from its core extension repository
+PYTHON=3.12.16 for DuckDB (pip 23.2.1); 3.9.25 for questions.py
+SPANS=/data/tc1/tier/spans: 962 files, 3,391,857,688 bytes (convert.py spans --select 4/256 --carry whole)
+TABLE=s3://<bucket>/runs/tc1-dk-4-256/traces: 47 files, 2,857,276,199 bytes
+LOADER=python duckdb/duckdb_load.py --spans /data/tc1/tier/spans --to s3://<bucket>/runs/tc1-dk-4-256/traces --work /data/tc1/work/dk --out /data/tc1/work/dk/load.json
+LOADER_BEFORE=the same with one COPY of the whole tier, sorted: Out of Memory Error (44.7 GiB/44.7 GiB used) with --row-group-size 122880; with --row-group-size 2048; with --row-group-size 2048 --threads 4
+READER=python duckdb/duckdb_worker.py --table s3://<bucket>/runs/tc1-dk-4-256/traces --work /data/tc1/work/dk --listen 127.0.0.1:7281
+READER_SETTINGS=threads 16, memory_limit 48GB, TimeZone UTC, enable_external_file_cache false, parquet_metadata_cache true, enable_http_metadata_cache true
+QUESTIONS=python3 questions.py timed --engine duckdb --url http://127.0.0.1:7281 --parameters tier/parameters.json --truth tier/truth --out work/dk/timed --rounds 5 --warm 5 --stop "duckdb/duckdb_reader.sh stop work/dk" --start "duckdb/duckdb_reader.sh start s3://<bucket>/runs/tc1-dk-4-256/traces work/dk" --pid-file work/dk/reader.pid

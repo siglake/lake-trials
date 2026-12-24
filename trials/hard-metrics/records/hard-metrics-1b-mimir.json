@@ -1,0 +1,878 @@
+{
+ "source": "siglake-benchmarks trials/hard-metrics (run mm1-1b-mimir-12191528, 2026-12-19): Grafana Mimir 3.2.7 from its official image, one process with its blocks in S3, loaded with the 1b corpus over OTLP/HTTP straight to its own endpoint",
+ "protocol": "Each question: the reader's process stopped, the host page cache dropped, a new reader started and ready, then one cold request and 5 warm ones; 3 rounds, the questions' order turned from round to round. A request has 60 seconds from when it is sent. Medians of the 3 cold and of the 15 warm requests. Every answer is compared with the truth.",
+ "engine": "Mimir 3.2.7",
+ "machine": "m9gd.4xlarge",
+ "region": "us-west-2",
+ "date": "2026-12-19",
+ "rounds": 3,
+ "warm_requests_a_round": 5,
+ "deadline_seconds": 60.0,
+ "table": "anonymous",
+ "rows": 1004992911,
+ "corpus": {
+  "version": "hard-metrics-v1",
+  "preset": "1b",
+  "points": 1004992911,
+  "generator_sha256": "49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f",
+  "requests": 2297264,
+  "uncompressed_otlp_bytes": 322257887712,
+  "span_seconds": 604800,
+  "series_ever_seen": 1636986,
+  "series_alive_in_an_hour": {
+   "least": 76300,
+   "median": 80928,
+   "most": 87229
+  },
+  "by_kind": {
+   "gauge": 41540278,
+   "sum": 551916231,
+   "histogram": 384128283,
+   "exponential_histogram": 27408119
+  }
+ },
+ "load": {
+  "input": "the corpus's OTLP/HTTP requests (protobuf, zstd bodies) in the order the corpus sends them, replayed by engines/mimir/send.py on the same machine to Mimir's own OTLP endpoint (POST /otlp/v1/metrics) over 16 connections, each waiting for its answer however long it takes. Nothing stands between the sender and Mimir.",
+  "connections": 16,
+  "otlp_requests": 2297264,
+  "points": 1004992911,
+  "otlp_bytes": 322257887712,
+  "otlp_bytes_sent_zstd": 34576706737,
+  "errors": 0,
+  "errors_is": "requests whose last answer was not 200: refused, and their points not in Mimir",
+  "refused_points": 0,
+  "resent": 1786,
+  "resent_is": "requests sent again because Mimir answered 429, 502, 503 or 504 or did not answer; each was answered 200 in the end. The seconds the sender waited before sending again are in the acknowledged time.",
+  "answers_not_200_by_status": {
+   "503": 1786
+  },
+  "answers_not_200_said": [
+   "\b\r\u0012xsend data to ingesters: failed pushing to ingester ip-N-N-N-N.us-west-N.<the machine>: context deadline exceeded",
+   "\b\r\u0012\ufffd\u0001send data to ingesters: failed pushing to ingester ip-N-N-N-N.us-west-N.<the machine>: stream terminated by RST_STREAM with error code: CANCEL"
+  ],
+  "seconds_waited_before_sending_again": 12211.0,
+  "acknowledged_seconds": 7020.124,
+  "rows_per_second_acknowledged": 143159,
+  "otlp_mib_per_second_acknowledged": 43.78,
+  "acknowledged_is": "Mimir has answered the last request with 200. A 200 says that the request's samples are in the ingester's memory and written to its write-ahead log on the machine's own disk (its write-behind log for samples out of order): \"The write-ahead log (WAL) records all incoming series to persistent disk until those series are uploaded to long-term storage.\" Nothing of them need be in S3 yet, and nothing so new can be asked for from S3. Mimir's documentation does not say that the log has reached the disk itself when a request is answered.",
+  "samples_mimir_received": 7395551374,
+  "samples_a_point": 7.359,
+  "samples_is": "Mimir's own count (cortex_distributor_received_samples_total) when the last request was answered: a point of a histogram is seventeen samples in Mimir (fifteen buckets, a sum and a count), any other point is one, and Mimir adds a series target_info for each resource that has a service name.",
+  "samples_per_second_acknowledged": 1053479,
+  "flush_asked_seconds": 7020.2,
+  "flush_returned_seconds": 7037.0,
+  "flush_is": "POST /ingester/flush?wait=true, Mimir's own endpoint, asked when the last request was answered: what the ingester still held in memory was cut into blocks and uploaded then. Left alone the ingester does so once it has been idle for an hour (-blocks-storage.tsdb.head-compaction-idle-timeout), and that hour would be in the times below.",
+  "in_store_seconds": 7037.0,
+  "rows_per_second_in_store": 142815,
+  "otlp_mib_per_second_in_store": 43.67,
+  "in_store_is": "every sample is in a block in S3: the ingester says it has no block of its own left to upload (cortex_ingester_oldest_unshipped_block_timestamp_seconds is 0), after the flush. During the load the ingester cut and uploaded blocks of two hours of the corpus's time as it went. Before this a sample is on the machine's disk and in its memory only; and a block in S3 is not yet answered from",
+  "committed_seconds": 8674.3,
+  "rows_per_second_committed": 115859,
+  "otlp_mib_per_second_committed": 35.43,
+  "committed_is": "Mimir had counted every point, asked as a question is asked (engines/mimir/count.py through its query API, metric by metric): the blocks are in S3, in the bucket's index that its compactor writes every 15 minutes, and read by its store-gateway, which reads that index every 15 minutes",
+  "last_minute_answered_seconds": 8278.5,
+  "count_seconds": 395.7,
+  "in_store_to_committed_seconds": 1637.3,
+  "in_store_to_committed_is": "Mimir asks its ingester only for the last 13 hours by the clock (-querier.query-ingesters-within), so a corpus whose times are weeks old is answered from blocks alone, and a new block is asked for only once the compactor has written it into the bucket's index (-compactor.cleanup-interval, 15 minutes) and the store-gateway has read that (-blocks-storage.bucket-store.sync-interval, 15 minutes), both at their defaults. `last_minute_answered_seconds` is when a query of the corpus's last minute, asked every five seconds, first had an answer; the count was begun then and took `count_seconds`, which are in the committed time: the record knows every point to be answered from then, and not from before",
+  "committed_waited_for": {
+   "seconds": 1637.3,
+   "what": "its compactor's next writing of the bucket's index and its store-gateway's next reading of it, each every 15 minutes by default, and then the count itself, which took 395.7 s"
+  },
+  "compactions_ended_seconds": 11594.7,
+  "at_rest_from_seconds": 11719.8,
+  "at_rest_is": "NOT the time a Mimir left alone takes to come to rest, and this record gives none. Mimir's compactor runs once an hour as it comes, leaves a new block alone for 25 minutes, and merges the ingester's 2-hour blocks into blocks of 12 and of 24 hours; what it replaced is marked for deletion and stays in S3 for 12 hours. Here the process was stopped and started again from `compactor.first_stop_seconds_from_the_first_request` on, while the compactor's fifth run was at work: once after the count, and then for each question of a set of rounds that was begun too early and is not this record's. Every start begins a compactor run at once. `compactions_ended_seconds` is when the last compaction was seen (the readings are five seconds apart), and `at_rest_from_seconds` when a run first ended with nothing to do; every run after it found nothing to do either. At rest for a question comes later still: for 50 minutes after a block is marked for deletion Mimir's querier asks for it beside its replacement (-blocks-storage.bucket-store.ignore-deletion-marks-while-querying-delay, 50m as it comes and experimental: \"This ensures queriers still query blocks that are meant to be deleted but do not have a replacement yet\"), and the store-gateway serves it for an hour. This record's rounds were begun at `rounds_began_seconds`, 118 minutes after the last compaction, and every process of them read the 7 blocks of 24 hours the compactor left and no other (the store-gateway's own count of the blocks it read, by compaction level, saved before each stop).",
+  "compactor": {
+   "compactions_seen": 110,
+   "runs_seen": 61,
+   "last_compaction_seen_seconds": 11594.7,
+   "first_run_with_nothing_to_do_seconds": 11719.8,
+   "first_stop_seconds_from_the_first_request": 10899.2,
+   "in_the_loads_process": {
+    "runs_started": 5,
+    "runs_completed": 4,
+    "compactions": 99,
+    "failed_runs": 0,
+    "compactions_failed": 0
+   }
+  },
+  "clock": "The clock starts when the sender sends its first request. `acknowledged_seconds` is the sender's own time until its last request was answered. The other times are the machine's clock at each step of engines/mimir/load.sh; the compactor's are read from Mimir's /metrics every five seconds by engines/mimir/watch.py.",
+  "rows_by_kind": {
+   "gauge": 41540278,
+   "sum": 551916231,
+   "histogram": 384128283,
+   "exponential_histogram": 27408119
+  },
+  "counted_at_rest": {
+   "points_counted": 1004992911,
+   "every_count_equal": true,
+   "series_counted": 36,
+   "seconds": 1415.3,
+   "is": "the count made again, with the histogram's bucket series and its sum, on the blocks the compactor left, before the record's rounds"
+  },
+  "rows_by_kind_equal_the_corpus": true,
+  "rows_by_kind_less_the_corpus": {
+   "gauge": 0,
+   "sum": 0,
+   "histogram": 0,
+   "exponential_histogram": 0
+  },
+  "every_metric_equal_the_corpus": true,
+  "rows_by_kind_is": "samples counted by PromQL over the corpus's whole span, metric by metric, of the series that stand for a point one for one (a histogram's _count series), when the corpus was first answerable; again with the buckets when Mimir was at rest (`counted_at_rest`). What cannot be counted so: that a sample has the value and time it was sent with (the questions speak to that); the buckets inside an exponential histogram's sample; start times, which Mimir does not keep; a point sent twice with one value, which Mimir would keep once (the corpus has none).",
+  "discarded_samples_by_reason": {},
+  "samples_out_of_order_taken": 236710330,
+  "ingester": {
+   "blocks_cut": 264,
+   "blocks_uploaded": 264,
+   "uploads_failed": 0,
+   "samples_it_took": 7395551374,
+   "samples_it_failed": 0,
+   "series_made": 11595081
+  },
+  "mimir_cpu_seconds_while_sending": 106333.0,
+  "mimir_cpu_seconds_to_in_store": 106357.9,
+  "series_in_memory_at_the_most": 1069838,
+  "mimir_peak_rss_bytes": 62463242240,
+  "peak_rss_is": "the most resident memory Mimir's one process had held from its start until it was first stopped, after the load and the count, as the kernel keeps it (VmHWM), read once a second. The sender ran on the same machine.",
+  "times_mimir_did_not_answer_its_metrics": 9,
+  "s3_when_in_store": {
+   "objects": 1728,
+   "bytes": 87932364320
+  },
+  "s3_objects": 2019,
+  "s3_bytes": 105332903673,
+  "s3_is": "everything under the load's prefix when Mimir was at rest: the live blocks, the blocks marked for deletion and not yet deleted, and Mimir's index of the bucket",
+  "table": {
+   "blocks": 7,
+   "bytes": 18370980014,
+   "bytes_a_point": 18.28,
+   "what": "the blocks in Mimir's index of the bucket that are not marked for deletion, once the compactor had nothing left to do: each one's chunks, index, sparse index header and meta.json"
+  },
+  "live_bytes": 18370980014,
+  "live_data_bytes": 14014412792,
+  "live_index_bytes": 4356549741,
+  "live_bytes_are": "`live_data_bytes` are the blocks' chunks and `live_index_bytes` their indexes and sparse index headers; `live_bytes` has also each block's meta.json and is a little more than the two together",
+  "bytes_a_point": 18.28,
+  "live_bytes_is": "the objects of the blocks in Mimir's index of the bucket that are not marked for deletion: chunks, the index of each block and its sparse index header. A histogram's seventeen series and the 25 resource attributes on every series are in these bytes.",
+  "blocks": {
+   "live_blocks": 7,
+   "live_bytes": 18370980014,
+   "live_bytes_of_chunks": 14014412792,
+   "live_bytes_of_indexes": 4356549741,
+   "live_blocks_by_span_hours": {
+    "24": 7
+   },
+   "blocks_marked_for_deletion": 370,
+   "bytes_marked_for_deletion": 86961866523,
+   "blocks_listed_and_not_in_the_index": 0
+  },
+  "s3_operations": {
+   "attributes": 1439,
+   "delete": 0,
+   "exists": 931,
+   "get": 2614,
+   "get_range": 1246778,
+   "iter": 804,
+   "upload": 1875
+  },
+  "s3_operations_are": "Mimir's own count of its operations on the bucket (thanos_objstore_bucket_operations_total) in the process that was loaded, until its first stop",
+  "s3_operations_failed": 59,
+  "s3_operations_failed_at_seconds": 10018.7,
+  "s3_slow_down_lines_in_mimir_log": 0,
+  "s3_is_slowed": "Mimir counts the operations on the bucket that failed (thanos_objstore_bucket_operation_failures_total) and its log names a failure. Neither says whether S3 answered a request with 503 SlowDown that was sent again before the operation ended, and Mimir's documentation does not say what its S3 client does then. So what is known is that no operation failed and that the log has no line naming SlowDown; a slowing got over inside an operation cannot be seen from Mimir.",
+  "what_else_was_writing_to_the_bucket": "Other tests may have been reading and writing under other prefixes of the same bucket while this load and its rounds ran; this run did not measure them.",
+  "rounds_began_seconds": 18703.4
+ },
+ "setup": {
+  "release": "Grafana Mimir 3.2.7: the open-source project's release mimir-3.2.7 of 2026-11-30, the newest not marked a pre-release on the day of the run. Its public image on Docker Hub, grafana/mimir:3.2.7 for linux arm64, run by its digest in Docker on the host's network",
+  "image": "grafana/mimir@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6",
+  "mimir": "Mimir, version 3.2.7 (branch: HEAD, revision: 8ee7c078), go1.26.11",
+  "source": "https://github.com/grafana/mimir at the tag mimir-3.2.7, which names the commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330; the image's own labels give that repository as its source and 8ee7c078 as its revision",
+  "licence": "AGPL-3.0-only: the LICENSE of grafana/mimir at the tag mimir-3.2.7 (SHA-256 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0) and the LICENSING.md beside it. The image holds no licence file of Mimir's own: the licence texts in it are its base system's common ones (usr/share/common-licenses, the AGPL-3.0's among them).",
+  "process": "engines/mimir/run.sh: one process with every component of Mimir in it (distributor, ingester, querier, query-frontend, query-scheduler, store-gateway, compactor), docker run --network host --user <uid>:<gid> --ulimit nofile=65536:65536, its directory on the machine's NVMe disk; engines/mimir/mimir.yaml is the whole configuration and nothing is set on the command line but the file",
+  "settings_not_default": {
+   "multitenancy_enabled": {
+    "default": true,
+    "here": false,
+    "why": "one tenant; Mimir's Get started configuration does the same"
+   },
+   "usage_stats.enabled": {
+    "default": true,
+    "here": false,
+    "why": "Mimir would report its use to Grafana Labs; nothing of this test is sent to anyone"
+   },
+   "server.http_listen_port": {
+    "default": 8080,
+    "here": 9009,
+    "why": "the port of Mimir's Get started configuration"
+   },
+   "common.storage (backend s3, endpoint, region), blocks_storage.s3.bucket_name, blocks_storage.storage_prefix": {
+    "default": "filesystem",
+    "here": "S3 in the machine's region, a prefix of this load's own",
+    "why": "where the blocks are; no credentials are named and the machine's own are used"
+   },
+   "blocks_storage.tsdb.dir, blocks_storage.bucket_store.sync_dir, compactor.data_dir, ruler_storage (filesystem)": {
+    "default": "relative paths",
+    "here": "under one directory on the NVMe disk",
+    "why": "one place on the machine for what Mimir keeps there"
+   },
+   "distributor.ring and ingester.ring instance_addr; ingester.ring.replication_factor, store_gateway.sharding_ring.replication_factor": {
+    "default": 3,
+    "here": 1,
+    "why": "there is one process: the lines of Mimir's Get started configuration"
+   },
+   "limits.max_global_series_per_user": {
+    "default": 150000,
+    "here": 0,
+    "why": "a limit on the series a tenant has in the ingester's memory at once; the corpus has 1,636,986 series of its own and a histogram series is seventeen in Mimir. Not tried at the default"
+   },
+   "limits.ingestion_rate, limits.ingestion_burst_size": {
+    "default": "10000 samples/s, 200000",
+    "here": "1e9, 1e9",
+    "why": "the corpus is sent as fast as Mimir answers. Not tried at the default"
+   },
+   "limits.out_of_order_time_window": {
+    "default": "0s",
+    "here": "1h",
+    "why": "the corpus's points come up to 50 minutes late, behind newer points of the same series; at the default Mimir answers 200 and drops them (63,605 samples of the smallest corpus, cortex_discarded_samples_total{reason=\"sample-out-of-order\"})"
+   },
+   "limits.otel_native_delta_ingestion": {
+    "default": false,
+    "here": true,
+    "experimental": true,
+    "why": "see experimental_settings"
+   },
+   "limits.promote_otel_resource_attributes": {
+    "default": "",
+    "here": "the corpus's 25 resource attributes, by name",
+    "experimental": true,
+    "why": "see experimental_settings"
+   },
+   "limits.enabled_promql_extended_range_selectors": {
+    "default": "",
+    "here": "anchored",
+    "experimental": true,
+    "why": "see experimental_settings"
+   },
+   "server.grpc_server_max_recv_msg_size, ingester_client.grpc_client_config.max_send_msg_size": {
+    "default": 104857600,
+    "here": 268435456,
+    "why": "the corpus's largest requests (up to 12,599 points, 5.4 MiB of OTLP) are each one message from the distributor to the ingester of over 100 MiB; at the default such a request is answered 503 (\"trying to send message larger than max (123244226 vs. 104857600)\") however often it is sent"
+   }
+  },
+  "experimental_settings": {
+   "is": "Three of the settings are marked experimental in Mimir's documentation (\"features and flags that we don't consider production-ready\"). Each is here because the corpus cannot be held, or a question cannot be said, without it; what happens without each was seen on the test's smallest corpus (556,780 points) or, for the third, asked of this load.",
+   "-distributor.otel-native-delta-ingestion": {
+    "without_it": "The corpus has one delta sum, messaging.client.consumed.messages (11,739,401 of its points). The test's smallest corpus (556,780 points in 2,515 requests) was sent to a Mimir set up as this record's with this one setting at its default: 360 requests, each one that carries a delta point, were answered 400 (\"otlp parse error: invalid temporality and type combination for metric \\\"messaging.client.consumed.messages\\\"\"). Of what those requests carry Mimir kept every point but the delta sum's: counted afterwards, every other metric had the corpus's count and the delta sum had none of its 6,266 points. So a sender is told that 195,983 points were refused where 6,266 were dropped, and the metric that m16 asks of is not there.",
+    "documentation": "\"Whether to enable native ingestion of delta OTLP metrics, which will store the raw delta sample values without conversion. If disabled, delta metrics will be rejected.\"",
+    "another_way": "None of Mimir's own. Turning deltas into cumulative sums before they reach Mimir is the work of another program, an OpenTelemetry Collector in front of it, and this test sends a store the corpus's requests at its own endpoint.",
+    "short": "without it Mimir answers 400 to every request that carries a delta point and keeps none of the delta sum's points (seen on the test's smallest corpus: 360 of 2,515 requests, and 6,266 points not kept), so m16 has nothing to ask of."
+   },
+   "-distributor.otel-promote-resource-attributes": {
+    "without_it": "The points of different pods, containers and nodes fell into the same series: what tells them apart is in the resource (k8s.pod.uid, k8s.node.name and the rest), and Mimir makes labels of a resource only from its service name and instance (job, instance), which these metrics' resources do not have. On the smallest corpus Mimir then dropped 235,415 samples that had the time of a sample already in the series (cortex_discarded_samples_total{reason=\"sample_duplicate_timestamp\"}), inside answers of 200, and nothing kept said which pod a sample was of.",
+    "documentation": "\"Mimir stores additional OTel resource attributes in a separate series called target_info, which you can query using a join query or the Prometheus info() function\"; \"<service.namespace>/<service.name> or <service.name> (if the namespace is empty), is added as the label job, and service.instance.id is added as the label instance to every metric\".",
+    "another_way": "None that serves this corpus: target_info is joined by job and instance, so it cannot serve a resource that has neither. The 25 names promoted are every resource attribute the corpus has; none was picked for a question."
+   },
+   "-query-frontend.enabled-promql-extended-range-selectors=anchored": {
+    "without_it": "PromQL's increase extrapolates, and the test's increases are plain differences of what was sent, whole numbers compared exactly. Asked once of this load with the word `anchored` taken out of the five questions about counters and nothing else changed: no row of m04 or of m14 was the truth's (m04's bytes 0.10% over and not whole numbers, m14's requests 0.37% over), 304 of m06's 555 rows were not (0.42% over) where 19 are not with it, and none of m03's 72 windows was where one is not with it. With it m04 and m14 are the truth's.",
+    "documentation": "Of increase as it comes: \"The increase is extrapolated to cover the full time range as specified in the range vector selector, so that it is possible to get a non-integer result even if a counter increases only by integer increments.\" Of anchored: \"No extrapolation or interpolation is applied, so this is useful to get the direct difference between sample values.\"",
+    "another_way": "None that keeps a counter's new beginnings: a plain difference of two samples (x - x offset r) is not experimental and extrapolates nothing, but it takes a counter that began again as a fall. For asking only: nothing stored depends on this setting."
+   }
+  },
+  "sender": "engines/mimir/send.py on the same machine: the corpus's requests in their order over 16 connections to POST /otlp/v1/metrics, zstd bodies as the corpus has them, each answer waited for without limit; an answer of 429, 502, 503 or 504 is sent again until it is another",
+  "table": "Prometheus TSDB blocks in S3 in the machine's region, under a prefix of this load's own, written by Mimir's ingester and rewritten by its compactor (2-hour blocks merged to 12 and to 24 hours). On the machine's NVMe disk: the ingester's log and the blocks it has cut (it keeps them 13 hours), the store-gateway's index headers and the compactor's working files. No cache outside the process is configured.",
+  "reader": "the same process, asked over its Prometheus HTTP API on the same machine (POST /prometheus/api/v1/query and query_range), one request a question, with everything as it comes: the lookback of 5 minutes, the query-frontend's sharding (16) and its cache of results off (none is on unless a cache is configured), the limits on a query (2,000,000 chunks, 2 minutes). A corpus whose times are weeks old is answered by the store-gateway from the blocks in S3; the ingester is asked only for the last 13 hours by the clock.",
+  "stop_and_start": "engines/mimir/stop.sh (docker stop -t 600, then the host's page cache dropped) and engines/mimir/start.sh (docker start); ready when GET /ready answers 200",
+  "ready_seconds": {
+   "median": 18.18,
+   "least": 17.13,
+   "most": 47.3,
+   "starts": 54
+  },
+  "first_stop_seconds": 1.1,
+  "what_mimir_keeps": {
+   "names": "a dot in a metric's or an attribute's name is an underscore; no suffix is added",
+   "gauge and cumulative sum": "one float sample a point at the point's time, to the millisecond, which is all the corpus's times have. The start time is not kept",
+   "delta sum": "one float sample a point holding the delta as sent",
+   "histogram": "seventeen series for one of the corpus's: fifteen _bucket series with le, each holding the count up to its bound, and _sum and _count",
+   "exponential histogram": "one series of native histograms, a sample a point, with the point's scale and buckets",
+   "resource attributes": "the 25 the corpus has, promoted to labels on every series; a list is its JSON text and a whole number its digits",
+   "what a 200 means": "the request's samples are in the ingester's log on the machine's disk and in its memory"
+  },
+  "defaults": "Mimir was not run on its defaults, and no figure of this record is of them. On its defaults a tenant may hold 150,000 series in the ingester's memory and send 10,000 samples a second; this load held up to 1,069,838 series at once and was taken at 1,053,479 samples a second, so both limits were taken off, and the defaults were not tried. On its defaults Mimir takes no sample that is out of order (on the test's smallest corpus it answered 200 and dropped 63,605 of them), refuses a delta sum, and makes no labels of the resource attributes that tell this corpus's series apart (on the smallest corpus their points fell into the same series and 235,415 samples were dropped): a window of an hour is open and the two settings are on, both of them experimental. A message between Mimir's own parts may be 256 MiB where the default is 100 MiB, which the corpus's largest request passes. For asking, PromQL's experimental `anchored` selector is enabled. Every other setting is as it comes; settings_not_default and experimental_settings name each of these with its reason and with what was seen without it."
+ },
+ "notes": [
+  "Grafana Mimir 3.2.7 is the open-source project's release mimir-3.2.7 of 2026-11-30, run unmodified from its public image on Docker Hub (grafana/mimir:3.2.7, by its digest) under the AGPL-3.0. One process holds every component of Mimir, in Docker on the host's network, with its blocks in S3 in the machine's region, set up as Mimir's Get started page has one process and its page on object storage has S3.",
+  "Mimir takes OTLP itself, so the corpus's requests were sent straight to its endpoint (POST /otlp/v1/metrics) and nothing stands between. The sender is this test's own, engines/mimir/send.py: the same file of requests over 16 connections, each answer waited for. Mimir answered 1,786 requests with 503 (1,542 of them \"context deadline exceeded\": its distributor gives its ingester 2 s to take a request, as it comes); each was sent again after a wait of a second, doubling, and then answered 200. Those waits, 12,211 connection-seconds of the 112,322 the 16 connections had, are inside the acknowledged time. No request was refused and Mimir counted no sample discarded.",
+  "Settings raised because the corpus needs them, none for a question: no limit on a tenant's series in memory (150,000 as it comes) nor on its ingest rate (10,000 samples a second as it comes); samples up to an hour out of order taken (none as it comes: the corpus's points arrive up to 50 minutes late, and 236,710,330 samples were taken out of order); gRPC messages of up to 256 MiB between Mimir's own parts (100 MiB as it comes: the corpus's largest request is one message of 123,244,226 bytes there). `setup.settings_not_default` has each with what was seen without it.",
+  "Three settings are ones Mimir's documentation marks experimental, each because the corpus cannot be held or a question cannot be said without it; `setup.experimental_settings` says what happens without each. They are the native ingestion of delta sums, the promotion of the corpus's 25 resource attributes to labels, and PromQL's `anchored` range selector, which is for asking only.",
+  "What Mimir keeps of the corpus: a float sample for a point of a gauge or a sum, at the point's time to the millisecond (a delta sum's as it was sent); seventeen series for a histogram of 15 buckets (the count up to each bound, a sum and a count); one series of native histograms for an exponential histogram; a point's attributes and the 25 resource attributes as labels, a dot in a name an underscore. As it was run here it kept no start time of a cumulative point, and its series do not say a metric's kind. It received 7,395,551,374 samples for the 1,004,992,911 points, 7.36 a point, in 11,595,081 series.",
+  "Acknowledged, in store, committed. Acknowledged is Mimir's 200 to the last request, 7,020.1 s after the first: the samples are then in the ingester's memory and in its log on the machine's disk, and nowhere else (143,159 points/s, 43.8 MiB/s). In store is every sample in a block in S3: Mimir's own flush was asked when the last request was answered, and the ingester said it had no block left to upload after 7,037.0 s (142,815 points/s, 43.7 MiB/s). Committed is every point counted, asked as a question is asked, after 8,674.3 s (115,859 points/s, 35.4 MiB/s): the corpus's times are weeks old, so Mimir answers from the blocks alone, and a block in S3 is answered from only once the compactor has written it into the bucket's index and the store-gateway has read that, each every 15 minutes by default. 1,637.3 s of the committed time are that wait and the count itself: a query of the corpus's last minute first had an answer after 8,278.5 s, and the count begun then took 395.7 s. The compactor then merges the ingester's 2-hour blocks into blocks of 12 and of 24 hours, a run an hour. It was at its fifth run when the process was first stopped, 10,899 s from the first request, and every start begins a run at once: its last compaction was seen 11,595 s from the first request, and a run first ended with nothing to do at 11,720 s, as did every run after. It made 110 compactions in all; 7 blocks of 24 hours are live, and 370 that it replaced wait their 12 hours to be deleted. The count and the rounds of this record were made on those 7 blocks. How long a Mimir left alone takes to come to rest was not measured: this one was stopped and started on the way.",
+  "Before any question, what Mimir holds was counted against the corpus's manifest in PromQL (engines/mimir/count.py), metric by metric: 1,004,992,911 samples of the series that stand for a point one for one, each of the twenty metrics equal to the corpus's count, and a sample for every point of the histogram in each of its 15 bucket series and its sum. Such a count cannot show that a value or a time is as it was sent, which the questions speak to, nor the buckets inside a native histogram's sample.",
+  "The questions were put in PromQL through Mimir's Prometheus API, one request each (engines/mimir/mimir_promql.py). Mimir computes the answer; the asker lays its reply out as the truth's rows and does no more. 10 (m01, m02, m05, m09, m11, m12, m13, m15, m16, m17) are said exactly and 7 (m00, m03, m04, m06, m07, m10, m14) with a difference that each names. m08 cannot be said: PromQL places a quantile inside a native histogram's bucket and has no function that gives the bucket's number, its bound or the histogram's scale. What PromQL can say in its place agrees with the truth, and is no answer to the question: histogram_quantile(0.99, ...) over the hour is 0.06227 s, inside the truth's bucket (0.0612 to 0.0625 s), and histogram_count is 177,755, the truth's count.",
+  "The questions about counters (m03, m04, m06, m07, m14). A cumulative point of the corpus carries its start time, and the truth counts by it: a counter that begins again is counted whole from there. Mimir keeps the sample and not the start time, so PromQL sees a new beginning only where a value falls. On this corpus m04 and m14 are the truth's all the same, and m03, m06 and m07 are not: each question's note says by how much. Mimir's own way to keep a start, a sample of nought written at the start time (experimental), was tried on a small corpus and is not used: it wrote such samples for gauges and for the delta sum as well, and five questions that are right without it were then wrong.",
+  "What a question made Mimir read. Mimir's API does not say what a request read from S3, so the record has no GETs or bytes for a request. Its own counters say what a process did, and in the rounds a process answers one question's six requests, a cold one and five warm; they were saved before each stop. m00 and m10 ask of everything that was sent, and are the heaviest: for the six requests of m00 the store-gateway fetched 188.9 GiB from S3 in 37,416 range reads, 188.3 GiB of them ranges of chunks from which it returned 25.1 GiB of chunks, and for m10's 189.0 GiB in 37,869 reads (188.3 GiB of chunk ranges, 25.1 GiB of chunks returned). The table is 17.11 GiB, so the six requests of either fetched eleven times the table between them (31.5 GiB each if they read alike: the counters do not say what one request fetched). Mimir as it comes keeps no chunk between requests, and their warm medians (20.8 and 21.4 s) are two thirds of their cold ones. m11's six requests fetched 23.7 GiB, m09's 22.3 GiB and m06's 6.5 GiB; every other question's under half a GiB. These are medians of the three rounds, which differ by under 1%; each question's are in its `six_requests_of_a_round`.",
+  "A question is asked of a process just started, with the host's page cache dropped: Mimir said it was ready a median of 18.2 s after its start (17.1 to 47.3). Its store-gateway keeps each block's index header in a file on the machine's disk (26 MB for the 7 blocks), which a stop leaves there, and at a start it opens again the headers that were in use before the stop (Mimir's changelog: \"retain lazy-loaded index headers between restarts by eagerly loading them during startup\", always on in this release). So a cold request does not fetch the index headers from S3; the rest of a block's index and its chunks it does. Between warm requests the process keeps index entries in its own memory (its in-memory index cache, as it comes); no cache of chunks or of results is configured, as it comes.",
+  "S3's slowing. Mimir counts its operations on the bucket that failed, and its log names a failure. None failed while it was loaded. 59 range reads of its store-gateway failed within five seconds during a count made before the table was at rest: S3 reset a connection (Mimir's log: \"read: connection reset by peer\"), Mimir asked that query again by itself, and the count was equal. In this record's rounds none failed. Its log has no line that names SlowDown. Neither would show a request that S3 answered with SlowDown and that was sent again inside an operation, and Mimir's documentation does not say what its S3 client does then. So this record cannot say that S3 slowed nothing. Other tests may have been writing to the same bucket under other prefixes meanwhile; this run did not measure them.",
+  "Mimir's one process held 58.17 GiB at the most while it was loaded (62,463,242,240 bytes), on a machine of 61.6 GiB that the sender shared. Asked to stop for the first time, after the load and the count, it took 1.1 s.",
+  "The rounds were taken three times, and this record is of the third. The first set was begun while Mimir's compactor was still merging the load's blocks, by a fault of this run's own scripts, which took another load's end for this one's: in it m00 had no answer within 60 s in any round, and m10 none in two of the three. The second was begun 40 minutes after the last compaction. For 50 minutes after it has replaced a block, Mimir's querier asks for the replaced block beside its replacement (see `load.at_rest_is`), and that set's first round was asked in that state as far as m10: nine of its questions (m00 to m10 but m03, and m08 which is not asked) read replaced blocks beside the seven, and m00's first request had no answer within 60 s (in its other two rounds it took 32.8 and 32.5 s). The third was begun 118 minutes after the last compaction, with nothing else changed, and every process of it read the seven blocks alone. Every answer that came was the same in all three sets: the same fourteen questions the truth's, the same three not. What the first two show is of Mimir and worth a reader's knowing: asked within 50 minutes of its compactor's last merge it reads more than its table, and this record's times are not of that state."
+ ],
+ "verdicts": {
+  "questions": 18,
+  "every_answer_the_truths": 14,
+  "language": "PromQL",
+  "said_exactly": {
+   "questions": [
+    "m01",
+    "m02",
+    "m05",
+    "m09",
+    "m11",
+    "m12",
+    "m13",
+    "m15",
+    "m16",
+    "m17"
+   ],
+   "of_them_the_truths": [
+    "m01",
+    "m02",
+    "m05",
+    "m09",
+    "m11",
+    "m12",
+    "m13",
+    "m15",
+    "m16",
+    "m17"
+   ]
+  },
+  "said_with_a_difference": {
+   "questions": [
+    "m00",
+    "m03",
+    "m04",
+    "m06",
+    "m07",
+    "m10",
+    "m14"
+   ],
+   "of_them_the_truths": [
+    "m00",
+    "m04",
+    "m10",
+    "m14"
+   ]
+  },
+  "cannot_be_said": [
+   "m08"
+  ],
+  "is": "The first count is the test's verdict, by the test's own comparison with the truth. Each question was put to Mimir in PromQL, and `said` on each says whether PromQL over what Mimir keeps says the question exactly, says it with a difference (`said_how` names it), or cannot say it. A question that cannot be said was not asked and is not right. One said with a difference is right where its answer is the truth's and wrong where it is not, as any other. Mimir keeps a sample's time to the millisecond, which is all the corpus's times have, so there is no second verdict to the second."
+ },
+ "queries": [
+  {
+   "id": "m00",
+   "family": "everything that was sent",
+   "asks": "Every point in the table, by kind of metric.",
+   "truth_sql": "SELECT kind AS kind, count(*) AS points FROM points GROUP BY 1 ORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 32182.35
+   },
+   "status": "passed",
+   "cold_ms": 30709.9,
+   "cold_p95_ms": 32009.0,
+   "warm_ms": 20834.2,
+   "warm_p95_ms": 21859.8,
+   "cold_whole_ms": 30710.0,
+   "warm_whole_ms": 20834.4,
+   "ready_seconds": 31.2,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 37416,
+    "bytes_fetched_from_the_bucket": 202870183907,
+    "blocks_read_a_series_call": 7.0
+   },
+   "said": "with a difference",
+   "said_how": "Mimir's series do not say a metric's kind, so the question names the metrics of each kind; a histogram's points are counted as the samples of its _count series.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1794096000, \"keys\": {\"kind\": \"kind\"}, \"value\": \"points\", \"types\": {\"points\": \"int\"}}\n# said with a difference: Mimir's series do not say a metric's kind, so the question names the metrics of each kind;\n# a histogram's points are counted as the samples of its _count series.\nlabel_replace(sum(count_over_time(k8s_node_cpu_usage[604801s])) + sum(count_over_time(k8s_node_uptime[604801s])) + sum(count_over_time(k8s_pod_cpu_usage[604801s])), \"kind\", \"gauge\", \"\", \"\")\nor label_replace(sum(count_over_time(k8s_node_memory_working_set[604801s])) + sum(count_over_time(k8s_node_filesystem_usage[604801s])) + sum(count_over_time(k8s_node_network_io[604801s])) + sum(count_over_time(system_cpu_time[604801s])) + sum(count_over_time(system_disk_io[604801s])) + sum(count_over_time(k8s_pod_cpu_time[604801s])) + sum(count_over_time(k8s_pod_memory_working_set[604801s])) + sum(count_over_time(k8s_pod_network_io[604801s])) + sum(count_over_time(container_cpu_time[604801s])) + sum(count_over_time(container_memory_working_set[604801s])) + sum(count_over_time(k8s_deployment_pod_desired[604801s])) + sum(count_over_time(k8s_deployment_pod_available[604801s])) + sum(count_over_time(k8s_container_restart_count[604801s])) + sum(count_over_time(http_server_active_requests[604801s])) + sum(count_over_time(messaging_client_consumed_messages[604801s])), \"kind\", \"sum\", \"\", \"\")\nor label_replace(sum(count_over_time(http_server_request_duration_count[604801s])), \"kind\", \"histogram\", \"\", \"\")\nor label_replace(sum(count_over_time(http_client_request_duration[604801s])), \"kind\", \"exponential_histogram\", \"\", \"\")"
+  },
+  {
+   "id": "m01",
+   "family": "the newest value of a gauge",
+   "asks": "The newest k8s.pod.cpu.usage of pod offers-api-tzxcw22sr-7v2rh in the five minutes to the instant.",
+   "truth_sql": "SELECT time_ns AS time_ns, value_double AS cores\nFROM points\nWHERE metric = 'k8s.pod.cpu.usage' AND pod_uid = '018f5297-a05e-f75a-c13d-73ac99b7d63e' AND time_ns > 1793944500000000000 AND time_ns <= 1793944800000000000\nORDER BY 1 DESC LIMIT 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 165.381
+   },
+   "status": "passed",
+   "cold_ms": 230.7,
+   "cold_p95_ms": 261.0,
+   "warm_ms": 49.3,
+   "warm_p95_ms": 61.2,
+   "cold_whole_ms": 230.8,
+   "warm_whole_ms": 49.3,
+   "ready_seconds": 32.01,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 15,
+    "bytes_fetched_from_the_bucket": 109449,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly: an instant query looks back five minutes for the newest sample, which is Mimir's default (-querier.lookback-delta) and the question's five minutes.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {}, \"types\": {\"time_ns\": \"ns\", \"cores\": \"float\"}}\n# said exactly: an instant query looks back five minutes for the newest sample, which is Mimir's default\n# (-querier.lookback-delta) and the question's five minutes.\nlabel_replace(timestamp(k8s_pod_cpu_usage{k8s_pod_uid=\"018f5297-a05e-f75a-c13d-73ac99b7d63e\"}), \"v\", \"time_ns\", \"\", \"\")\nor label_replace(k8s_pod_cpu_usage{k8s_pod_uid=\"018f5297-a05e-f75a-c13d-73ac99b7d63e\"}, \"v\", \"cores\", \"\", \"\")"
+  },
+  {
+   "id": "m02",
+   "family": "the newest value of a gauge",
+   "asks": "Each pod's newest k8s.pod.memory.working_set in the two minutes to the instant, summed over namespace search.",
+   "truth_sql": "WITH newest AS (\n  SELECT value_int AS bytes, row_number() OVER (PARTITION BY pod_uid ORDER BY time_ns DESC) AS rn\n  FROM points\n  WHERE metric = 'k8s.pod.memory.working_set' AND cluster = 'prod-usw2' AND namespace = 'search' AND time_ns > 1793944680000000000 AND time_ns <= 1793944800000000000)\nSELECT count(*) AS pods, sum(bytes) AS bytes FROM newest WHERE rn = 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 213.878
+   },
+   "status": "passed",
+   "cold_ms": 299.5,
+   "cold_p95_ms": 316.2,
+   "warm_ms": 95.5,
+   "warm_p95_ms": 124.8,
+   "cold_whole_ms": 299.6,
+   "warm_whole_ms": 95.6,
+   "ready_seconds": 18.18,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 263,
+    "bytes_fetched_from_the_bucket": 61528223,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {}, \"types\": {\"pods\": \"int\", \"bytes\": \"int\"}}\n# said exactly.\nlabel_replace(count(count by (k8s_pod_uid) (last_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[2m]))), \"v\", \"pods\", \"\", \"\")\nor label_replace(sum(last_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[2m])), \"v\", \"bytes\", \"\", \"\")"
+  },
+  {
+   "id": "m03",
+   "family": "a counter's rate, with resets",
+   "asks": "The CPU seconds the containers of deployment orders-bff used in each five minutes of six hours in which one of them kept restarting (container.cpu.time, every mode), and how many times a counter began again.",
+   "truth_sql": "WITH pairs AS (\n  SELECT time_ns AS t, start_ns AS s, value_double AS v,\n         lag(value_double) OVER (PARTITION BY pod_uid, container, cpu_mode ORDER BY time_ns) AS v0,\n         lag(start_ns) OVER (PARTITION BY pod_uid, container, cpu_mode ORDER BY time_ns) AS s0\n  FROM points\n  WHERE metric = 'container.cpu.time' AND cluster = 'prod-use1' AND namespace = 'shop' AND workload = 'orders-bff' AND workload_kind = 'deployment' AND time_ns > 1793897700000000000 AND time_ns <= 1793919600000000000)\nSELECT (t // 300000000000) * 300 AS window_start,\n       sum(CASE WHEN s = s0 THEN v - v0 WHEN s > 1793897700000000000 THEN v ELSE 0 END) AS increase,\n       sum(CASE WHEN s <> s0 THEN 1 ELSE 0 END) AS resets\nFROM pairs WHERE t > 1793898000000000000\nGROUP BY 1 ORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 0,
+   "asked_once_before": {
+    "status": "wrong",
+    "ms": 247.401,
+    "detail": "resets: 4 where the truth has 6 in {'window_start': 1793903400}"
+   },
+   "status": "wrong",
+   "statuses": {
+    "wrong": 18
+   },
+   "details": [
+    "resets: 4 where the truth has 6 in {'window_start': 1793903400}"
+   ],
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 29,
+    "bytes_fetched_from_the_bucket": 7491121,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "with a difference",
+   "said_how": "A cumulative point of the corpus carries its start time, and the truth takes a counter's whole value from where the start time is newer. Mimir keeps the sample and not the start time. PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental, -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes is new in the range, its first value counted whole (first_over_time ... unless ... offset). `resets` counts the falls of a value. The first window takes in a point on the range's first instant and the last leaves out one on its last, where the truth does the opposite. On this corpus one of the 72 windows is not the truth's: in the five minutes from 1793903400 the truth has 6 new beginnings and 512.2728 CPU seconds, and the answer 4 and 510.7020. The other 71 windows are the truth's; over the six hours the answer has 106 of the truth's 108 new beginnings and 1.57 of its 39,113.64 CPU seconds fewer.",
+   "promql": "#! {\"api\": \"query_range\", \"start\": 1793898299.999, \"end\": 1793919599.999, \"step\": 300, \"keys\": {}, \"window\": {\"column\": \"window_start\", \"seconds\": 300}, \"types\": {\"increase\": \"float\", \"resets\": \"int\"}}\n# said with a difference: a cumulative point of the corpus carries its start time, and the truth takes a\n# counter's whole value from where the start time is newer. Mimir keeps the sample and not the start time.\n# PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is\n# kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the\n# last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental,\n# -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes\n# is new in the range, its first value counted whole (first_over_time ... unless ... offset).\n# `resets` counts the falls of a value.\n# The first window takes in a point on the range's first instant and the last leaves out one on its last,\n# where the truth does the opposite.\nlabel_replace(sum((increase(container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"}[5m] anchored) + (first_over_time(container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"}[5m]) unless container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"} offset 5m) or increase(container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"}[5m] anchored) or (first_over_time(container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"}[5m]) unless container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"} offset 5m))), \"v\", \"increase\", \"\", \"\")\nor label_replace(sum(resets(container_cpu_time{k8s_cluster_name=\"prod-use1\", k8s_namespace_name=\"shop\", k8s_deployment_name=\"orders-bff\"}[5m] anchored)), \"v\", \"resets\", \"\", \"\")",
+   "answered_ms": {
+    "cold": 300.7,
+    "warm": 104.0,
+    "is": "the medians of the timed run's cold and warm requests for this question, every one of which was answered; the test gives no time to an answer that is not the truth's, and these are no part of its verdict"
+   }
+  },
+  {
+   "id": "m04",
+   "family": "a counter's rate, with resets",
+   "asks": "The bytes the pods of namespace search received and sent in each hour of the day to the instant (k8s.pod.network.io).",
+   "truth_sql": "WITH pairs AS (\n  SELECT time_ns AS t, start_ns AS s, value_int AS v, direction AS direction,\n         lag(value_int) OVER (PARTITION BY pod_uid, direction ORDER BY time_ns) AS v0,\n         lag(start_ns) OVER (PARTITION BY pod_uid, direction ORDER BY time_ns) AS s0\n  FROM points\n  WHERE metric = 'k8s.pod.network.io' AND cluster = 'prod-usw2' AND namespace = 'search' AND time_ns > 1793858100000000000 AND time_ns <= 1793944800000000000)\nSELECT (t // 3600000000000) * 3600 AS window_start, direction,\n       sum(CASE WHEN s = s0 THEN v - v0 WHEN s > 1793858100000000000 THEN v ELSE 0 END) AS increase,\n       sum(CASE WHEN s <> s0 THEN 1 ELSE 0 END) AS resets\nFROM pairs WHERE t > 1793858400000000000\nGROUP BY 1, 2 ORDER BY 1, 2",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 278.831
+   },
+   "status": "passed",
+   "cold_ms": 474.0,
+   "cold_p95_ms": 499.2,
+   "warm_ms": 248.8,
+   "warm_p95_ms": 286.0,
+   "cold_whole_ms": 474.3,
+   "warm_whole_ms": 249.0,
+   "ready_seconds": 18.15,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 369,
+    "bytes_fetched_from_the_bucket": 174389797,
+    "blocks_read_a_series_call": 1.38
+   },
+   "said": "with a difference",
+   "said_how": "A cumulative point of the corpus carries its start time, and the truth takes a counter's whole value from where the start time is newer. Mimir keeps the sample and not the start time. PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental, -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes is new in the range, its first value counted whole (first_over_time ... unless ... offset). `resets` counts the falls of a value. The first window takes in a point on the range's first instant and the last leaves out one on its last, where the truth does the opposite.",
+   "promql": "#! {\"api\": \"query_range\", \"start\": 1793861999.999, \"end\": 1793944799.999, \"step\": 3600, \"keys\": {\"network_io_direction\": \"direction\"}, \"window\": {\"column\": \"window_start\", \"seconds\": 3600}, \"types\": {\"increase\": \"int\", \"resets\": \"int\"}}\n# said with a difference: a cumulative point of the corpus carries its start time, and the truth takes a\n# counter's whole value from where the start time is newer. Mimir keeps the sample and not the start time.\n# PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is\n# kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the\n# last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental,\n# -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes\n# is new in the range, its first value counted whole (first_over_time ... unless ... offset).\n# `resets` counts the falls of a value.\n# The first window takes in a point on the range's first instant and the last leaves out one on its last,\n# where the truth does the opposite.\nlabel_replace(sum by (network_io_direction) ((increase(k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h] anchored) + (first_over_time(k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]) unless k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"} offset 1h) or increase(k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h] anchored) or (first_over_time(k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]) unless k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"} offset 1h))), \"v\", \"increase\", \"\", \"\")\nor label_replace(sum by (network_io_direction) (resets(k8s_pod_network_io{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h] anchored)), \"v\", \"resets\", \"\", \"\")"
+  },
+  {
+   "id": "m05",
+   "family": "the top by a gauge at an instant",
+   "asks": "The ten pods of cluster prod-usw2 with the most working set memory at the instant.",
+   "truth_sql": "WITH newest AS (\n  SELECT pod_uid AS pod_uid, pod AS pod, namespace AS namespace, value_int AS bytes,\n         row_number() OVER (PARTITION BY pod_uid ORDER BY time_ns DESC) AS rn\n  FROM points\n  WHERE metric = 'k8s.pod.memory.working_set' AND cluster = 'prod-usw2' AND time_ns > 1793944740000000000 AND time_ns <= 1793944800000000000)\nSELECT pod_uid, pod, namespace, bytes FROM newest WHERE rn = 1 ORDER BY bytes DESC, pod_uid LIMIT 10",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 87.958
+   },
+   "status": "passed",
+   "cold_ms": 258.8,
+   "cold_p95_ms": 410.3,
+   "warm_ms": 83.1,
+   "warm_p95_ms": 86.0,
+   "cold_whole_ms": 258.9,
+   "warm_whole_ms": 83.2,
+   "ready_seconds": 18.29,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 9,
+    "bytes_fetched_from_the_bucket": 44196645,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly, but for the order of two pods with the same bytes, which PromQL does not say.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"k8s_pod_uid\": \"pod_uid\", \"k8s_pod_name\": \"pod\", \"k8s_namespace_name\": \"namespace\"}, \"value\": \"bytes\", \"types\": {\"bytes\": \"int\"}, \"order\": \"as Mimir returns them\"}\n# said exactly, but for the order of two pods with the same bytes, which PromQL does not say.\nsort_desc(topk(10, last_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\"}[1m])))"
+  },
+  {
+   "id": "m06",
+   "family": "a histogram's counts",
+   "asks": "The requests service offers-api served in the day to the instant, by route and by bucket of http.server.request.duration (bucket 1 is up to 0.005 s, bucket 15 is over 10 s).",
+   "truth_sql": "WITH b AS (SELECT * FROM (VALUES (1, 0.0, 0.005), (2, 0.005, 0.01), (3, 0.01, 0.025), (4, 0.025, 0.05), (5, 0.05, 0.075), (6, 0.075, 0.1), (7, 0.1, 0.25), (8, 0.25, 0.5), (9, 0.5, 0.75), (10, 0.75, 1.0), (11, 1.0, 2.5), (12, 2.5, 5.0), (13, 5.0, 7.5), (14, 7.5, 10.0), (15, 10.0, 10.0)) AS v(i, lo, hi)),\nlives AS (\n  SELECT route AS route, b.i AS i,\n         max(bucket_counts[b.i]) FILTER (WHERE time_ns > 1793858400000000000) AS at_end,\n         max(bucket_counts[b.i]) FILTER (WHERE time_ns <= 1793858400000000000) AS before\n  FROM points CROSS JOIN b\n  WHERE metric = 'http.server.request.duration' AND cluster = 'prod-usw2' AND namespace = 'data' AND workload = 'offers-api' AND workload_kind = 'deployment' AND time_ns > 1793858100000000000 AND time_ns <= 1793944800000000000\n  GROUP BY pod_uid, method, route, status, start_ns, b.i)\nSELECT route, i AS bucket, sum(at_end - coalesce(before, 0)) AS requests\nFROM lives WHERE at_end IS NOT NULL\nGROUP BY route, i ORDER BY route, i",
+   "requests": 18,
+   "answers_equal_to_truth": 0,
+   "asked_once_before": {
+    "status": "wrong",
+    "ms": 8354.225,
+    "detail": "requests: 42219 where the truth has 42221 in {'route': '/api/v1/accounts', 'bucket': 4}"
+   },
+   "status": "wrong",
+   "statuses": {
+    "wrong": 18
+   },
+   "details": [
+    "requests: 42219 where the truth has 42221 in {'route': '/api/v1/accounts', 'bucket': 4}"
+   ],
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 33383,
+    "bytes_fetched_from_the_bucket": 6935524457,
+    "blocks_read_a_series_call": 1.67
+   },
+   "said": "with a difference",
+   "said_how": "A cumulative point of the corpus carries its start time, and the truth's rule is by lives, a series and a start time. Mimir keeps the sample and not the start time. PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental, -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes is new in the range, its first value counted whole (first_over_time ... unless ... offset). A bucket's own count is the count up to its bound less the count up to the bound below it. On this corpus 19 of the 555 rows are not the truth's, none by more than 3 requests: over all rows the answer has 4,780,167 requests where the truth has 4,780,193, 26 fewer.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"http_route\": \"route\", \"bucket\": \"bucket\"}, \"value\": \"requests\", \"types\": {\"bucket\": \"int\", \"requests\": \"int\"}}\n# said with a difference: a cumulative point of the corpus carries its start time, and the truth's rule is by\n# lives, a series and a start time. Mimir keeps the sample and not the start time.\n# PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is\n# kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the\n# last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental,\n# -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes\n# is new in the range, its first value counted whole (first_over_time ... unless ... offset).\n# A bucket's own count is the count up to its bound less the count up to the bound below it.\nlabel_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"} offset 1d))), \"bucket\", \"1\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.005\"} offset 1d))), \"bucket\", \"2\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.01\"} offset 1d))), \"bucket\", \"3\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.025\"} offset 1d))), \"bucket\", \"4\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.05\"} offset 1d))), \"bucket\", \"5\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.075\"} offset 1d))), \"bucket\", \"6\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.1\"} offset 1d))), \"bucket\", \"7\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.25\"} offset 1d))), \"bucket\", \"8\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.5\"} offset 1d))), \"bucket\", \"9\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"0.75\"} offset 1d))), \"bucket\", \"10\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"1\"} offset 1d))), \"bucket\", \"11\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"2.5\"} offset 1d))), \"bucket\", \"12\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"5\"} offset 1d))), \"bucket\", \"13\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"7.5\"} offset 1d))), \"bucket\", \"14\", \"\", \"\")\nor label_replace(sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d)))\n   - sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"10\"} offset 1d))), \"bucket\", \"15\", \"\", \"\")",
+   "answered_ms": {
+    "cold": 9387.5,
+    "warm": 7032.1,
+    "is": "the medians of the timed run's cold and warm requests for this question, every one of which was answered; the test gives no time to an answer that is not the truth's, and these are no part of its verdict"
+   }
+  },
+  {
+   "id": "m07",
+   "family": "a quantile from a histogram",
+   "asks": "The 95th percentile of the duration of the requests service offers-api served in the day to the instant, by route: the rank 0.95 of the count, placed in its bucket by a straight line between the bucket's bounds; from nought in the first bucket; 10 s in the last.",
+   "truth_sql": "WITH b AS (SELECT * FROM (VALUES (1, 0.0, 0.005), (2, 0.005, 0.01), (3, 0.01, 0.025), (4, 0.025, 0.05), (5, 0.05, 0.075), (6, 0.075, 0.1), (7, 0.1, 0.25), (8, 0.25, 0.5), (9, 0.5, 0.75), (10, 0.75, 1.0), (11, 1.0, 2.5), (12, 2.5, 5.0), (13, 5.0, 7.5), (14, 7.5, 10.0), (15, 10.0, 10.0)) AS v(i, lo, hi)),\nlives AS (\n  SELECT route AS route, b.i AS i,\n         max(bucket_counts[b.i]) FILTER (WHERE time_ns > 1793858400000000000) AS at_end,\n         max(bucket_counts[b.i]) FILTER (WHERE time_ns <= 1793858400000000000) AS before\n  FROM points CROSS JOIN b\n  WHERE metric = 'http.server.request.duration' AND cluster = 'prod-usw2' AND namespace = 'data' AND workload = 'offers-api' AND workload_kind = 'deployment' AND time_ns > 1793858100000000000 AND time_ns <= 1793944800000000000\n  GROUP BY pod_uid, method, route, status, start_ns, b.i),\nby_route AS (SELECT route, i, sum(at_end - coalesce(before, 0)) AS n FROM lives WHERE at_end IS NOT NULL GROUP BY route, i),\nranked AS (SELECT route, i, n, sum(n) OVER (PARTITION BY route ORDER BY i) AS upto_here, sum(n) OVER (PARTITION BY route) AS total FROM by_route),\nhit AS (SELECT route, min(i) AS i FROM ranked WHERE total > 0 AND upto_here >= 0.95 * total GROUP BY route)\nSELECT r.route AS route, r.total AS requests, r.i AS bucket,\n       b.lo + (b.hi - b.lo) * (0.95 * r.total - (r.upto_here - r.n)) / r.n AS p95\nFROM ranked r JOIN hit h ON r.route = h.route AND r.i = h.i JOIN b ON b.i = r.i\nORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 0,
+   "asked_once_before": {
+    "status": "wrong",
+    "ms": 3603.04,
+    "detail": "requests: 85722 where the truth has 85725 in {'route': '/api/v1/accounts'}"
+   },
+   "status": "wrong",
+   "statuses": {
+    "wrong": 18
+   },
+   "details": [
+    "requests: 85722 where the truth has 85725 in {'route': '/api/v1/accounts'}"
+   ],
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 2580,
+    "bytes_fetched_from_the_bucket": 482380263,
+    "blocks_read_a_series_call": 1.67
+   },
+   "said": "with a difference",
+   "said_how": "A cumulative point of the corpus carries its start time, and the truth's rule is by lives, a series and a start time. Mimir keeps the sample and not the start time. PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental, -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes is new in the range, its first value counted whole (first_over_time ... unless ... offset). histogram_quantile places the rank in its bucket by a straight line, from nought in the first bucket, and gives the highest bound, 10 s, for a rank in the last. On this corpus 15 of the 37 routes are not the truth's: their counts of requests are 26 fewer in all (4,780,167 where the truth has 4,780,193), none by more than 6. The bucket is the truth's for every route, and no 95th percentile is further from the truth's than 0.000013 s.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"http_route\": \"route\"}, \"types\": {\"requests\": \"int\", \"bucket\": \"int\", \"p95\": \"float\"}}\n# said with a difference: a cumulative point of the corpus carries its start time, and the truth's rule is by\n# lives, a series and a start time. Mimir keeps the sample and not the start time.\n# PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is\n# kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the\n# last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental,\n# -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes\n# is new in the range, its first value counted whole (first_over_time ... unless ... offset).\n# histogram_quantile places the rank in its bucket by a straight line, from nought in the first bucket,\n# and gives the highest bound, 10 s, for a rank in the last.\nlabel_replace((sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d))) > 0), \"v\", \"requests\", \"\", \"\")\nor label_replace((count by (http_route) (sum by (http_route, le) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 1d))) < on (http_route) group_left () (0.95 * sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d))))) + 1 or (sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d))) > 0) * 0 + 1) and on (http_route) (sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d))) > 0), \"v\", \"bucket\", \"\", \"\")\nor label_replace(histogram_quantile(0.95, sum by (http_route, le) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 1d)))) and on (http_route) (sum by (http_route) ((increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) + (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d) or increase(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d] anchored) or (first_over_time(http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"}[1d]) unless http_server_request_duration_bucket{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", le=\"+Inf\"} offset 1d))) > 0), \"v\", \"p95\", \"\", \"\")",
+   "answered_ms": {
+    "cold": 5323.3,
+    "warm": 3458.2,
+    "is": "the medians of the timed run's cold and warm requests for this question, every one of which was answered; the test gives no time to an answer that is not the truth's, and these are no part of its verdict"
+   }
+  },
+  {
+   "id": "m08",
+   "family": "a quantile from an exponential histogram",
+   "asks": "The 99th percentile of the duration of the requests service promo-edge made to audit-gateway.labs.svc.cluster.local in the hour to the instant (http.client.request.duration): the bucket in which the rank 0.99 of the count falls, and that bucket's upper bound, 2^((bucket + 1) / 2^scale).",
+   "truth_sql": "WITH j AS (SELECT * FROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9), (10), (11), (12), (13), (14), (15), (16), (17), (18), (19), (20), (21), (22), (23), (24), (25), (26), (27), (28), (29), (30), (31), (32), (33), (34), (35), (36), (37), (38), (39), (40), (41), (42), (43), (44), (45), (46), (47), (48), (49), (50), (51), (52), (53), (54), (55), (56), (57), (58), (59), (60), (61), (62), (63)) AS v(j)),\nlives AS (\n  SELECT scale AS scale, positive_offset + j.j AS bucket,\n         max(positive_counts[j.j + 1]) FILTER (WHERE time_ns > 1793941200000000000) AS at_end,\n         max(positive_counts[j.j + 1]) FILTER (WHERE time_ns <= 1793941200000000000) AS before\n  FROM points CROSS JOIN j\n  WHERE metric = 'http.client.request.duration' AND cluster = 'prod-usw2' AND namespace = 'search' AND workload = 'promo-edge' AND workload_kind = 'deployment' AND server_address = 'audit-gateway.labs.svc.cluster.local' AND time_ns > 1793940900000000000 AND time_ns <= 1793944800000000000 AND j.j < len(positive_counts)\n  GROUP BY pod_uid, method, start_ns, scale, positive_offset + j.j),\nby_bucket AS (SELECT scale, bucket, sum(at_end - coalesce(before, 0)) AS n FROM lives WHERE at_end IS NOT NULL GROUP BY scale, bucket),\nranked AS (SELECT scale, bucket, sum(n) OVER (ORDER BY bucket) AS upto_here, sum(n) OVER () AS total FROM by_bucket)\nSELECT scale, bucket, total AS requests, power(2.0, (bucket + 1) / power(2.0, scale)) AS p99_upper_bound\nFROM ranked WHERE upto_here >= 0.99 * total ORDER BY bucket LIMIT 1",
+   "requests": 0,
+   "status": "not_said",
+   "said": "cannot be said",
+   "said_how": "cannot be said. What PromQL can say instead is the 99th percentile itself, placed inside its bucket, and the count of the requests: histogram_quantile(0.99, sum(increase(http_client_request_duration{...}[1h] anchored))) histogram_count(sum(increase(http_client_request_duration{...}[1h] anchored)))",
+   "promql": "#! {\"cannot\": \"PromQL has no function that gives the bucket of a native histogram a rank falls in, that bucket's bound or the histogram's scale. What it has places a value inside the bucket (Prometheus' documentation: \\\"the `histogram_quantile()` function interpolates the quantile value within the bucket the quantile value falls into\\\"), so the scale, the bucket's number and its bound would have to be worked out outside Mimir from the buckets it returns, and the test takes no answer that the engine did not compute.\"}\n# cannot be said. What PromQL can say instead is the 99th percentile itself, placed inside its bucket, and\n# the count of the requests:\n# histogram_quantile(0.99, sum(increase(http_client_request_duration{...}[1h] anchored)))\n# histogram_count(sum(increase(http_client_request_duration{...}[1h] anchored)))\n",
+   "why": "PromQL has no function that gives the bucket of a native histogram a rank falls in, that bucket's bound or the histogram's scale. What it has places a value inside the bucket (Prometheus' documentation: \"the `histogram_quantile()` function interpolates the quantile value within the bucket the quantile value falls into\"), so the scale, the bucket's number and its bound would have to be worked out outside Mimir from the buckets it returns, and the test takes no answer that the engine did not compute.",
+   "nearest": "`histogram_quantile(0.99, sum(increase(http_client_request_duration{...}[1h] anchored)))` over the same series and hour, which places a value inside the bucket: 0.06227 s on this load, where the truth's bucket runs from 0.0612 to 0.0625 s; and `histogram_count` of the same, 177,755, which is the truth's count. It lacks the bucket's number, its upper bound and the histogram's scale.",
+   "not_asked": "no request of this question was sent. The timed run's samples hold a line for each time its turn came, with no time; the reader was stopped and started for it as for the others"
+  },
+  {
+   "id": "m09",
+   "family": "how many series were alive",
+   "asks": "The series with a point in the hour to the instant, by metric. A series is a metric with all its resource attributes and all its point attributes.",
+   "truth_sql": "SELECT metric, count(*) AS series FROM (\n  SELECT DISTINCT metric AS metric, series\n  FROM points\n  WHERE time_ns > 1793941200000000000 AND time_ns <= 1793944800000000000)\nGROUP BY 1 ORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 4054.322
+   },
+   "status": "passed",
+   "cold_ms": 6433.5,
+   "cold_p95_ms": 6606.0,
+   "warm_ms": 4529.8,
+   "warm_p95_ms": 4942.5,
+   "cold_whole_ms": 6433.7,
+   "warm_whole_ms": 4530.0,
+   "ready_seconds": 31.17,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 9017,
+    "bytes_fetched_from_the_bucket": 23927444203,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly as far as a series is the same thing: here a metric with all its labels, which are the point's attributes and the promoted resource attributes; a histogram's series are counted by its _count series. Each metric is named with its own name, which Mimir holds with underscores for the dots.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"metric\": \"metric\"}, \"value\": \"series\", \"types\": {\"series\": \"int\"}}\n# said exactly as far as a series is the same thing: here a metric with all its labels, which are the point's\n# attributes and the promoted resource attributes; a histogram's series are counted by its _count series.\n# Each metric is named with its own name, which Mimir holds with underscores for the dots.\nlabel_replace(count(last_over_time(k8s_node_cpu_usage[1h])), \"metric\", \"k8s.node.cpu.usage\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_node_uptime[1h])), \"metric\", \"k8s.node.uptime\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_pod_cpu_usage[1h])), \"metric\", \"k8s.pod.cpu.usage\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_node_memory_working_set[1h])), \"metric\", \"k8s.node.memory.working_set\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_node_filesystem_usage[1h])), \"metric\", \"k8s.node.filesystem.usage\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_node_network_io[1h])), \"metric\", \"k8s.node.network.io\", \"\", \"\")\nor label_replace(count(last_over_time(system_cpu_time[1h])), \"metric\", \"system.cpu.time\", \"\", \"\")\nor label_replace(count(last_over_time(system_disk_io[1h])), \"metric\", \"system.disk.io\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_pod_cpu_time[1h])), \"metric\", \"k8s.pod.cpu.time\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_pod_memory_working_set[1h])), \"metric\", \"k8s.pod.memory.working_set\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_pod_network_io[1h])), \"metric\", \"k8s.pod.network.io\", \"\", \"\")\nor label_replace(count(last_over_time(container_cpu_time[1h])), \"metric\", \"container.cpu.time\", \"\", \"\")\nor label_replace(count(last_over_time(container_memory_working_set[1h])), \"metric\", \"container.memory.working_set\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_deployment_pod_desired[1h])), \"metric\", \"k8s.deployment.pod.desired\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_deployment_pod_available[1h])), \"metric\", \"k8s.deployment.pod.available\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_container_restart_count[1h])), \"metric\", \"k8s.container.restart.count\", \"\", \"\")\nor label_replace(count(last_over_time(http_server_active_requests[1h])), \"metric\", \"http.server.active_requests\", \"\", \"\")\nor label_replace(count(last_over_time(messaging_client_consumed_messages[1h])), \"metric\", \"messaging.client.consumed.messages\", \"\", \"\")\nor label_replace(count(last_over_time(http_server_request_duration_count[1h])), \"metric\", \"http.server.request.duration\", \"\", \"\")\nor label_replace(count(last_over_time(http_client_request_duration[1h])), \"metric\", \"http.client.request.duration\", \"\", \"\")"
+  },
+  {
+   "id": "m10",
+   "family": "how many series were alive",
+   "asks": "The series ever seen in the whole span, by kind of metric.",
+   "truth_sql": "SELECT kind, count(*) AS series FROM (\n  SELECT DISTINCT kind AS kind, metric AS metric, series\n  FROM points\n  WHERE time_ns > 1793491199000000000 AND time_ns <= 1794096000000000000)\nGROUP BY 1 ORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 21370.131
+   },
+   "status": "passed",
+   "cold_ms": 32274.4,
+   "cold_p95_ms": 33144.2,
+   "warm_ms": 21407.7,
+   "warm_p95_ms": 22042.4,
+   "cold_whole_ms": 32274.5,
+   "warm_whole_ms": 21407.9,
+   "ready_seconds": 31.97,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 37869,
+    "bytes_fetched_from_the_bucket": 202984370337,
+    "blocks_read_a_series_call": 7.0
+   },
+   "said": "with a difference",
+   "said_how": "Mimir's series do not say a metric's kind, so the question names the metrics of each kind; a series is a metric with all its labels, and a histogram's are counted by its _count series.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1794096000, \"keys\": {\"kind\": \"kind\"}, \"value\": \"series\", \"types\": {\"series\": \"int\"}}\n# said with a difference: Mimir's series do not say a metric's kind, so the question names the metrics of each kind;\n# a series is a metric with all its labels, and a histogram's are counted by its _count series.\nlabel_replace(count(last_over_time(k8s_node_cpu_usage[604801s])) + count(last_over_time(k8s_node_uptime[604801s])) + count(last_over_time(k8s_pod_cpu_usage[604801s])), \"kind\", \"gauge\", \"\", \"\")\nor label_replace(count(last_over_time(k8s_node_memory_working_set[604801s])) + count(last_over_time(k8s_node_filesystem_usage[604801s])) + count(last_over_time(k8s_node_network_io[604801s])) + count(last_over_time(system_cpu_time[604801s])) + count(last_over_time(system_disk_io[604801s])) + count(last_over_time(k8s_pod_cpu_time[604801s])) + count(last_over_time(k8s_pod_memory_working_set[604801s])) + count(last_over_time(k8s_pod_network_io[604801s])) + count(last_over_time(container_cpu_time[604801s])) + count(last_over_time(container_memory_working_set[604801s])) + count(last_over_time(k8s_deployment_pod_desired[604801s])) + count(last_over_time(k8s_deployment_pod_available[604801s])) + count(last_over_time(k8s_container_restart_count[604801s])) + count(last_over_time(http_server_active_requests[604801s])) + count(last_over_time(messaging_client_consumed_messages[604801s])), \"kind\", \"sum\", \"\", \"\")\nor label_replace(count(last_over_time(http_server_request_duration_count[604801s])), \"kind\", \"histogram\", \"\", \"\")\nor label_replace(count(last_over_time(http_client_request_duration[604801s])), \"kind\", \"exponential_histogram\", \"\", \"\")"
+  },
+  {
+   "id": "m11",
+   "family": "an average over the whole span",
+   "asks": "The average k8s.pod.cpu.usage and its points by cluster for each day of the whole span.",
+   "truth_sql": "SELECT (time_ns // 86400000000000) * 86400 AS step_start, cluster AS cluster, count(*) AS points, avg(value_double) AS cores\nFROM points\nWHERE metric = 'k8s.pod.cpu.usage' AND time_ns > 1793491199000000000 AND time_ns <= 1794096000000000000\nGROUP BY 1, 2 ORDER BY 1, 2",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 5880.034
+   },
+   "status": "passed",
+   "cold_ms": 6465.8,
+   "cold_p95_ms": 6905.4,
+   "warm_ms": 5786.2,
+   "warm_p95_ms": 6600.2,
+   "cold_whole_ms": 6466.1,
+   "warm_whole_ms": 5786.4,
+   "ready_seconds": 17.66,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 1081,
+    "bytes_fetched_from_the_bucket": 25480777417,
+    "blocks_read_a_series_call": 1.75
+   },
+   "said": "exactly",
+   "said_how": "said exactly: the average of the points is the sum of the values over the count of the points.",
+   "promql": "#! {\"api\": \"query_range\", \"start\": 1793577599.999, \"end\": 1794095999.999, \"step\": 86400, \"keys\": {\"k8s_cluster_name\": \"cluster\"}, \"window\": {\"column\": \"step_start\", \"seconds\": 86400}, \"types\": {\"points\": \"int\", \"cores\": \"float\"}}\n# said exactly: the average of the points is the sum of the values over the count of the points.\nlabel_replace(sum by (k8s_cluster_name) (count_over_time(k8s_pod_cpu_usage[1d])), \"v\", \"points\", \"\", \"\")\nor label_replace(sum by (k8s_cluster_name) (sum_over_time(k8s_pod_cpu_usage[1d])) / sum by (k8s_cluster_name) (count_over_time(k8s_pod_cpu_usage[1d])), \"v\", \"cores\", \"\", \"\")"
+  },
+  {
+   "id": "m12",
+   "family": "a selection by a pattern",
+   "asks": "For the deployments of cluster prod-usw2 whose name matches ^[a-c][a-z]*-(api|web)$: their pods and the most working set memory any of them had in the six hours to the instant.",
+   "truth_sql": "SELECT namespace AS namespace, workload AS deployment, count(DISTINCT pod_uid) AS pods, max(value_int) AS most_bytes\nFROM points\nWHERE metric = 'k8s.pod.memory.working_set' AND cluster = 'prod-usw2' AND workload_kind = 'deployment' AND regexp_matches(workload, '^[a-c][a-z]*-(api|web)$') AND time_ns > 1793923200000000000 AND time_ns <= 1793944800000000000\nGROUP BY 1, 2 ORDER BY 1, 2",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 222.676
+   },
+   "status": "passed",
+   "cold_ms": 259.0,
+   "cold_p95_ms": 268.1,
+   "warm_ms": 81.0,
+   "warm_p95_ms": 318.8,
+   "cold_whole_ms": 259.1,
+   "warm_whole_ms": 81.1,
+   "ready_seconds": 31.85,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 108,
+    "bytes_fetched_from_the_bucket": 22118506,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly: a PromQL pattern is matched against the whole value, as the question's ^ and $ ask.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"k8s_namespace_name\": \"namespace\", \"k8s_deployment_name\": \"deployment\"}, \"types\": {\"pods\": \"int\", \"most_bytes\": \"int\"}}\n# said exactly: a PromQL pattern is matched against the whole value, as the question's ^ and $ ask.\nlabel_replace(count by (k8s_namespace_name, k8s_deployment_name) (count by (k8s_namespace_name, k8s_deployment_name, k8s_pod_uid) (max_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_deployment_name=~\"[a-c][a-z]*-(api|web)\"}[6h]))), \"v\", \"pods\", \"\", \"\")\nor label_replace(max by (k8s_namespace_name, k8s_deployment_name) (max_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_deployment_name=~\"[a-c][a-z]*-(api|web)\"}[6h])), \"v\", \"most_bytes\", \"\", \"\")"
+  },
+  {
+   "id": "m13",
+   "family": "a ratio of two metrics",
+   "asks": "For each pod of namespace search: its average CPU in use for each GiB of its average working set memory, over the hour to the instant.",
+   "truth_sql": "WITH cpu AS (\n  SELECT pod_uid AS pod_uid, avg(value_double) AS cores\n  FROM points\n  WHERE metric = 'k8s.pod.cpu.usage' AND cluster = 'prod-usw2' AND namespace = 'search' AND time_ns > 1793941200000000000 AND time_ns <= 1793944800000000000\n  GROUP BY 1),\nmem AS (\n  SELECT pod_uid AS pod_uid, avg(value_int) AS bytes\n  FROM points\n  WHERE metric = 'k8s.pod.memory.working_set' AND cluster = 'prod-usw2' AND namespace = 'search' AND time_ns > 1793941200000000000 AND time_ns <= 1793944800000000000\n  GROUP BY 1)\nSELECT cpu.pod_uid AS pod_uid, cores, bytes, cores / (bytes / 1073741824.0) AS cores_per_gib\nFROM cpu JOIN mem ON cpu.pod_uid = mem.pod_uid ORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 151.453
+   },
+   "status": "passed",
+   "cold_ms": 414.6,
+   "cold_p95_ms": 472.8,
+   "warm_ms": 177.7,
+   "warm_p95_ms": 287.4,
+   "cold_whole_ms": 415.3,
+   "warm_whole_ms": 178.5,
+   "ready_seconds": 17.38,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 619,
+    "bytes_fetched_from_the_bucket": 88968559,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"k8s_pod_uid\": \"pod_uid\"}, \"types\": {\"cores\": \"float\", \"bytes\": \"float\", \"cores_per_gib\": \"float\"}}\n# said exactly.\nlabel_replace((sum by (k8s_pod_uid) (sum_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))) and on (k8s_pod_uid) (sum by (k8s_pod_uid) (sum_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))), \"v\", \"cores\", \"\", \"\")\nor label_replace((sum by (k8s_pod_uid) (sum_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))) and on (k8s_pod_uid) (sum by (k8s_pod_uid) (sum_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))), \"v\", \"bytes\", \"\", \"\")\nor label_replace((sum by (k8s_pod_uid) (sum_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))) / on (k8s_pod_uid) ((sum by (k8s_pod_uid) (sum_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h])) / sum by (k8s_pod_uid) (count_over_time(k8s_pod_memory_working_set{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"search\"}[1h]))) / 1073741824), \"v\", \"cores_per_gib\", \"\", \"\")"
+  },
+  {
+   "id": "m14",
+   "family": "a ratio of two metrics",
+   "asks": "The requests service offers-api served in the six hours to the instant and how many of them ended with a status of 500 or more, by route. The status is an attribute sent as a whole number.",
+   "truth_sql": "WITH lives AS (\n  SELECT route AS route, status AS status,\n         max(\"count\") FILTER (WHERE time_ns > 1793923200000000000) AS at_end,\n         max(\"count\") FILTER (WHERE time_ns <= 1793923200000000000) AS before\n  FROM points\n  WHERE metric = 'http.server.request.duration' AND cluster = 'prod-usw2' AND namespace = 'data' AND workload = 'offers-api' AND workload_kind = 'deployment' AND time_ns > 1793922900000000000 AND time_ns <= 1793944800000000000\n  GROUP BY pod_uid, method, route, status, start_ns)\nSELECT route, sum(at_end - coalesce(before, 0)) AS requests,\n       sum(CASE WHEN status >= 500 THEN at_end - coalesce(before, 0) ELSE 0 END) AS errors\nFROM lives WHERE at_end IS NOT NULL\nGROUP BY route ORDER BY route",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 258.991
+   },
+   "status": "passed",
+   "cold_ms": 627.2,
+   "cold_p95_ms": 663.9,
+   "warm_ms": 229.9,
+   "warm_p95_ms": 285.2,
+   "cold_whole_ms": 627.5,
+   "warm_whole_ms": 230.2,
+   "ready_seconds": 17.57,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 879,
+    "bytes_fetched_from_the_bucket": 186810605,
+    "blocks_read_a_series_call": 1.67
+   },
+   "said": "with a difference",
+   "said_how": "A cumulative point of the corpus carries its start time, and the truth's rule is by lives, a series and a start time. Mimir keeps the sample and not the start time. PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental, -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes is new in the range, its first value counted whole (first_over_time ... unless ... offset). The status was sent as a whole number and is text in Mimir: 500 or more is said as a pattern, [5-9] and two more digits.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"http_route\": \"route\"}, \"types\": {\"requests\": \"int\", \"errors\": \"int\"}}\n# said with a difference: a cumulative point of the corpus carries its start time, and the truth's rule is by\n# lives, a series and a start time. Mimir keeps the sample and not the start time.\n# PromQL then sees that a counter began again only where its value falls. What PromQL can say from what is\n# kept, it says: an increase is the plain difference from the sample in the five minutes before a range to the\n# last sample in it, a fall taken as a new beginning (`anchored`, which extrapolates nothing; experimental,\n# -query-frontend.enabled-promql-extended-range-selectors), and a series with no sample in those five minutes\n# is new in the range, its first value counted whole (first_over_time ... unless ... offset).\n# The status was sent as a whole number and is text in Mimir: 500 or more is said as a pattern, [5-9] and two more digits.\nlabel_replace(sum by (http_route) ((increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h] anchored) + (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 6h) or increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h] anchored) or (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 6h))), \"v\", \"requests\", \"\", \"\")\nor label_replace((sum by (http_route) ((increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"}[6h] anchored) + (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"} offset 6h) or increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"}[6h] anchored) or (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\", http_response_status_code=~\"[5-9]..\"} offset 6h))) or sum by (http_route) ((increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h] anchored) + (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 6h) or increase(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h] anchored) or (first_over_time(http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"}[6h]) unless http_server_request_duration_count{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"data\", k8s_deployment_name=\"offers-api\"} offset 6h))) * 0), \"v\", \"errors\", \"\", \"\")"
+  },
+  {
+   "id": "m15",
+   "family": "what was absent",
+   "asks": "The pods of cluster prod-usw2 that reported k8s.pod.cpu.usage in the ten minutes to the instant and nothing in the ten minutes after it.",
+   "truth_sql": "SELECT pod_uid AS pod_uid, pod AS pod, namespace AS namespace, max(time_ns) AS last_time_ns\nFROM points\nWHERE metric = 'k8s.pod.cpu.usage' AND cluster = 'prod-usw2' AND time_ns > 1793944200000000000 AND time_ns <= 1793945400000000000\nGROUP BY 1, 2, 3 HAVING max(time_ns) <= 1793944800000000000\nORDER BY 1",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 293.354
+   },
+   "status": "passed",
+   "cold_ms": 473.7,
+   "cold_p95_ms": 490.3,
+   "warm_ms": 290.5,
+   "warm_p95_ms": 294.6,
+   "cold_whole_ms": 473.9,
+   "warm_whole_ms": 290.6,
+   "ready_seconds": 17.45,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 15,
+    "bytes_fetched_from_the_bucket": 155001273,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly, by a longer way: the time of a pod's newest sample is the greatest of the times seen at each second of the ten minutes (an instant looks back five), kept where it is inside the ten minutes; `unless` then leaves out the pods with a sample in the ten minutes after.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"k8s_pod_uid\": \"pod_uid\", \"k8s_pod_name\": \"pod\", \"k8s_namespace_name\": \"namespace\"}, \"value\": \"last_time_ns\", \"types\": {\"last_time_ns\": \"ns\"}}\n# said exactly, by a longer way: the time of a pod's newest sample is the greatest of the times seen at each second of\n# the ten minutes (an instant looks back five), kept where it is inside the ten minutes; `unless` then leaves out\n# the pods with a sample in the ten minutes after.\n(max by (k8s_pod_uid, k8s_pod_name, k8s_namespace_name) (max_over_time(timestamp(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\"})[10m:1s])) > 1793944200)\nunless on (k8s_pod_uid) last_over_time(k8s_pod_cpu_usage{k8s_cluster_name=\"prod-usw2\"}[10m] @ 1793945400)"
+  },
+  {
+   "id": "m16",
+   "family": "a sum of deltas",
+   "asks": "The messages the pods of deployment media-indexer took from each queue in each hour of the six to the instant (messaging.client.consumed.messages, a sum whose points are deltas).",
+   "truth_sql": "SELECT (time_ns // 3600000000000) * 3600 AS hour_start, destination AS destination, sum(value_int) AS messages, count(*) AS points\nFROM points\nWHERE metric = 'messaging.client.consumed.messages' AND cluster = 'prod-usw2' AND namespace = 'finance' AND workload = 'media-indexer' AND workload_kind = 'deployment' AND time_ns > 1793923200000000000 AND time_ns <= 1793944800000000000\nGROUP BY 1, 2 ORDER BY 1, 2",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 140.55
+   },
+   "status": "passed",
+   "cold_ms": 436.3,
+   "cold_p95_ms": 446.1,
+   "warm_ms": 245.6,
+   "warm_p95_ms": 259.1,
+   "cold_whole_ms": 436.5,
+   "warm_whole_ms": 245.8,
+   "ready_seconds": 32.48,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 203,
+    "bytes_fetched_from_the_bucket": 6284253,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly but at the range's two ends: Mimir holds a delta point as the number it was sent (-distributor.otel-native-delta-ingestion, experimental). The first window takes in a point on the range's first instant and the last leaves out one on its last, where the truth does the opposite.",
+   "promql": "#! {\"api\": \"query_range\", \"start\": 1793926799.999, \"end\": 1793944799.999, \"step\": 3600, \"keys\": {\"messaging_destination_name\": \"destination\"}, \"window\": {\"column\": \"hour_start\", \"seconds\": 3600}, \"types\": {\"messages\": \"int\", \"points\": \"int\"}}\n# said exactly but at the range's two ends: Mimir holds a delta point as the number it was sent\n# (-distributor.otel-native-delta-ingestion, experimental).\n# The first window takes in a point on the range's first instant and the last leaves out one on its last,\n# where the truth does the opposite.\nlabel_replace(sum by (messaging_destination_name) (sum_over_time(messaging_client_consumed_messages{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"finance\", k8s_deployment_name=\"media-indexer\"}[1h])), \"v\", \"messages\", \"\", \"\")\nor label_replace(sum by (messaging_destination_name) (count_over_time(messaging_client_consumed_messages{k8s_cluster_name=\"prod-usw2\", k8s_namespace_name=\"finance\", k8s_deployment_name=\"media-indexer\"}[1h])), \"v\", \"points\", \"\", \"\")"
+  },
+  {
+   "id": "m17",
+   "family": "two metrics at an instant",
+   "asks": "The deployments of cluster prod-usw2 with fewer pods available than desired at the instant: the newest point of each of the two metrics in the minute to it.",
+   "truth_sql": "WITH newest AS (\n  SELECT metric AS metric, deployment_uid AS uid, namespace AS namespace, workload AS deployment, value_int AS pods,\n         row_number() OVER (PARTITION BY metric, deployment_uid ORDER BY time_ns DESC) AS rn\n  FROM points\n  WHERE metric IN ('k8s.deployment.pod.desired', 'k8s.deployment.pod.available') AND cluster = 'prod-usw2' AND time_ns > 1793944740000000000 AND time_ns <= 1793944800000000000),\npair AS (\n  SELECT uid, namespace, deployment,\n         max(CASE WHEN metric = 'k8s.deployment.pod.desired' THEN pods END) AS desired,\n         max(CASE WHEN metric = 'k8s.deployment.pod.available' THEN pods END) AS available\n  FROM newest WHERE rn = 1 GROUP BY uid, namespace, deployment)\nSELECT uid, namespace, deployment, desired, available FROM pair WHERE available < desired ORDER BY uid",
+   "requests": 18,
+   "answers_equal_to_truth": 18,
+   "asked_once_before": {
+    "status": "passed",
+    "ms": 47.7
+   },
+   "status": "passed",
+   "cold_ms": 296.4,
+   "cold_p95_ms": 417.4,
+   "warm_ms": 56.4,
+   "warm_p95_ms": 72.8,
+   "cold_whole_ms": 296.5,
+   "warm_whole_ms": 56.4,
+   "ready_seconds": 30.88,
+   "six_requests_of_a_round": {
+    "range_reads_of_the_bucket": 16,
+    "bytes_fetched_from_the_bucket": 1770421,
+    "blocks_read_a_series_call": 1.0
+   },
+   "said": "exactly",
+   "said_how": "said exactly.",
+   "promql": "#! {\"api\": \"query\", \"time\": 1793944800, \"keys\": {\"k8s_deployment_uid\": \"uid\", \"k8s_namespace_name\": \"namespace\", \"k8s_deployment_name\": \"deployment\"}, \"types\": {\"desired\": \"int\", \"available\": \"int\"}}\n# said exactly.\nlabel_replace(last_over_time(k8s_deployment_pod_desired{k8s_cluster_name=\"prod-usw2\"}[1m]) > on (k8s_deployment_uid, k8s_namespace_name, k8s_deployment_name) last_over_time(k8s_deployment_pod_available{k8s_cluster_name=\"prod-usw2\"}[1m]), \"v\", \"desired\", \"\", \"\")\nor label_replace(last_over_time(k8s_deployment_pod_available{k8s_cluster_name=\"prod-usw2\"}[1m]) < on (k8s_deployment_uid, k8s_namespace_name, k8s_deployment_name) last_over_time(k8s_deployment_pod_desired{k8s_cluster_name=\"prod-usw2\"}[1m]), \"v\", \"available\", \"\", \"\")"
+  }
+ ]
+}

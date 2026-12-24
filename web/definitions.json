@@ -1,0 +1,739 @@
+{
+  "schema": 1,
+  "site": {
+    "title": "Siglake benchmarks",
+    "maker": {
+      "name": "Limnion",
+      "href": "https://limnion.ai/",
+      "line": "which makes Siglake",
+      "about": [
+        "Limnion makes Siglake, one of the engines measured here. It wrote the hard log corpus and the metrics corpus, the converter that makes spans of the agent-trace corpus, and the programs that ask those three their questions. ClickHouse, OpenSearch, DuckDB and Quickwit are loaded and started on the hard log corpus by SearchBench's adapters. Siglake was developed against the hard log corpus and against Hippodrome's public rows and queries, and its release 1.0.1 was changed after what 1.0.0 did on the trace and metric tests; its changelog says how. Before the runs shown, earlier builds had loaded Hippodrome's billion rows 82 times, the hard log corpus's billion 99 times and its ten billion 15 times. No other engine was developed against the hard log corpus.",
+        "The other engines were set up and run by Limnion, with the settings that their records name, except on Hippodrome, where that is so of Quickwit alone and the figures of the others are those their publisher released. We have not asked their makers to review these runs."
+      ]
+    },
+    "about": "Measurements of Siglake and of other engines on telemetry kept in object storage: what each took in, what it stored, and how long each question took, cold and warm. Every measurement is read from the record of a run, and none is estimated, scaled or carried over from another test. The costs are worked out from the measurements: at list prices, and for a billion rows whatever the size of the run.",
+    "repository": "https://github.com/siglake/lake-trials",
+    "product": "https://github.com/siglake/siglake",
+    "docs": "https://docs.siglake.dev/"
+  },
+  "terms": {
+    "cold": "The first request to an engine just started, after the machine's page cache is dropped.",
+    "warm": "The same request repeated without a restart. What a store keeps between requests differs, and an engine's row says where its repeats are another measure. In the Hippodrome and hard log tests Siglake's warm requests run with its data caches off: nothing of a file's rows or index terms is kept between requests, while file metadata is. In the agent-trace and metrics tests its reader is on its defaults and keeps what it has read: its warm time there has no place beside that of a store that reads again.",
+    "cached": "The request repeated with every cache a Siglake reader keeps by default. Only Siglake has this figure, so it is shown apart and never ranked beside another engine's warm figure.",
+    "rate": "A load rate is given in the test's own unit a second and in MiB/s of the same data as uncompressed OTLP protobuf. A MiB is 1,048,576 bytes. Every engine in a test loaded the same data, so the two units give the same ratios.",
+    "mean": "A figure over several questions is the geometric mean of each question's median. It is ranked only among engines that answered the same questions.",
+    "reads": "Requests and bytes asked of the object store while a question is answered. A megabyte here is a million bytes.",
+    "right": "An answer is right when it equals the test's reference answer, which is made from the corpus itself. In the agent-trace and the metrics tests DuckDB makes it, and DuckDB is also a store under test there: each of those tests says how. A question that an engine's own language has no way to say is shown as cannot be said: it is no wrong answer, it has no time, and it is in no mean.",
+    "mark": "An asterisk beside an engine's name. An engine has one record of a test at a size. Where that record was made with something other than the test's published rule, the engine's defaults, its adapter's settings or its earlier ones, its name carries the asterisk wherever a figure of it stands, and what differed is said as the record states it.",
+    "cost": "Arithmetic on list prices, not a bill and not a ranking: the seconds of a record's load, to the end its row names and not what its engine did after it, times the on-demand price of the one machine the load ran on, and its stored bytes times the object store's first-tier price for a month, each for a billion of the test's unit. That is all it holds, for every engine alike. Not in it: the object store's requests, any engine's licence or support price, staff time, data transfer and idle capacity."
+  },
+  "engines": [
+    {
+      "id": "siglake",
+      "name": "Siglake",
+      "ours": true,
+      "releases": {
+        "1.0.0": "2026-12-18",
+        "1.0.1": "2026-12-20"
+      }
+    },
+    {
+      "id": "quickwit-oss",
+      "name": "Quickwit"
+    },
+    {
+      "id": "datadog-byoc",
+      "name": "Datadog BYOC"
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse"
+    },
+    {
+      "id": "opensearch",
+      "name": "OpenSearch"
+    },
+    {
+      "id": "duckdb",
+      "name": "DuckDB"
+    },
+    {
+      "id": "loki",
+      "name": "Loki"
+    },
+    {
+      "id": "tempo",
+      "name": "Tempo"
+    },
+    {
+      "id": "mimir",
+      "name": "Mimir"
+    }
+  ],
+  "origins": {
+    "own": {
+      "short": "Siglake's run",
+      "label": "Siglake's own run of its release"
+    },
+    "trial": {
+      "short": "Run here",
+      "label": "A run of ours, not a result from the engine's publisher"
+    },
+    "published": {
+      "short": "As published",
+      "label": "Published by the benchmark's publisher, not run here"
+    },
+    "build": {
+      "short": "Siglake's run",
+      "label": "Siglake's own run of a build that is not a release"
+    }
+  },
+  "prices": {
+    "read": "2026-12-23",
+    "from": "AWS Price List, read with `aws pricing get-products`",
+    "machines": [
+      {
+        "instance": "m8gd.4xlarge",
+        "region": "us-west-2",
+        "usd_per_hour": 0.92256,
+        "description": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+        "terms": "on demand, Linux, shared tenancy",
+        "sku": "3XPWWP8P2YEWEMX7",
+        "list_version": "20261222214950"
+      },
+      {
+        "instance": "m8gd.4xlarge",
+        "region": "us-east-1",
+        "usd_per_hour": 0.92256,
+        "description": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+        "terms": "on demand, Linux, shared tenancy",
+        "sku": "J8GBTZ9VW7KSKEU2",
+        "list_version": "20261222214950"
+      },
+      {
+        "instance": "m9gd.4xlarge",
+        "region": "us-west-2",
+        "usd_per_hour": 1.0056,
+        "description": "$1.0056 per On Demand Linux m9gd.4xlarge Instance Hour",
+        "terms": "on demand, Linux, shared tenancy",
+        "sku": "CFCCVPDVK4EYYRA8",
+        "list_version": "20261222214950"
+      },
+      {
+        "instance": "r8gd.8xlarge",
+        "region": "us-west-2",
+        "usd_per_hour": 2.35136,
+        "description": "$2.35136 per On Demand Linux r8gd.8xlarge Instance Hour",
+        "terms": "on demand, Linux, shared tenancy",
+        "sku": "NHX57N9ZVQEN8PJU",
+        "list_version": "20261222214950"
+      }
+    ],
+    "storage": [
+      {
+        "store": "Amazon S3 Standard",
+        "region": "us-west-2",
+        "usd_per_gb_month": 0.023,
+        "description": "$0.023 per GB - first 50 TB / month of storage used",
+        "tier_gb": [
+          0,
+          51200
+        ],
+        "sku": "Z3FQZG73HYSPVABR",
+        "list_version": "20261214230727"
+      },
+      {
+        "store": "Amazon S3 Standard",
+        "region": "us-east-1",
+        "usd_per_gb_month": 0.023,
+        "description": "$0.023 per GB - first 50 TB / month of storage used",
+        "tier_gb": [
+          0,
+          51200
+        ],
+        "sku": "WP9ANXZGBYYSGJEA",
+        "list_version": "20261214230727"
+      }
+    ],
+    "gb_bytes": 1073741824,
+    "gb": "A GB of the price list is taken as 2^30 bytes: its first 50 TB is 51,200 GB.",
+    "left_out": "Left out: requests, transfer, the write-ahead log's volume and any volume added to a machine for a load, compaction and query machines, and any discount."
+  },
+  "tests": [
+    {
+      "id": "hippodrome",
+      "key": "1",
+      "name": "Hippodrome",
+      "signal": "logs",
+      "unit": {
+        "one": "row",
+        "many": "rows"
+      },
+      "summary": "Datadog's public Hippodrome workload: 57 queries over one billion OpenTelemetry log rows.",
+      "about": [
+        "Hippodrome is a published benchmark of log search on object storage. Its queries and its harness are SearchBench, made by SereneDB (Copyright 2026 SereneDB GmbH, Apache-2.0), and its corpus is that of ClickHouse's TextBench. Datadog, its publisher, loaded one billion OpenTelemetry log rows into several engines and compares them over the 57 queries that four of them all answered within 60 seconds: counts, group-bys and time-window fetches.",
+        "Siglake was loaded with the same rows and asked the same queries by the same rule, but for the rounds: it was asked in six, where the publisher's engines were in three and DuckDB in one. The figures of Datadog BYOC, ClickHouse, OpenSearch and DuckDB here are the publisher's own, read from its public files. Three of them, ClickHouse, OpenSearch and DuckDB, were also run with this repository's harness; those rounds are in trials/records and are not shown here. Quickwit's figures are not the publisher's: its open-source release was run with this repository's harness, by the same rule, and its row says so. It gave wrong answers to seven of the queries, Q69 to Q75, so its means are over the other 50 and it has no place by them; its row's notes say what was wrong. The publisher ran Loki on this workload too, more than once, and it is not shown here either. With the 60 seconds a query that the others had, 50 of the 56 queries it was asked timed out. The run the publisher's results show, of 19 November 2026 on S3, was given 600 seconds a query and is for that reason left out of its mean."
+      ],
+      "corpus": {
+        "recipe": [
+          {
+            "label": "The publisher's benchmark",
+            "href": "https://hippodrome.datadoghq.com/"
+          },
+          {
+            "label": "SearchBench, by SereneDB",
+            "href": "https://github.com/serenedb/searchbench"
+          },
+          {
+            "label": "TextBench, by ClickHouse",
+            "href": "https://github.com/ClickHouse/TextBench"
+          }
+        ]
+      },
+      "sizes": [
+        {
+          "id": "1b",
+          "key": "1",
+          "label": "1 billion rows",
+          "short": "1B"
+        }
+      ],
+      "sets": [
+        {
+          "id": "queries",
+          "label": "57 queries",
+          "unit": {
+            "one": "query",
+            "many": "queries"
+          },
+          "families": [
+            {
+              "id": "count",
+              "label": "Counts"
+            },
+            {
+              "id": "group_by",
+              "label": "Group-bys"
+            },
+            {
+              "id": "recent",
+              "label": "Time-window fetches"
+            }
+          ],
+          "reference": {
+            "id": "published",
+            "label": "As published"
+          },
+          "rule": "Before every query the engine is stopped, the machine's page cache is dropped and the engine is started. The query is then sent three times: the first is the cold one, and the warm figure is the lower of the other two, each taken as its median over the rounds. Each engine's rounds are in its row.",
+          "compared": "Of Siglake the first answer of each round is compared with a reference answer, the later ones are checked for errors only, and its table was counted. Of Quickwit one answer a round is compared with the same reference. The publisher's answers were not checked for this site, and the result files its figures are read from hold no count of checked ones. Its account of the runs says that 56 of OpenSearch's 57 answers are ClickHouse's in every round."
+        }
+      ],
+      "source": {
+        "kind": "lake-trials",
+        "tests": {
+          "1b": "hippodrome-1b"
+        },
+        "published_field": true
+      },
+      "method": [
+        "Siglake's figures are of its release, run with the programs the release page holds. One machine did all the work and wrote its table to S3 in the same region: a load generator on it sent the rows as OTLP over HTTP, and the server synced each request to its write-ahead log before replying. One setting of its server was not the default: --index was given the default list without the values of the resource's and the scope's attributes (resource-attributes). No question of this test asks for a value among them; the service and the scope's name, which some ask for, are columns of their own and in the index. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. The queries were then asked of the table the server left, of a reader just started with the page cache dropped. A request had 120 seconds where the published engines' had 60; the longest took 0.36 seconds, so no answer turned on it. Every request behind its query figures is a line of trials/records/hippodrome-1b-siglake.samples.jsonl.gz in this site's repository.",
+        "Datadog BYOC, ClickHouse, OpenSearch and DuckDB stand here with the measurements their publisher released, each with the address of the file it was read from. Each was loaded the way the publisher's adapter for it loads it: a client sent the documents to Datadog BYOC and to OpenSearch, and ClickHouse and DuckDB read the Parquet file themselves. Each row says when its load is taken to have ended. The published load files record 180 s of settle check inside the load time of Datadog BYOC and ClickHouse (phases.check). It is taken out here, so that the time ends at the last merge, as Siglake's does: 2,183.7 and 1,108.4 seconds. The publisher's table gives 2,364 s and 1,288 s with it. Siglake's time ends when its table was at rest: its server's own wait before it merges what a quiet table has left is in it, and the 15 seconds for which the run then watched that nothing more was merged are not. The publisher calls the warm figure hot.",
+        "The measurements cover a single query client. Concurrent queries and relevance ranking are separate workloads."
+      ]
+    },
+    {
+      "id": "hard-logs",
+      "key": "2",
+      "name": "Hard log corpus",
+      "signal": "logs",
+      "unit": {
+        "one": "row",
+        "many": "rows"
+      },
+      "summary": "Ninety days of logs that arrive late, from thousands of tenants and services, at one billion and ten billion rows.",
+      "about": [
+        "The hard corpus is made from Hippodrome's billion rows by a generator in this repository. Event time runs from 23 September to 21 December 2025. Three quarters of a day's rows arrive between 08:00 and 20:00, and rows arrive out of order: a short ordinary delay, occasional delays of up to seven days, and export backlogs of up to 45 days.",
+        "Half of the rows belong to one tenant, 28% to the next fifteen, and the rest to up to 4,080 more. One hot service and 4,096 stable ones span the weeks, and another 1,024 names change every week. Rare words are laid out scattered and clustered, so a question about a word cannot be answered from a few files alone.",
+        "Two sets of questions are asked of the same table and are never joined in one figure: sixteen operations written for this corpus, and 41 queries in the shapes of Hippodrome's over the corpus's own words, fields and times."
+      ],
+      "corpus": {
+        "facts": [
+          {
+            "label": "Event time",
+            "value": "23 September to 21 December 2025, UTC"
+          },
+          {
+            "label": "Tenants",
+            "value": "up to 4,096, half of the rows in one"
+          },
+          {
+            "label": "Services",
+            "value": "4,097 stable and 1,024 that change weekly"
+          },
+          {
+            "label": "Latest arrival",
+            "value": "45 days after its event time"
+          }
+        ],
+        "recipe": [
+          {
+            "label": "The generator and its rules",
+            "path": "bench/hippodrome_stress/scale_corpus.md"
+          },
+          {
+            "label": "Each size's command, its bytes and how to check them",
+            "path": "trials/hard/CORPUS.md"
+          },
+          {
+            "label": "The harness and the records of the other engines",
+            "path": "trials/README.md"
+          }
+        ]
+      },
+      "sizes": [
+        {
+          "id": "1b",
+          "key": "1",
+          "label": "1 billion rows",
+          "short": "1B",
+          "facts": [
+            {
+              "label": "As Parquet",
+              "value": "100 files, 45.5 GB"
+            }
+          ]
+        },
+        {
+          "id": "10b",
+          "key": "2",
+          "label": "10 billion rows",
+          "short": "10B",
+          "facts": [
+            {
+              "label": "As Parquet",
+              "value": "1,000 files, 446 GB"
+            }
+          ]
+        }
+      ],
+      "sets": [
+        {
+          "id": "operations",
+          "label": "16 operations",
+          "unit": {
+            "one": "operation",
+            "many": "operations"
+          },
+          "families": [
+            {
+              "id": "count",
+              "label": "Counts"
+            },
+            {
+              "id": "group_by",
+              "label": "Group-bys"
+            },
+            {
+              "id": "recent",
+              "label": "Latest rows"
+            }
+          ],
+          "reference": {
+            "id": "reference",
+            "label": "Reference"
+          },
+          "rule": "For each operation the engine is stopped, the machine's page cache is dropped and the engine is started; then one cold request and five warm ones. Three rounds, the order of the operations turned from round to round. A figure is the median of the cold requests and the median of the warm ones. Siglake was asked otherwise in part. At a billion rows it had six rounds of one cold request and two warm ones, so its cold figure is the median of 6 requests and its warm figure the median of 12. At ten billion it had the three rounds of one and five. At both sizes the order was the same in every round. Its fully cached figure is the median of the same number of repeated requests, to a second reader started with its defaults.",
+          "compared": "Every answer of every request is compared with the corpus's reference answers, which DuckDB counted from its finished Parquet files before any engine was asked. Of Siglake the first answer of each round is compared, and the later ones are checked for errors only. An operation with any other answer has no figure."
+        },
+        {
+          "id": "shaped",
+          "label": "41 queries",
+          "unit": {
+            "one": "query",
+            "many": "queries"
+          },
+          "families": [
+            {
+              "id": "count",
+              "label": "Counts"
+            },
+            {
+              "id": "group_by",
+              "label": "Group-bys"
+            },
+            {
+              "id": "recent",
+              "label": "Time-window fetches"
+            }
+          ],
+          "reference": {
+            "id": "reference",
+            "label": "Reference (DuckDB)"
+          },
+          "rule": "The rule of the sixteen operations: the engine stopped, the page cache dropped, the engine started, then one cold request and five warm ones, in three rounds. Siglake was asked as it was asked the sixteen: at a billion rows six rounds of one cold request and two warm ones, in the same rounds as the sixteen, and at ten billion three rounds of one and five, apart from them.",
+          "compared": "Every answer is compared with DuckDB's over the corpus's Parquet files. Of Siglake the first answer of each round is compared, and the later ones are checked for errors only. A query that timed out or gave another answer has no figure."
+        }
+      ],
+      "source": {
+        "kind": "lake-trials",
+        "tests": {
+          "1b": "hard-1b",
+          "10b": "hard-10b"
+        },
+        "records": "trials/records"
+      },
+      "method": [
+        "Siglake's figures are of its release, run with the programs the release page holds. One machine did all the work and wrote its table to S3 in the same region: a load generator on it sent the rows as OTLP over HTTP, and the server synced each request to its write-ahead log before replying. One setting of its server was not the default: --index was given the default list without the values of the resource's and the scope's attributes (resource-attributes). No question of this test asks for a value among them; the service and the scope's name, which some ask for, are columns of their own and in the index. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. The questions were then asked of the table the server left, of a reader just started with the page cache dropped. Every request behind its query figures is a line of trials/records/hard-1b-, shaped-1b-, hard-10b- or shaped-10b-siglake.samples.jsonl.gz in this site's repository.",
+        "The other engines' figures are runs of ours, not results from their publishers. All but Quickwit's were made with this repository's harness; the scripts that loaded and timed Quickwit are not in this repository yet. There is one record an engine at a size, its table in S3, and where a record has a mark, what differed is said of it. Some engines were loaded or asked more than once. At a billion rows the sixteen operations were asked again of DuckDB and OpenSearch, each of a second table loaded the same way, and of Quickwit, whose table was opened from S3 on another node of the same type; the 41 queries were asked twice of Quickwit, and seven of them twice of OpenSearch. The later figures are shown, so Quickwit's load there is of one node and its query figures are of another. ClickHouse was loaded once more, the same way, for its 41. OpenSearch has no record at ten billion rows yet: on 24 December 2026 its run there was still merging its shards. At ten billion Quickwit's sixteen were asked three times and the second asking is shown. The records keep the others and say why. None was run often enough to say how much its figures vary. Each engine's row gives its version, date, setup and rule as its own record states them. Siglake's requests had 120 seconds where the other engines' had 60; the longest of them took 7.7 seconds, so no answer turned on it.",
+        "The loads are each engine's own and are not the same work: an engine's row says what it was given and when its load was taken to have ended. Siglake's ends when every row was committed and no merge of rows just written was under way, 351.4 and 3,364.6 seconds in. Merges of older files were still going on: at a billion rows 3 were at work on 152,142,545 rows; at ten billion 4 were at work on 200,136,205 rows, and merges and folds of 1,145,738,227 more rows were due. Its server ended those and what followed them, and the table was at rest at 371.0 and 4,061.4 seconds, which is 2,695,640 and 2,462,222 rows a second.",
+        "Quickwit's and ClickHouse's times also end with merges still going on, and Loki's with its index still being written. Quickwit's ends when every row could be searched, and its merges ended 94 seconds later at a billion rows and 73 at ten; ClickHouse's when the last of its inserts ended, and its merges ended 467 seconds later and 3,049; Loki's when its ingester held no chunk, and its index last changed 431 seconds later and 373. Siglake's table was at rest 20 seconds after its shown time at a billion rows and 697 at ten. OpenSearch's and DuckDB's times end with nothing left to do, which is the moment of Siglake's later figure. A row's settled time says when nothing changed any more, with the quiet wait that showed it where the record counts one.",
+        "Siglake's table is at rest after its last merge of any kind. The server's own wait before it merges what a quiet table has left is in that time, and what the sender and the run's script then waited is not, since nothing was merged in it. At ten billion rows the server worked 697 seconds more than the time shown, on 20 merges of older files, 30 folds that put 348,428,708 late rows into their days, and 143 other merges. The CPU time shown for its load is to that moment, at both sizes.",
+        "An engine that was not asked every question of a set, or did not answer one, is left out of the ranking for that set. Its mean and its sums of object-store traffic are over the questions it answered right, and each says how many those are.",
+        "Datadog BYOC is in the Hippodrome test by its publisher's figures. It is not in the hard tests, because this site publishes no measurement of it that Datadog did not publish."
+      ]
+    },
+    {
+      "id": "agent-traces",
+      "key": "3",
+      "name": "Agent traces",
+      "signal": "traces",
+      "unit": {
+        "one": "span",
+        "many": "spans"
+      },
+      "summary": "Real runs of coding agents as OpenTelemetry traces, where every call to the model carries the conversation so far.",
+      "about": [
+        "The runs are real: the trajectories of nvidia/Open-SWE-Traces, 1,138,945 runs of five coding agents with six models. The corpus keeps them as lists of messages, so a converter in this repository makes OpenTelemetry spans of them by the semantic conventions for generative AI: one trace a run, one span for each call to the model and each call of a tool.",
+        "A call to the model carries the whole conversation before it, as real exporters send it, so a span is tens or hundreds of kilobytes and a run is megabytes. The whole corpus sent that way is not run because of its size, so the test is two tiers of it, named by their share of the runs: 4/256 and 32/256, the smaller lying within the larger.",
+        "The corpus has no times and no token counts. Times are made by a rule the test states, and token counts are left out. What is the corpus's and what the converter adds is in the test's README, value by value."
+      ],
+      "corpus": {
+        "dataset": {
+          "name": "nvidia/Open-SWE-Traces",
+          "license": "cc-by-4.0"
+        },
+        "facts": [
+          {
+            "label": "Corpus",
+            "value": "nvidia/Open-SWE-Traces, by NVIDIA: converted to OpenTelemetry spans by this test's converter. Nothing of the corpus is kept in the repository; whoever runs the test fetches it under its licence"
+          },
+          {
+            "label": "Licence",
+            "value": "Creative Commons Attribution 4.0 International (CC BY 4.0), as its card says: “this dataset is governed by the Creative Commons Attribution 4.0 International License”. Every row also names the licence of the repository its task comes from, whose files the runs quote: MIT, Apache-2.0, BSD-3-Clause or BSD-2-Clause"
+          },
+          {
+            "label": "Cited as",
+            "value": "Ahmad, Ludwig, Majumdar, Ginsburg: OPEN-SWE-TRACES: Advancing Dual-Mode Multilingual Distillation for Software Engineering Agents. Findings of EMNLP 2026"
+          },
+          {
+            "label": "Runs",
+            "value": "1,138,945, of 42,555 tasks in 3,789 repositories"
+          },
+          {
+            "label": "Spans once converted",
+            "value": "129,014,735"
+          },
+          {
+            "label": "A model call's span",
+            "value": "111,178 bytes at the median, 304,212 at the 95th percentile",
+            "note": "measured on one run in 64"
+          }
+        ],
+        "recipe": [
+          {
+            "label": "The corpus",
+            "href": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces"
+          },
+          {
+            "label": "Its licence, CC BY 4.0",
+            "href": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "label": "Its paper",
+            "href": "https://aclanthology.org/2026.findings-emnlp.131/"
+          },
+          {
+            "label": "The converter, the questions, what is the corpus's and what is added, and how to run it",
+            "path": "trials/agent-traces/README.md"
+          },
+          {
+            "label": "The records, and what each file is",
+            "path": "trials/agent-traces/records/README.md"
+          }
+        ]
+      },
+      "sizes": [
+        {
+          "id": "4-256",
+          "key": "1",
+          "label": "The small tier (4/256 of the runs)",
+          "short": "4/256",
+          "facts": []
+        },
+        {
+          "id": "32-256",
+          "key": "2",
+          "label": "The large tier (32/256 of the runs)",
+          "short": "32/256",
+          "facts": []
+        }
+      ],
+      "sets": [
+        {
+          "id": "questions",
+          "label": "20 questions",
+          "unit": {
+            "one": "question",
+            "many": "questions"
+          },
+          "reference": {
+            "id": "truth",
+            "engine": "duckdb",
+            "label": "Truth (DuckDB)",
+            "as_a_store": "DuckDB is a library and itself has no OTLP receiver. A community extension, otlp, adds one; it was not used or tried here. DuckDB also computes the truth. Every engine's answers, DuckDB's own as a store among them, are compared with DuckDB's over the converter's Parquet rendering of the spans, which has a column for each attribute. As a store DuckDB answers from another table, which it wrote itself from that rendering with every attribute an entry of one map of text."
+          },
+          "rule": "The rule of the hard log test: for each question the reader's process is stopped, the machine's page cache is dropped and the reader is started; then one cold request and five warm ones. Rounds follow one another with the order of the questions turned from round to round: five on the small tier, three on the large. A request has 60 seconds from when it is sent. A figure is the median of the cold requests and the median of the warm ones.",
+          "first_rows": ["A04", "A05", "A06", "A16", "A17", "A19", "A20"],
+          "compared": "Every answer of every round is compared with DuckDB's over the converter's Parquet rendering of the same spans. The 95th percentile is compared to one part in a million; every other answer must be the same, rows in the order asked for. Seven questions keep the first rows by a measure: the latest, the most, the longest (A04 to A06, A16, A17, A19 and A20). Their words do not say which of several rows equal in the measure are meant, so such rows may come in any order, and any of the rows tied with the last one kept are right; each row still has to be a true row with all its figures, and the measure's values from first to last the truth's. A question with any answer that is not the truth's, or with a request that had no answer inside the 60 seconds or that the engine ended with an error, has no time: its cell says which, and how many of its requests were answered.",
+          "forms_note": "A name in braces stands for a value picked from the corpus of each size, the same for every engine.",
+          "family_notes": {
+            "a-search-in-prompts-and-outputs": "A13 to A16 search for the text as it is written, anywhere in the input and output messages of every model call. Those are the long values, which hold the conversations: without an index of their words a store reads them whole to answer."
+          }
+        }
+      ],
+      "source": {
+        "kind": "trial-records",
+        "path": "trials/agent-traces",
+        "questions": "web/sources/agent-traces-questions.json",
+        "setup": [
+          [
+            "release",
+            "Programs"
+          ],
+          [
+            "build",
+            "Build"
+          ],
+          [
+            "clickhouse",
+            "ClickHouse"
+          ],
+          [
+            "collector",
+            "Collector"
+          ],
+          [
+            "collector_settings",
+            "The collector's settings"
+          ],
+          [
+            "tables",
+            "Tables"
+          ],
+          [
+            "extensions",
+            "Extensions"
+          ],
+          [
+            "sender",
+            "Sender"
+          ],
+          [
+            "settings",
+            "Settings"
+          ],
+          [
+            "dedicated_columns",
+            "Dedicated columns"
+          ],
+          [
+            "data_is_kept",
+            "Where the data is kept"
+          ],
+          [
+            "settings_of_the_s3_disk",
+            "The S3 disk's settings"
+          ],
+          [
+            "acknowledged_committed_settled",
+            "Acknowledged, committed, settled"
+          ],
+          [
+            "committed_and_settled",
+            "Committed and settled"
+          ],
+          [
+            "licence",
+            "Licence"
+          ],
+          [
+            "clickhouse_licence",
+            "ClickHouse's licence"
+          ],
+          [
+            "collector_licence",
+            "The collector's licence"
+          ]
+        ]
+      },
+      "builds": [
+        "siglake"
+      ],
+      "method": [
+        "Siglake's record that stands on each tier is of its release: the programs of the release page on their defaults, on one machine that wrote its table to S3. The release's load generator sent the tier's OTLP requests once over HTTP on 16 connections, and the questions were asked of the table once it was settled: no merge under way or waiting, and none begun through a quiet wait of 180 seconds.",
+        "A record is of the test's rounds unless its row says it is of one asking. A record of one asking has no warm time, its cold time is one request's and no median, and it is not set question by question against records of the rounds.",
+        "A warm request is not the same work for every store. Siglake's reader, on its defaults, keeps what it has read between requests, and its warm requests ask the store for little or nothing. ClickHouse and DuckDB were set up with no cache of the table's files on the machine, and their warm requests read from S3 again. Tempo was run with no cache beside it, and its warm requests asked the store as its cold ones did. A row says where that makes a warm time another measure: such a record has no place by the warm mean beside the others, and no least warm time is marked beside it.",
+        "The other stores' figures are runs made with this repository's harness, not results from their publishers: one machine of the same type for each. ClickHouse was reached as its documentation has OpenTelemetry reach it: the same requests from the same sender over the same 16 connections, sent to an OpenTelemetry Collector on the machine, whose ClickHouse exporter writes them into the tables it makes. Its load is the collector's work and ClickHouse's together, and an acknowledgement is the collector's. Its columns, indexes and marks are objects in S3; the small files that say which object is which stay on the machine's disk. Its merges are stopped while the questions are asked, so that every round is of one table.",
+        "DuckDB is a library and itself has no OTLP receiver. A community extension, otlp (https://duckdb.org/community_extensions/extensions/otlp), adds one; it was not used or tried here. DuckDB was given the converter's Parquet rendering of the same spans and wrote a sorted Parquet table to S3 in the columns of the exporter's table, every attribute an entry of one map of text, so that it and ClickHouse are asked of one shape. That is not a load of requests, and it has no load rate here.",
+        "Grafana Tempo was run from its open-source release: the image the project publishes on Docker Hub, one process on the one machine, which its documentation calls monolithic mode, with its blocks in S3 and no cache beside it. It was sent the same requests by the same sender over the same 16 connections, straight to its own OTLP receiver. Its limits on the bytes of an attribute and of a trace were taken off and some others raised, because a model call's messages are one attribute of tens or hundreds of kilobytes and a run is one trace of megabytes; its record names every setting that is not its default, each with its reason. Its blocks have the dedicated columns that its own tool suggests for these spans, none added and none taken out.",
+        "Tempo has no SQL. A question is said to it through its HTTP API, by a trace's id, a TraceQL search or TraceQL metrics queries, and the test's adapter lays the replies out as the truth's rows and works nothing out. Where a row has several figures the question is several calls, timed together. Three of the twenty (A04, A16 and A18) cannot be said in TraceQL, which finds traces and makes metrics of spans: their cells say so, each with why and with the nearest thing that can be said. Three more (A13 to A15, which count the runs that hold a text) were not asked: we did not find the form, and TraceQL's parent operator appears to allow it. They are to be run. The six were sent no timed request, and Tempo's mean is over the questions that were said to it and answered right.",
+        "A load rate here stops when a store's last span was committed, in each record's own meaning of the word, and the rate until its last request was acknowledged stands beside it. For Tempo committed is when it counted every span, asked as a question is asked. Its queriers read the list of blocks anew every five minutes by default, and a block in the object store is not answered from before that reading, so the wait for it is in Tempo's figure, and its row says how long it was. Spans that arrive as they happen are answered from Tempo's live-store in the meantime; this corpus's spans are dated months before they arrive, and are answered from the blocks alone.",
+        "A store that did not answer every question right is left out of the ranking by the mean. Its mean and its sums of object-store traffic are over the questions it answered right, and each says how many those are."
+      ]
+    },
+    {
+      "id": "hard-metrics",
+      "key": "4",
+      "name": "Hard metrics",
+      "signal": "metrics",
+      "unit": {
+        "one": "point",
+        "many": "points"
+      },
+      "summary": "A Kubernetes fleet's metrics over OTLP: series that die, counters that reset, histograms with many series, and collectors that send late.",
+      "about": [
+        "The corpus is what a made-up Kubernetes fleet would send: three clusters whose nodes are replaced after about five days, deployments that roll out and autoscale, cron-job pods that live minutes. Twenty metrics are named by OpenTelemetry's semantic conventions: gauges, sums that reset, a delta sum, a histogram of 15 buckets by route, and an exponential histogram.",
+        "It is hard in the ways metrics are hard: most series a store has met are no longer alive, a series has up to 19 attributes, and collectors fall behind and send what they held minutes later. Nothing in it is measured from a real fleet; a generator in this repository makes it from a seed, and two runs give the same bytes."
+      ],
+      "corpus": {
+        "facts": [],
+        "recipe": [
+          {
+            "label": "The generator, the questions and how to run them",
+            "path": "trials/hard-metrics/README.md"
+          }
+        ]
+      },
+      "sizes": [
+        {
+          "id": "1b",
+          "key": "1",
+          "label": "1 billion points over 7 days",
+          "short": "1B",
+          "estimated": true,
+          "facts": [
+            {
+              "label": "Points",
+              "value": "about 1.01 billion"
+            },
+            {
+              "label": "Series alive in an hour",
+              "value": "about 80,000"
+            },
+            {
+              "label": "Series ever seen",
+              "value": "about 1.2 million"
+            },
+            {
+              "label": "As OTLP",
+              "value": "about 330 GB"
+            }
+          ]
+        },
+        {
+          "id": "10b",
+          "key": "2",
+          "label": "10 billion points over 14 days",
+          "short": "10B",
+          "estimated": true,
+          "facts": [
+            {
+              "label": "Points",
+              "value": "about 10.2 billion"
+            },
+            {
+              "label": "Series alive in an hour",
+              "value": "about 406,000"
+            },
+            {
+              "label": "Series ever seen",
+              "value": "about 14 million"
+            },
+            {
+              "label": "As OTLP",
+              "value": "about 3.3 TB"
+            }
+          ],
+          "pending": "No result yet. The ten billion points have not been run. A smaller size's figures are not this size's, and a sample's figures are not results."
+        }
+      ],
+      "sets": [
+        {
+          "id": "questions",
+          "label": "18 questions",
+          "unit": {
+            "one": "question",
+            "many": "questions"
+          },
+          "reference": {
+            "id": "truth",
+            "engine": "duckdb",
+            "label": "Truth (DuckDB)"
+          },
+          "rule": "The rule of the hard log test: for each question the reader is stopped, the machine's page cache is dropped and a new reader is started; then one cold request and five warm ones. Three rounds, the order of the questions turned from round to round. A request has 60 seconds. A figure is the median of the cold requests and the median of the warm ones.",
+          "compared": "Rows are matched by their key columns, or by their order where the order is the answer. Whole numbers and text must be equal; numbers an engine adds up or divides in floating point may differ by one part in a billion.",
+          "forms_note": "The values in these texts are the ones picked for the test's sample corpus. Each size picks its own by the same rule. Mimir is asked in PromQL: the first line of its text says how the request is made and how the reply is laid out as rows, and the comment under it says whether PromQL says the question exactly, with a difference, or cannot say it."
+        }
+      ],
+      "arrangements": [
+        {
+          "engine": "clickhouse",
+          "id": "batch-100000",
+          "stands": true,
+          "label": "behind the OpenTelemetry Collector's ClickHouse exporter in batches of 100,000 points, its parts in S3"
+        },
+        {
+          "engine": "clickhouse",
+          "id": "batch-10000",
+          "label": "behind the same exporter in batches of 10,000 points, its parts in S3"
+        },
+        {
+          "engine": "clickhouse",
+          "id": "local-disk",
+          "object_storage": false,
+          "label": "behind the same exporter in batches of 100,000 points, its tables on the machine's own disk"
+        },
+        {
+          "engine": "duckdb",
+          "id": "",
+          "stands": true,
+          "label": "one sorted Parquet file in S3, its cache of remote data off"
+        },
+        {
+          "engine": "duckdb",
+          "id": "data-cache",
+          "label": "the same file asked again with its cache of remote data on"
+        }
+      ],
+      "method": [
+        "Siglake's figures are of its release, run with the programs the release page holds at their own defaults. One machine did all the work and wrote its table to S3 in the same region: the release's load generator sent the corpus's OTLP requests over HTTP on 16 connections, and the questions were then asked of the table the server left, of a reader just started with the page cache dropped.",
+        "The other stores' figures are runs made with this repository's harness, not results from their publishers: one machine of the same type for each. ClickHouse was reached as its documentation has OpenTelemetry reach it: the same requests from the same sender over the same 16 connections, sent to an OpenTelemetry Collector on the machine, whose ClickHouse exporter writes them into the tables it makes. Its load is the collector's work and ClickHouse's together, and an acknowledgement is the collector's: the points are then in the collector's memory, not yet in a table. Its load was sent twice, into new tables each time, and the questions were asked of the tables the first load made.",
+        "DuckDB itself has no OTLP receiver. A community extension, otlp (https://duckdb.org/community_extensions/extensions/otlp), adds one; it was not used or tried here. DuckDB was given the generator's Parquet of the same points and sorted it into one Parquet file in S3. That is not a load of requests, and it has no load rate here. DuckDB also made the truth, in another version, from the Parquet with a column that no store under test is given.",
+        "Grafana Mimir takes OTLP itself. It was run from its open-source release: the image the project publishes on Docker Hub, one process on the one machine with every part of Mimir in it and its blocks in S3, and it was sent the same requests by this test's sender over the same 16 connections, straight to its own endpoint. Its limits on a tenant's series and ingest rate were taken off and its window for samples out of order was opened, because the corpus needs them, and three of its settings are ones its documentation marks experimental; its record names every setting that is not its default, each with its reason and with what happens without it. Mimir keeps a point as a sample of a Prometheus series, a histogram of 15 buckets as seventeen series, and its series do not say a metric's kind. As it was run here it kept no start time of a cumulative point, by which the truth of the questions about counters goes. Its experimental setting for start times, -distributor.otel-created-timestamp-zero-ingestion-enabled, was tried on a small corpus and not used: with it five questions that are right without it were wrong.",
+        "Mimir has no SQL. It is asked in PromQL, one request a question, and Mimir computes the answer: the test's adapter lays the reply out as the truth's rows and works nothing out. A question's row says where PromQL says it with a difference from the question's own words, and such an answer is right where it is the truth's and wrong where it is not, as any other. One of the eighteen cannot be said in PromQL: its cell says so, with why and with the nearest thing that can be said. It was sent no request, and Mimir's mean is over the questions that were said to it and answered right.",
+        "A load rate here stops when a store's last point was committed, in each record's own meaning of the word, and the rate until its last request was acknowledged stands beside it. For Mimir committed is when it had counted every point, asked as a question is asked. A block in S3 is not answered from before Mimir's compactor has written it into the bucket's index and its store-gateway has read that, each every 15 minutes by default, so the wait for both is in Mimir's figure, and its row says how long it was. Samples that arrive as they happen are answered from Mimir's ingester in the meantime; this corpus's points are dated weeks before they arrive, and are answered from the blocks alone.",
+        "A cold request is not the same work for every store. Siglake's reader is a process started new, with nothing of the table on the machine. ClickHouse says it is ready before it has read its tables' parts, so that reading is inside its cold time. DuckDB's worker reads the file's footer before it says it is ready, outside its cold time. Mimir keeps each block's index header in a file on the machine's disk, which a stop leaves there, and at a start it opens again the headers that were in use before the stop: a cold request of Mimir's fetches from S3 the rest of a block's index and its chunks, and not the headers. A warm request is not the same either: Siglake's reader, on its defaults, keeps what it has read between requests; ClickHouse fetches its columns from S3 again and keeps its marks and primary index in memory; DuckDB reads from S3 again all but the footer; Mimir, as it comes, keeps what it has read of a block's index in its own memory and has no cache of chunks or of results. A row says where that makes a warm time another measure, and such a record has no place by the warm mean beside the others.",
+        "Where a store was set up in more than one way, one arrangement stands in the ranking and the others are listed under it with their figures and no place. The one that stands keeps its table in object storage, as Siglake does, and its tables held the whole corpus. A table on the machine's own disk is not drawn beside those in object storage.",
+        "A question about a counter asks what was really counted. The corpus is OTLP, and a cumulative point carries its start time: a container that begins again keeps its series, with a newer start time, and counts from nought. So the truth takes a counter's whole value from where its start time is newer, whether or not the value fell, and it takes an increase over a range from the counter's value in the five minutes before the range. A store that does not keep the start time sees a new beginning only where a value falls, and where a counter passed its old value between two reports its answer is another.",
+        "A store that did not answer every question right is left out of the ranking by the mean. Its mean and its sums of object-store traffic are over the questions it answered right, and each says how many those are."
+      ],
+      "pending": "No result yet. The billion and the ten billion points are being made and run; a sample's figures are not results and are not shown.",
+      "source": {
+        "kind": "trial-records",
+        "path": "trials/hard-metrics",
+        "questions": "web/sources/hard-metrics-questions.json",
+        "corpus": "web/sources/hard-metrics-corpus.json"
+      }
+    }
+  ]
+}

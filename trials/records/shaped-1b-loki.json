@@ -1,0 +1,776 @@
+{
+ "source": "siglake-benchmarks trials/hard/shaped.py timed (run cmph1loki, 2026-12-18): the hard corpus's second question set on Grafana Loki 3.7.11, one process with its chunks and its index in S3, configured by trials/hard/loki/loki.yaml and loaded with the hard corpus through its OTLP endpoint",
+ "protocol": "Each question: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and 5 warm ones; 3 rounds. Medians of the cold and of the warm requests.",
+ "set": "shaped",
+ "engine": "Loki 3.7.11",
+ "machine": "m8gd.4xlarge",
+ "rows": 1000000000,
+ "own_configuration": {
+  "published_adapter": "SearchBench, whose adapters and published settings the runs of ClickHouse, OpenSearch and DuckDB here use, and whose adapter for Datadog BYOC the runs of Quickwit use with the differences their own mark names, has an adapter for Loki 3.7.9 and published Hippodrome runs of it (its loki directory at commit 1c980fe), and neither was used",
+  "differences": [
+   "Loki: here 3.7.11, in the adapter 3.7.9",
+   "A stored line: here the record's body as it is, in the adapter a JSON frame of the body and an id of the row's own",
+   "Stream labels: here the service's name, in the adapter the service's name, the severity and one constant",
+   "Sent to: here Loki's OTLP endpoint, in the adapter Loki's own push endpoint",
+   "A word in a question: here a filter for its first word, case ignored, then the exact expression, both on the line, in the adapter a filter for a plain literal of it, case ignored, on the frame (LOKI_LITERAL_PREFILTER=on), then the exact expression on the body taken out of the frame",
+   "Late records: here taken by time sharding in buckets of a week (max_chunk_age 336h), in the adapter max_chunk_age 2h, and a corpus that spans an hour or more is refused",
+   "chunk_idle_period: here 30m, in the adapter 30s",
+   "A question is cut into pieces of: here 168h, in the adapter 15m, and 1h for a count (split_queries_by_interval, split_instant_metric_queries_by_interval)",
+   "tsdb_max_query_parallelism: here Loki's default, in the adapter 32",
+   "Cache of chunks: here Loki's default, 100 MB in memory, in the adapter off",
+   "Memory: here a container of 56 GiB, GOMEMLIMIT 50 GiB, in the adapter no limit set",
+   "Answered by: here the one process that loaded, in the adapter a process with the read path only, which asks the store and not the ingester",
+   "Loki's own time limit for a question: here 3h, with the asker's 60 s in force, in the adapter 600 s, which was also the asker's in the run of 19 November 2026, its latest on S3",
+   "Service name and log level discovery: here Loki's defaults, in the adapter off"
+  ],
+  "why": "The configuration was written for this corpus without the adapter beside it, and until 24 December 2026 this record said that SearchBench has no adapter for Loki, which was wrong. The adapter does not take this corpus as it is: its loader refuses one that spans an hour or more, and this one spans ninety days",
+  "means": "These are figures of one configuration, Lake Trials' own. How Loki does on this corpus with the adapter's settings has not been measured, and nothing here says which of the differences would move a figure or which way. The records are to be made again with the adapter's settings carried to this corpus"
+ },
+ "table": "the table of hard-1b-loki.json (run cmph1loki): the same process and the same load",
+ "truth": {
+  "file": "truth-1b-ascii-words.json.gz",
+  "sha256": "a867701da15468b3cd512d1ddd99bcf4c6cdb95ce42467dbf48d442b7fbf5cef",
+  "words": "a run of ASCII letters and digits, as source_sql has it: LogQL is given source_sql's own regular expressions"
+ },
+ "setup": {
+  "image": "sha256:18be9791980564896c3f5b4e934004ee96727991d4bef38e99436fdb997b54ce",
+  "memory_limit": 60129542144,
+  "version": "3.7.11",
+  "units": {
+   "count": 1093807,
+   "unit": "chunks"
+  },
+  "live_bytes": 113638487349
+ },
+ "notes": [
+  "Load: the payload file Siglake's own loads are sent (504,567 OTLP requests of at most 2,000 records each, zstd, 822,778,739,070 bytes of OTLP when unpacked), every request POSTed once to /otlp/v1/logs over 16 connections in the file's order (trials/hard/loki_send.py); every reply was 204 and Loki's count of discarded records is 0. Sending took 12,737 s. Records as old as these are not asked of the ingester's memory (querier.query_ingesters_within, 3h), so a row can be searched once its chunk is in S3: visible_seconds runs until the ingester held no chunk, after POST /flush at the end of the sending. settled_seconds runs on until the index files under the prefix had not changed for 1,200 s. input_bytes and mib_per_second are of the corpus's Parquet files, as in the other engines' records; the keys that begin with otlp_ are of what was sent.",
+  "Stored: 1,093,807 chunks of 113,552,078,735 bytes and 90 index files of 86,408,614 bytes under the prefix, 81,285 streams.",
+  "Every row, each once: asked once with no limit on its time, Loki counted 1,000,000,000 rows in 505 s (the request of all_rows; it read 584,823,133,055 bytes of lines and metadata from 1,093,809 chunks).",
+  "Setup: Grafana Loki 3.7.11 (AGPL-3.0-only), the official image grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e (its arm64 image sha256:a9d83124c7e145c5829ba41899ae369a1d311f65a6eb01f4b4f5a6a09b9c24dc), one process (monolithic mode) in a container with 56 GiB of the machine's 61 and GOMEMLIMIT=50GiB, its chunks (snappy) and its TSDB index (schema v13) in S3 under the run's prefix. Loki's documentation gives monolithic mode 'up to approximately 20GB per day' (get-started/deployment-modes); by Loki's own count it was sent 702,676,681,030 bytes of lines and structured metadata, 7.8 GB for each of the corpus's ninety days, in one load of three and a half hours. SearchBench's adapter for Loki was not used (own_configuration says what differs from it): the whole configuration is trials/hard/loki/loki.yaml, which says key by key what is not Loki's default and why. The file this run used is beside this record (hard-1b-loki.loki.yaml, the bucket's name taken out) and differs from the tree's in its comments only.",
+  "Index: one stream label, service_name (17,409 services). A record's body is the log line, and every other field (severity, scope name, trace and span ids, the resource's and the record's attributes) is structured metadata, kept in the chunks, as Loki's OTLP endpoint stores it; of the bytes Loki counts, 84,205,446,615 are lines and 618,471,234,415 structured metadata. Loki 'does not index the contents of the logs, but only indexes metadata about your logs as a set of labels for each log stream' (its documentation, get-started/overview), so a question about a word, a tenant or a severity reads every line of the streams and the time range it names. Its bloom filters for structured metadata cannot be had in this way of running it, as one process: by its documentation (https://grafana.com/docs/loki/latest/operations/bloom-filters/) 'building and querying bloom filters are by design not supported in single binary deployment'.",
+  "Late records, the first of two ways: the corpus arrives out of order (about 4 records in 100 arrive more than a minute behind their service's newest, some 45 days behind), and Loki takes a record into a stream only if it is no further than ingester.max_chunk_age / 2 behind the stream's newest (2h by default: one hour). Loki's documentation names two ways with older ones: limits_config.shard_streams.time_sharding_enabled ('This allows the out-of-order ingestion of very old logs': configure, limits_config), which cuts every stream into buckets of max_chunk_age / 2 of event time, and a larger max_chunk_age ('This problem can be solved by ensuring that log delivery is configured correctly, or by increasing the max_chunk_age value', operations/request-validation-rate-limits, which goes on: 'It is recommended to resist modifying the default value of max_chunk_age'). This record is of the first way with max_chunk_age 336h, buckets of a week, chosen first because a bucket keeps a question about a day from reading the chunks of other weeks: with the default 2h the buckets are an hour, 2,160 streams a service, and on the ten-million-row table buckets of 3.5 days were already 146,054 streams and 21.9 GB of heap. A question is cut into pieces of a week to match (split_queries_by_interval and split_instant_metric_queries_by_interval 168h; the default is 1h): on the ten-million-row table with buckets and pieces of 3.5 days the count of every row took 16.2 s and read 10,000,000 lines, and in pieces of an hour 203.1 s and 269,686,197 lines.",
+  "The load slowed as it went, and Loki stood at its memory limit from the 226th million row to the last. The sender's rate over each hundred million rows: 183,517, 165,805, 149,422, 114,843, 79,378, 57,716, 46,438, 53,099, 61,258 and 72,091 rows/s (144.0 MiB/s of OTLP over the first, 36.4 over the seventh). A late record keeps its bucket's stream and that stream's open chunk in memory, the corpus's late records reach every service's buckets of the six weeks before, and the load passed a week of the corpus in 7 to 28 minutes, so few streams stood idle for chunk_idle_period (30m) while it ran: at 252 million rows 23,728 streams were open and none had been closed, with about 37 GB of heap live after each collection (about 1.35 MB a stream); the first were closed about 36 minutes in, at most 54,052 were open at once and 81,285 were made in all. The process's resident memory reached 51 GB at 226 million rows (GOMEMLIMIT is 50 GiB, 53.7 GB), peaked at 52.5 GB and stayed there until the sending ended; by 604 million rows Go's collector had used 43,974 of the process's 83,468 CPU seconds. Nothing was killed, no request was refused and none was sent twice: all 504,567 replies were 204, and Loki counts 1,000,000,000 lines received and none discarded. Loki's counter of chunks flushed reads 1,094,542 (by its reasons: synced 1,001,254, full 10,420, idle 32,979, and forced, by the flush at the end of the sending, 49,889; ingester.sync_period is Loki's default, 1h) where 1,093,807 chunk objects are under the prefix; the count of every row is exact. hard-1b-loki.load-watch.txt is a line a minute of the load from its 15th minute on.",
+  "Late records, the second way, checked and not run on the billion: no time sharding and max_chunk_age 2400h, an out-of-order window of 50 days and one stream a service. The corpus's first fifty million rows: every reply 204 and none discarded, sent in 258.5 s (193,457 rows/s, 151.4 MiB/s of OTLP; the first way on the same rows 265.6 s, 188,222 rows/s, 147.3 MiB/s), in S3 55 s later, 5,165 streams, at most 18.2 GB resident, 82,840 chunks of 6,154,670,745 bytes, and the count of every row 50,000,000 in 31.0 s from 82,840 chunks (the first way 32.8 s from 82,753). Those rows are the corpus's first four and a half days, which lie inside one of the first way's buckets (a bucket is a record's time truncated to 168h and so begins on a Monday; the corpus begins on a Tuesday), so there the two ways differ little: what slowed the first way came with the buckets after. Ten million rows over the ninety days: 15 of the 15 operations asked and 41 of the 41 shaped questions equal the truths, 17,457 streams in all. There a late record widens the chunk that is open: a chunk spans 568 hours on average (the first way's billion: 67 hours, within its week), and the count of every row read 21,002,674 lines for the table's 10,000,000 in 25.4 s, a chunk that spans several of a question's week-long pieces being read once for each (the first way's table with buckets of 3.5 days: 10,000,000 lines, 16.2 s). trial-loki-second-way.json holds both checks.",
+  "Restart: by the rule the container is stopped, the page cache dropped and the container started before each operation. Loki keeps on local disk a copy of every index file it has fetched from S3 (tsdb_shipper.cache_location: 124 MB after the count of every row); the runner empties that copy while Loki is down, as OpenSearch's adapter empties its file cache, so a cold request reads its index from S3 as well as its chunks. After the load Loki's own directories held nothing of the table (write-ahead log 0 MB, the ingester's index directory 1 MB). Loki's caches of results are off; its in-memory cache of chunks is its default (100 MB) and is lost with the process.",
+  "Asking: a count is an instant query of count_over_time over the window, evaluated at the window's last nanosecond, and a count over the whole table is asked over the corpus's ninety days, since LogQL takes a range in every query. Loki returns no value for a count of nothing, which the asker reads as 0. A word is a regular expression over the line as source_sql has it, after a filter for the first word anywhere in the line, which leaves the answer as it is. A request that had no reply 60 s after it was sent is a timeout and ends its block of the round: the next block starts Loki again.",
+  "Reads: the gets of a request (cold_gets, warm_gets) are the chunks Loki says it downloaded for it, and the bytes (cold_bytes, warm_bytes) the compressed bytes it says it read of them (querier.store.totalChunksDownloaded and querier.store.chunk.compressedBytes in the statistics it returns with an answer). They are Loki's statistics and not the sizes of the objects fetched: for the count of every row they are 1,093,809 chunks and 60,652,040,965 bytes, where the 1,093,807 chunk objects under the prefix hold 113,552,078,735 bytes. What Loki read of its index is not in them.",
+  "Without a figure: 27 of the 41 questions. The 24 that have no time range (G01 to G19, G24, G25, G26, G30, G34) had no reply within the rule's 60 s in any of the three rounds, the cold request each time. G20, G22 and G27 are over the corpus's last nine days and replied in 50 to 60 s most times and not within 60 s at least once; their reasons say which requests. The 14 with a figure are G21 (less than a day), G23, G31 and G38 (one service), G28 and G29 (by minute over nine days) and G32, G33, G35, G36, G37, G39, G40 and G41 (a hundred rows, the newest or any). Every answer that came within the 60 s is the truth's: 283 of 283, of which 252 are the 14 questions'. With 27 questions without a figure the geometric means in families are of the 14 alone and say nothing of the set.",
+  "Clock: cold_request_ms and warm_request_ms run from the sending of a request until its reply's body has been read whole, before the reply is decoded or compared. cold_ms and warm_ms run on until the answer was decoded, put in the truth's shape and compared with it."
+ ],
+ "families": {
+  "count": {
+   "questions": 23,
+   "asked": 23,
+   "equal": 2,
+   "cold_geomean_ms": 4248.7,
+   "warm_geomean_ms": 795.2,
+   "cold_request_geomean_ms": 4248.5,
+   "warm_request_geomean_ms": 794.1
+  },
+  "group_by": {
+   "questions": 8,
+   "asked": 8,
+   "equal": 3,
+   "cold_geomean_ms": 12689.8,
+   "warm_geomean_ms": 4321.3,
+   "cold_request_geomean_ms": 12668.1,
+   "warm_request_geomean_ms": 4310.8
+  },
+  "recent": {
+   "questions": 10,
+   "asked": 10,
+   "equal": 9,
+   "cold_geomean_ms": 6238.5,
+   "warm_geomean_ms": 1798.8,
+   "cold_request_geomean_ms": 6229.9,
+   "warm_request_geomean_ms": 1788.7
+  },
+  "all": {
+   "questions": 41,
+   "asked": 41,
+   "equal": 14,
+   "cold_geomean_ms": 6875.9,
+   "warm_geomean_ms": 1931.5,
+   "cold_request_geomean_ms": 6867.2,
+   "warm_request_geomean_ms": 1923.2
+  }
+ },
+ "queries": [
+  {
+   "id": "G01",
+   "name": "a common word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G02",
+   "name": "a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G03",
+   "name": "a rare word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G04",
+   "name": "a word no row holds",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G05",
+   "name": "two common words together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G06",
+   "name": "a common and a middling word together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G07",
+   "name": "two middling words together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G08",
+   "name": "a middling and a rare word together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G09",
+   "name": "either of two common words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G10",
+   "name": "any of three middling words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G11",
+   "name": "any of three rare words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G12",
+   "name": "the commonest pair of words, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G13",
+   "name": "a middling pair of words, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G14",
+   "name": "four words of one row, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G15",
+   "name": "words that begin like a common word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G16",
+   "name": "words that begin like a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G17",
+   "name": "words that end like a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G18",
+   "name": "a common word without another",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G19",
+   "name": "either of two words without a third",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G20",
+   "name": "a common word in the last tenth of the time",
+   "family": "count",
+   "requests": 6,
+   "answers_equal_to_oracle": 3,
+   "answers_equal_to_other_truth": 3,
+   "status": "timeout",
+   "statuses": {
+    "passed": 3,
+    "timeout": 3
+   },
+   "reason": "3 of its 6 requests had no reply within the rule's 60 s: the cold request of the first round and of the second, and the fourth request of the third, whose first three replied in 55.1, 53.0 and 53.6 s with the truth's answer. A question with a request over the limit has no latency"
+  },
+  {
+   "id": "G21",
+   "name": "a middling word in a hundredth of the time",
+   "family": "count",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 17559.9,
+   "cold_p95_ms": 17911.0,
+   "warm_ms": 16816.2,
+   "warm_p95_ms": 17442.4,
+   "cold_request_ms": 17559.8,
+   "warm_request_ms": 16816.1,
+   "cold_request_p95_ms": 17910.9,
+   "warm_request_p95_ms": 17442.3,
+   "cold_gets": 36033,
+   "cold_bytes": 1490283620,
+   "warm_gets": 36033,
+   "warm_bytes": 1490283620,
+   "warm_cpu_seconds": 83.285,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G22",
+   "name": "any of three words in the last tenth of the time",
+   "family": "count",
+   "requests": 18,
+   "answers_equal_to_oracle": 17,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "passed": 17,
+    "timeout": 1
+   },
+   "reason": "1 of its 18 requests had no reply within the rule's 60 s, the sixth of the second round; the other 17 replied in 50.5 to 56.8 s with the truth's answer. A question with a request over the limit has no latency"
+  },
+  {
+   "id": "G23",
+   "name": "a middling word in one service",
+   "family": "count",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 1028.0,
+   "cold_p95_ms": 1070.6,
+   "warm_ms": 37.6,
+   "warm_p95_ms": 41.3,
+   "cold_request_ms": 1027.9,
+   "warm_request_ms": 37.5,
+   "cold_request_p95_ms": 1070.5,
+   "warm_request_p95_ms": 41.2,
+   "cold_gets": 184,
+   "cold_bytes": 6791078,
+   "warm_gets": 184,
+   "warm_bytes": 6791078,
+   "warm_cpu_seconds": 0.475,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G24",
+   "name": "by severity: either of two words",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G25",
+   "name": "by service: a middling word",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G26",
+   "name": "by scope: a common word, the twenty largest",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G27",
+   "name": "by minute: a common word",
+   "family": "group_by",
+   "requests": 13,
+   "answers_equal_to_oracle": 11,
+   "answers_equal_to_other_truth": 11,
+   "status": "timeout",
+   "statuses": {
+    "passed": 11,
+    "timeout": 2
+   },
+   "reason": "2 of its 13 requests had no reply within the rule's 60 s, the third of the first round and the fourth of the second; the other 11 replied in 54.9 to 59.9 s with the truth's answer. A question with a request over the limit has no latency"
+  },
+  {
+   "id": "G28",
+   "name": "by minute: a middling word",
+   "family": "group_by",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 46997.3,
+   "cold_p95_ms": 48578.6,
+   "warm_ms": 47707.9,
+   "warm_p95_ms": 57595.8,
+   "cold_request_ms": 46879.3,
+   "warm_request_ms": 47600.7,
+   "cold_request_p95_ms": 48470.5,
+   "warm_request_p95_ms": 57487.1,
+   "cold_gets": 117270,
+   "cold_bytes": 6097715779,
+   "warm_gets": 117270,
+   "warm_bytes": 6097715779,
+   "warm_cpu_seconds": 460.646,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G29",
+   "name": "by minute: a phrase",
+   "family": "group_by",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 42867.2,
+   "cold_p95_ms": 43933.5,
+   "warm_ms": 42286.9,
+   "warm_p95_ms": 49401.0,
+   "cold_request_ms": 42759.1,
+   "warm_request_ms": 42179.4,
+   "cold_request_p95_ms": 43816.6,
+   "warm_request_p95_ms": 49292.3,
+   "cold_gets": 117270,
+   "cold_bytes": 6097715779,
+   "warm_gets": 117270,
+   "warm_bytes": 6097715779,
+   "warm_cpu_seconds": 428.287,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G30",
+   "name": "by severity and service: either of two common words",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G31",
+   "name": "by severity: a common word in one service",
+   "family": "group_by",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 1014.3,
+   "cold_p95_ms": 1023.2,
+   "warm_ms": 40.0,
+   "warm_p95_ms": 43.6,
+   "cold_request_ms": 1014.2,
+   "warm_request_ms": 39.9,
+   "cold_request_p95_ms": 1023.1,
+   "warm_request_p95_ms": 43.5,
+   "cold_gets": 184,
+   "cold_bytes": 6791078,
+   "warm_gets": 184,
+   "warm_bytes": 6791078,
+   "warm_cpu_seconds": 0.492,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G32",
+   "name": "latest rows with a common word, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 1711.9,
+   "cold_p95_ms": 5932.1,
+   "warm_ms": 1848.5,
+   "warm_p95_ms": 3923.1,
+   "cold_request_ms": 1710.1,
+   "warm_request_ms": 1846.7,
+   "cold_request_p95_ms": 5930.3,
+   "warm_request_p95_ms": 3921.3,
+   "cold_gets": 4198,
+   "cold_bytes": 71659778,
+   "warm_gets": 4300,
+   "warm_bytes": 71659778,
+   "warm_cpu_seconds": 26.313,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G33",
+   "name": "latest rows with a middling word",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 21730.9,
+   "cold_p95_ms": 24912.7,
+   "warm_ms": 3246.8,
+   "warm_p95_ms": 13016.1,
+   "cold_request_ms": 21728.8,
+   "warm_request_ms": 3244.6,
+   "cold_request_p95_ms": 24910.5,
+   "warm_request_p95_ms": 13013.8,
+   "cold_gets": 5900,
+   "cold_bytes": 115242007,
+   "warm_gets": 6000,
+   "warm_bytes": 115242007,
+   "warm_cpu_seconds": 47.791,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G34",
+   "name": "latest rows with a rare word",
+   "family": "recent",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "no reply within the rule's 60 s in any of the three rounds, the cold request each time: the question has no time range, so Loki, which indexes the service's name and not the text, reads the lines of all ninety days for it (the count of every row, asked once with no limit, took 505 s)"
+  },
+  {
+   "id": "G35",
+   "name": "latest rows with a phrase",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 25232.4,
+   "cold_p95_ms": 33576.3,
+   "warm_ms": 4199.9,
+   "warm_p95_ms": 9484.2,
+   "cold_request_ms": 25229.8,
+   "warm_request_ms": 4197.4,
+   "cold_request_p95_ms": 33573.5,
+   "warm_request_p95_ms": 9481.7,
+   "cold_gets": 7200,
+   "cold_bytes": 153022991,
+   "warm_gets": 7100,
+   "warm_bytes": 153022991,
+   "warm_cpu_seconds": 61.298,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G36",
+   "name": "latest rows with words that begin alike",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 16073.2,
+   "cold_p95_ms": 19175.1,
+   "warm_ms": 3080.8,
+   "warm_p95_ms": 18099.3,
+   "cold_request_ms": 16071.0,
+   "warm_request_ms": 3073.0,
+   "cold_request_p95_ms": 19172.4,
+   "warm_request_p95_ms": 18097.0,
+   "cold_gets": 5650,
+   "cold_bytes": 104111519,
+   "warm_gets": 5650,
+   "warm_bytes": 104111519,
+   "warm_cpu_seconds": 42.813,
+   "ready_seconds": 16.2
+  },
+  {
+   "id": "G37",
+   "name": "latest rows with any of three words, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 2170.6,
+   "cold_p95_ms": 4830.1,
+   "warm_ms": 2343.7,
+   "warm_p95_ms": 4636.6,
+   "cold_request_ms": 2168.5,
+   "warm_request_ms": 2341.7,
+   "cold_request_p95_ms": 4828.0,
+   "warm_request_p95_ms": 4634.5,
+   "cold_gets": 5798,
+   "cold_bytes": 100150101,
+   "warm_gets": 5698,
+   "warm_bytes": 100150101,
+   "warm_cpu_seconds": 33.72,
+   "ready_seconds": 15.9
+  },
+  {
+   "id": "G38",
+   "name": "latest rows of one service, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 205.3,
+   "cold_p95_ms": 321.0,
+   "warm_ms": 45.9,
+   "warm_p95_ms": 47.6,
+   "cold_request_ms": 203.3,
+   "warm_request_ms": 43.9,
+   "cold_request_p95_ms": 319.0,
+   "warm_request_p95_ms": 45.7,
+   "cold_gets": 7,
+   "cold_bytes": 312583,
+   "warm_gets": 7,
+   "warm_bytes": 312583,
+   "warm_cpu_seconds": 0.065,
+   "ready_seconds": 15.9
+  },
+  {
+   "id": "G39",
+   "name": "any hundred rows with a common word, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 4455.4,
+   "cold_p95_ms": 4571.6,
+   "warm_ms": 1853.4,
+   "warm_p95_ms": 4162.6,
+   "cold_request_ms": 4454.7,
+   "warm_request_ms": 1852.8,
+   "cold_request_p95_ms": 4570.9,
+   "warm_request_p95_ms": 4161.9,
+   "cold_gets": 4300,
+   "cold_bytes": 71659778,
+   "warm_gets": 4250,
+   "warm_bytes": 71659778,
+   "warm_cpu_seconds": 26.255,
+   "ready_seconds": 16.1
+  },
+  {
+   "id": "G40",
+   "name": "any hundred rows with a middling word",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 13247.7,
+   "cold_p95_ms": 27407.3,
+   "warm_ms": 3177.6,
+   "warm_p95_ms": 33122.7,
+   "cold_request_ms": 13246.9,
+   "warm_request_ms": 3176.7,
+   "cold_request_p95_ms": 27406.4,
+   "warm_request_p95_ms": 33121.8,
+   "cold_gets": 6100,
+   "cold_bytes": 115242007,
+   "warm_gets": 6050,
+   "warm_bytes": 115242007,
+   "warm_cpu_seconds": 45.058,
+   "ready_seconds": 15.9
+  },
+  {
+   "id": "G41",
+   "name": "any hundred rows with a phrase",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 36067.6,
+   "cold_p95_ms": 37004.4,
+   "warm_ms": 4008.2,
+   "warm_p95_ms": 23559.3,
+   "cold_request_ms": 36066.5,
+   "warm_request_ms": 4007.2,
+   "cold_request_p95_ms": 37003.4,
+   "warm_request_p95_ms": 23558.3,
+   "cold_gets": 7200,
+   "cold_bytes": 153022991,
+   "warm_gets": 7150,
+   "warm_bytes": 153022991,
+   "warm_cpu_seconds": 58.236,
+   "ready_seconds": 16.2
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+# Python 3.12. The manifest's hashes hold for these versions on Linux arm64.
+numpy==2.5.5
+pyarrow==25.0.1
+zstandard==0.26.0
+duckdb==1.5.5
+# only for `gen.py verify`
+protobuf==7.37.0
+opentelemetry-proto==1.46.2

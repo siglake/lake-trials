@@ -1,0 +1,15 @@
+diff --git a/datadog-byoc/install b/datadog-byoc/install
+index 9f8a50d..0d98b12 100755
+--- a/datadog-byoc/install
++++ b/datadog-byoc/install
+@@ -31,7 +31,9 @@ if [[ "${QW_STORAGE:-local}" == s3 ]]; then
+     # A fresh --index run starts from an empty prefix: ./load deletes the index
+     # through the API, but splits orphaned by an interrupted run would otherwise
+     # be counted by ./data-size. Guarded so a typo cannot empty a whole bucket.
+-    [[ "$QW_S3_ROOT" == s3://*/searchbench/* ]] || die "refusing to wipe $QW_S3_ROOT (must match s3://*/searchbench/*)"
++    # SEARCHBENCH_S3_GUARD: another prefix root this adapter may empty (default: only searchbench/).
++    [[ "$QW_S3_ROOT" == s3://*/searchbench/* || ( -n "${SEARCHBENCH_S3_GUARD:-}" && "$QW_S3_ROOT" == s3://*/"${SEARCHBENCH_S3_GUARD}"* ) ]] \
++        || die "refusing to wipe $QW_S3_ROOT (must match s3://*/searchbench/* or s3://*/\$SEARCHBENCH_S3_GUARD*)"
+     ./stop || true
+     echo "wiping ${QW_S3_ROOT}/"
+     aws s3 rm --recursive --only-show-errors "${QW_S3_ROOT}/"

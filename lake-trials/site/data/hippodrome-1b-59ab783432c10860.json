@@ -1,0 +1,1829 @@
+{
+  "schema_version": 4,
+  "id": "hippodrome-1b",
+  "label": "Hippodrome",
+  "unit": "query",
+  "rows": 1000000000,
+  "input_bytes_per_row": 429.7,
+  "published_field": true,
+  "siglake": {
+    "id": "siglake-next",
+    "label": "Siglake 1.0",
+    "name": "Siglake 1.0",
+    "stage": null,
+    "release": "1.0.1",
+    "measured": "20 December, release 1.0.1",
+    "turns": 6,
+    "load": {
+      "rows_per_s": 4693391,
+      "mib_per_s": 1923,
+      "acknowledged_rows_per_s": 5725265,
+      "acknowledged_mib_per_s": 2346,
+      "seconds": 213.066,
+      "until": "its table was at rest, after its last merge",
+      "merges_due": {
+        "seconds": 180.60403017893344,
+        "rows_per_s": 5536975
+      },
+      "engine_cpu_seconds": 2732
+    },
+    "stored": {
+      "bytes_per_row": 29.8,
+      "data_bytes_per_row": 25.1,
+      "index_bytes_per_row": 4.8,
+      "files": 98,
+      "bytes": 29800000000
+    },
+    "latency": {
+      "questions": 57,
+      "cold_ms": 137.7,
+      "warm_ms": 67.5,
+      "cached_ms": 20.8
+    },
+    "checked": {
+      "matching": 57,
+      "questions": 57,
+      "counted_rows": 1000000000
+    },
+    "object_reads": {
+      "cold_gets": 22657,
+      "cold_bytes": 1399200000,
+      "warm_gets": 18421,
+      "warm_bytes": 362400000,
+      "megabyte_bytes": 1000000,
+      "counted": "of the first round: its first request for cold, its second for warm"
+    },
+    "cost": {
+      "ingest_cost": 0.043757533333333334,
+      "node_cost": 0.054601713600000004,
+      "live_cost": 0.6854,
+      "search_cost": 0.19526272046783627,
+      "warm_cost": 0.15043600374269006
+    },
+    "machine": {
+      "instance": "m8gd.4xlarge",
+      "description": "16 Graviton4 vCPU, 64 GiB, local NVMe",
+      "architecture": "arm64",
+      "vcpus": 16,
+      "region": "us-west-2"
+    },
+    "marks": [
+      {
+        "kind": "settings_apart",
+        "load_ranked": true,
+        "line": "one setting differs from its defaults",
+        "differs": [
+          "--index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given)."
+        ],
+        "why": "The figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like.",
+        "means": "The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here.",
+        "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+        "text": "One setting differs from its defaults. --index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given). The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+        "stated": {
+          "apart_from": "its defaults",
+          "settings": {
+            "--index": {
+              "there": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes",
+              "here": "time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given)"
+            }
+          },
+          "means": "the index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here",
+          "why": "the figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like"
+        }
+      }
+    ]
+  },
+  "engines": [],
+  "questions": [
+    {
+      "id": "Q01",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=term freq=hi",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error')",
+      "siglake": {
+        "cold_ms": 88.3,
+        "warm_ms": 1.4,
+        "cached_ms": 1.4,
+        "answer": "matches",
+        "cold_gets": 137,
+        "cold_bytes": 24000000,
+        "warm_gets": 0,
+        "warm_bytes": 0
+      }
+    },
+    {
+      "id": "Q02",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=term freq=lo",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'payment');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'payment')",
+      "siglake": {
+        "cold_ms": 89.8,
+        "warm_ms": 1.5,
+        "cached_ms": 1.4,
+        "answer": "matches",
+        "cold_gets": 102,
+        "cold_bytes": 24000000,
+        "warm_gets": 0,
+        "warm_bytes": 0
+      }
+    },
+    {
+      "id": "Q03",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=and freq=hi (AND, 2 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'order']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed order')",
+      "siglake": {
+        "cold_ms": 175.9,
+        "warm_ms": 72.7,
+        "cached_ms": 31.0,
+        "answer": "matches",
+        "cold_gets": 372,
+        "cold_bytes": 24300000,
+        "warm_gets": 196,
+        "warm_bytes": 300000
+      }
+    },
+    {
+      "id": "Q04",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=and freq=hi (AND, 4 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'charge', 'card', 'cache']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed charge card cache')",
+      "siglake": {
+        "cold_ms": 139.9,
+        "warm_ms": 84.9,
+        "cached_ms": 49.1,
+        "answer": "matches",
+        "cold_gets": 309,
+        "cold_bytes": 25900000,
+        "warm_gets": 207,
+        "warm_bytes": 2000000
+      }
+    },
+    {
+      "id": "Q05",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=and freq=lo (AND, 8 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'send', 'order', 'confirmation', 'email', 'service', 'expected', 'post']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed send order confirmation email service expected post')",
+      "siglake": {
+        "cold_ms": 150.2,
+        "warm_ms": 85.3,
+        "cached_ms": 44.4,
+        "answer": "matches",
+        "cold_gets": 484,
+        "cold_bytes": 32600000,
+        "warm_gets": 406,
+        "warm_bytes": 8600000
+      }
+    },
+    {
+      "id": "Q06",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or freq=hi (OR, 2 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['error', 'failed']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'error failed')",
+      "siglake": {
+        "cold_ms": 118.2,
+        "warm_ms": 72.9,
+        "cached_ms": 35.8,
+        "answer": "matches",
+        "cold_gets": 201,
+        "cold_bytes": 25500000,
+        "warm_gets": 109,
+        "warm_bytes": 1600000
+      }
+    },
+    {
+      "id": "Q07",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or freq=hi (OR, 4 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion', 'post']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'connection request conversion post')",
+      "siglake": {
+        "cold_ms": 144.6,
+        "warm_ms": 71.8,
+        "cached_ms": 24.5,
+        "answer": "matches",
+        "cold_gets": 370,
+        "cold_bytes": 25800000,
+        "warm_gets": 278,
+        "warm_bytes": 1800000
+      }
+    },
+    {
+      "id": "Q08",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or freq=mid (OR, 8 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['payment', 'exception', 'refused', 'send', 'confirmation', 'email', 'expected', 'deadline']);",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'payment exception refused send confirmation email expected deadline')",
+      "siglake": {
+        "cold_ms": 165.4,
+        "warm_ms": 74.9,
+        "cached_ms": 25.1,
+        "answer": "matches",
+        "cold_gets": 741,
+        "cold_bytes": 33200000,
+        "warm_gets": 570,
+        "warm_bytes": 9200000
+      }
+    },
+    {
+      "id": "Q09",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or,minmatch freq=hi (>=2 of 4)",
+      "sql": "SELECT count() FROM otel_logs WHERE (sb_all(Body, ['error', 'failed']) OR sb_all(Body, ['error', 'charge']) OR sb_all(Body, ['error', 'cache']) OR sb_all(Body, ['failed', 'charge']) OR sb_all(Body, ['failed', 'cache']) OR sb_all(Body, ['charge', 'cache']));",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE (word_terms(body, 'error failed') OR word_terms(body, 'error charge') OR word_terms(body, 'error cache') OR word_terms(body, 'failed charge') OR word_terms(body, 'failed cache') OR word_terms(body, 'charge cache'))",
+      "siglake": {
+        "cold_ms": 149.3,
+        "warm_ms": 82.6,
+        "cached_ms": 60.0,
+        "answer": "matches",
+        "cold_gets": 299,
+        "cold_bytes": 27300000,
+        "warm_gets": 197,
+        "warm_bytes": 3400000
+      }
+    },
+    {
+      "id": "Q10",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=phrase freq=mid (phrase, 2 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'place order');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'place order')",
+      "siglake": {
+        "cold_ms": 122.5,
+        "warm_ms": 66.4,
+        "cached_ms": 41.7,
+        "answer": "matches",
+        "cold_gets": 295,
+        "cold_bytes": 28300000,
+        "warm_gets": 206,
+        "warm_bytes": 4400000
+      }
+    },
+    {
+      "id": "Q11",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=phrase freq=mid (phrase, 4 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order')",
+      "siglake": {
+        "cold_ms": 178.8,
+        "warm_ms": 126.4,
+        "cached_ms": 96.5,
+        "answer": "matches",
+        "cold_gets": 710,
+        "cold_bytes": 30700000,
+        "warm_gets": 604,
+        "warm_bytes": 6800000
+      }
+    },
+    {
+      "id": "Q12",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=phrase freq=lo (phrase, 8 tokens)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'post to email service expected 200 got 500');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'post to email service expected 200 got 500')",
+      "siglake": {
+        "cold_ms": 164.5,
+        "warm_ms": 86.7,
+        "cached_ms": 41.5,
+        "answer": "matches",
+        "cold_gets": 1204,
+        "cold_bytes": 41200000,
+        "warm_gets": 1130,
+        "warm_bytes": 17200000
+      }
+    },
+    {
+      "id": "Q14",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=phrase,or freq=hi (phrase OR term)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') OR sb_term(Body, 'charge');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order') OR word_terms(body, 'charge')",
+      "siglake": {
+        "cold_ms": 203.4,
+        "warm_ms": 137.1,
+        "cached_ms": 108.8,
+        "answer": "matches",
+        "cold_gets": 832,
+        "cold_bytes": 30800000,
+        "warm_gets": 704,
+        "warm_bytes": 6900000
+      }
+    },
+    {
+      "id": "Q15",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=phrase,and freq=mid (phrase AND term)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND sb_term(Body, 'charge');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order') AND word_terms(body, 'charge')",
+      "siglake": {
+        "cold_ms": 219.7,
+        "warm_ms": 135.7,
+        "cached_ms": 107.8,
+        "answer": "matches",
+        "cold_gets": 810,
+        "cold_bytes": 30800000,
+        "warm_gets": 708,
+        "warm_bytes": 6900000
+      }
+    },
+    {
+      "id": "Q16",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=regexp freq=hi (charg.*)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'charg');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'charg')",
+      "siglake": {
+        "cold_ms": 133.7,
+        "warm_ms": 73.5,
+        "cached_ms": 21.7,
+        "answer": "matches",
+        "cold_gets": 339,
+        "cold_bytes": 25700000,
+        "warm_gets": 199,
+        "warm_bytes": 1700000
+      }
+    },
+    {
+      "id": "Q17",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=regexp freq=hi (ord.*)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'ord');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'ord')",
+      "siglake": {
+        "cold_ms": 133.7,
+        "warm_ms": 68.1,
+        "cached_ms": 20.3,
+        "answer": "matches",
+        "cold_gets": 302,
+        "cold_bytes": 28600000,
+        "warm_gets": 206,
+        "warm_bytes": 4700000
+      }
+    },
+    {
+      "id": "Q18",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=regexp freq=mid (conn.*)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')",
+      "siglake": {
+        "cold_ms": 133.9,
+        "warm_ms": 71.5,
+        "cached_ms": 16.3,
+        "answer": "matches",
+        "cold_gets": 297,
+        "cold_bytes": 27700000,
+        "warm_gets": 207,
+        "warm_bytes": 3700000
+      }
+    },
+    {
+      "id": "Q19",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=regexp freq=hi (single-char wildcard mid: c.che -> cache)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_has(Body, 'che') AND sb_token_re(Body, '[cC]' || sb_alnum() || '[cC][hH][eE]');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_pattern(body, 'c?che')",
+      "siglake": {
+        "cold_ms": 130.3,
+        "warm_ms": 69.4,
+        "cached_ms": 21.8,
+        "answer": "matches",
+        "cold_gets": 559,
+        "cold_bytes": 30300000,
+        "warm_gets": 428,
+        "warm_bytes": 6400000
+      }
+    },
+    {
+      "id": "Q20",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=prefix freq=mid (conn)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')",
+      "siglake": {
+        "cold_ms": 109.6,
+        "warm_ms": 57.9,
+        "cached_ms": 16.2,
+        "answer": "matches",
+        "cold_gets": 312,
+        "cold_bytes": 27700000,
+        "warm_gets": 197,
+        "warm_bytes": 3700000
+      }
+    },
+    {
+      "id": "Q21",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=prefix freq=hi (charg)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'charg');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'charg')",
+      "siglake": {
+        "cold_ms": 124.3,
+        "warm_ms": 70.3,
+        "cached_ms": 21.9,
+        "answer": "matches",
+        "cold_gets": 294,
+        "cold_bytes": 25700000,
+        "warm_gets": 207,
+        "warm_bytes": 1700000
+      }
+    },
+    {
+      "id": "Q25",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=like freq=mid (prefix wildcard conn%)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')",
+      "siglake": {
+        "cold_ms": 121.7,
+        "warm_ms": 76.3,
+        "cached_ms": 16.2,
+        "answer": "matches",
+        "cold_gets": 296,
+        "cold_bytes": 27700000,
+        "warm_gets": 206,
+        "warm_bytes": 3700000
+      }
+    },
+    {
+      "id": "Q26",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=like freq=hi (suffix wildcard %tion)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_suffix(Body, 'tion');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_pattern(body, '*tion')",
+      "siglake": {
+        "cold_ms": 220.3,
+        "warm_ms": 150.6,
+        "cached_ms": 41.6,
+        "answer": "matches",
+        "cold_gets": 2731,
+        "cold_bytes": 76700000,
+        "warm_gets": 2591,
+        "warm_bytes": 52700000
+      }
+    },
+    {
+      "id": "Q27",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=like freq=mid (middle wildcard %nnec%)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_infix(Body, 'nnec');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_pattern(body, '*nnec*')",
+      "siglake": {
+        "cold_ms": 241.7,
+        "warm_ms": 170.9,
+        "cached_ms": 40.5,
+        "answer": "matches",
+        "cold_gets": 3658,
+        "cold_bytes": 83200000,
+        "warm_gets": 3640,
+        "warm_bytes": 59200000
+      }
+    },
+    {
+      "id": "Q28",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=and,negation freq=hi (error but NOT cache)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error') AND NOT sb_term(Body, 'cache');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error') AND NOT word_terms(body, 'cache')",
+      "siglake": {
+        "cold_ms": 150.8,
+        "warm_ms": 77.7,
+        "cached_ms": 33.4,
+        "answer": "matches",
+        "cold_gets": 311,
+        "cold_bytes": 24200000,
+        "warm_gets": 220,
+        "warm_bytes": 200000
+      }
+    },
+    {
+      "id": "Q29",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or,negation freq=hi (error/failed, excluding charge)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) AND NOT sb_term(Body, 'charge');",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'error failed') AND NOT word_terms(body, 'charge')",
+      "siglake": {
+        "cold_ms": 149.8,
+        "warm_ms": 85.0,
+        "cached_ms": 46.3,
+        "answer": "matches",
+        "cold_gets": 302,
+        "cold_bytes": 25600000,
+        "warm_gets": 198,
+        "warm_bytes": 1700000
+      }
+    },
+    {
+      "id": "Q30",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=term,window freq=hi (term + Timestamp BETWEEN 6h)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'",
+      "siglake": {
+        "cold_ms": 82.1,
+        "warm_ms": 1.6,
+        "cached_ms": 1.6,
+        "answer": "matches",
+        "cold_gets": 100,
+        "cold_bytes": 24000000,
+        "warm_gets": 0,
+        "warm_bytes": 0
+      }
+    },
+    {
+      "id": "Q31",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=and,window freq=hi (term + service + Timestamp BETWEEN 6h)",
+      "sql": "SELECT count() FROM otel_logs WHERE ServiceName = 'frontend' AND sb_term(Body, 'failed') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE service_name = 'frontend' AND word_terms(body, 'failed') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'",
+      "siglake": {
+        "cold_ms": 135.0,
+        "warm_ms": 67.1,
+        "cached_ms": 27.8,
+        "answer": "matches",
+        "cold_gets": 295,
+        "cold_bytes": 24200000,
+        "warm_gets": 208,
+        "warm_bytes": 200000
+      }
+    },
+    {
+      "id": "Q32",
+      "name": null,
+      "family": "count",
+      "description": "task=count filter=or,window freq=mid (8-token OR within a BETWEEN 6h window)",
+      "sql": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['payment', 'exception', 'refused', 'send', 'confirmation', 'email', 'expected', 'deadline']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';",
+      "siglake_sql": "SELECT count(*) FROM hippo WHERE word_any(body, 'payment exception refused send confirmation email expected deadline') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'",
+      "siglake": {
+        "cold_ms": 139.1,
+        "warm_ms": 71.1,
+        "cached_ms": 25.2,
+        "answer": "matches",
+        "cold_gets": 671,
+        "cold_bytes": 33200000,
+        "warm_gets": 591,
+        "warm_bytes": 9200000
+      }
+    },
+    {
+      "id": "Q54",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=or freq=hi (key=SeverityText, ordered)",
+      "sql": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY SeverityText ORDER BY cnt DESC;",
+      "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY severity_text ORDER BY cnt DESC",
+      "siglake": {
+        "cold_ms": 131.8,
+        "warm_ms": 73.8,
+        "cached_ms": 48.2,
+        "answer": "matches",
+        "cold_gets": 300,
+        "cold_bytes": 26200000,
+        "warm_gets": 204,
+        "warm_bytes": 2300000
+      }
+    },
+    {
+      "id": "Q55",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=term freq=hi (key=SeverityText, ordered)",
+      "sql": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'charge') GROUP BY SeverityText ORDER BY cnt DESC;",
+      "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_terms(body, 'charge') GROUP BY severity_text ORDER BY cnt DESC",
+      "siglake": {
+        "cold_ms": 113.7,
+        "warm_ms": 63.3,
+        "cached_ms": 34.0,
+        "answer": "matches",
+        "cold_gets": 295,
+        "cold_bytes": 24800000,
+        "warm_gets": 207,
+        "warm_bytes": 800000
+      }
+    },
+    {
+      "id": "Q56",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=and freq=hi (key=SeverityText, NO order by)",
+      "sql": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_all(Body, ['failed', 'order']) GROUP BY SeverityText;",
+      "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_terms(body, 'failed order') GROUP BY severity_text",
+      "siglake": {
+        "cold_ms": 146.2,
+        "warm_ms": 82.1,
+        "cached_ms": 43.0,
+        "answer": "matches",
+        "cold_gets": 397,
+        "cold_bytes": 25000000,
+        "warm_gets": 299,
+        "warm_bytes": 1000000
+      }
+    },
+    {
+      "id": "Q57",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=or freq=hi (key=ScopeName, top 20 ordered)",
+      "sql": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20;",
+      "siglake_sql": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20",
+      "siglake": {
+        "cold_ms": 132.1,
+        "warm_ms": 76.2,
+        "cached_ms": 47.8,
+        "answer": "matches",
+        "cold_gets": 294,
+        "cold_bytes": 26100000,
+        "warm_gets": 199,
+        "warm_bytes": 2100000
+      }
+    },
+    {
+      "id": "Q58",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=regexp freq=hi (key=ScopeName)",
+      "sql": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_prefix(Body, 'charg') GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20;",
+      "siglake_sql": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_prefix(body, 'charg') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20",
+      "siglake": {
+        "cold_ms": 125.5,
+        "warm_ms": 72.6,
+        "cached_ms": 34.6,
+        "answer": "matches",
+        "cold_gets": 395,
+        "cold_bytes": 26300000,
+        "warm_gets": 313,
+        "warm_bytes": 2300000
+      }
+    },
+    {
+      "id": "Q60",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=or freq=hi (key=ScopeName, NO order by)",
+      "sql": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY ScopeName;",
+      "siglake_sql": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY scope_name",
+      "siglake": {
+        "cold_ms": 122.2,
+        "warm_ms": 72.9,
+        "cached_ms": 47.5,
+        "answer": "matches",
+        "cold_gets": 294,
+        "cold_bytes": 26100000,
+        "warm_gets": 214,
+        "warm_bytes": 2100000
+      }
+    },
+    {
+      "id": "Q61",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=term freq=hi (key=minute)",
+      "sql": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'error') GROUP BY minute ORDER BY minute;",
+      "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'error') GROUP BY minute ORDER BY minute",
+      "siglake": {
+        "cold_ms": 106.2,
+        "warm_ms": 59.7,
+        "cached_ms": 20.6,
+        "answer": "matches",
+        "cold_gets": 296,
+        "cold_bytes": 24400000,
+        "warm_gets": 205,
+        "warm_bytes": 400000
+      }
+    },
+    {
+      "id": "Q62",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=and freq=hi (key=minute)",
+      "sql": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_all(Body, ['failed', 'order']) GROUP BY minute ORDER BY minute;",
+      "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'failed order') GROUP BY minute ORDER BY minute",
+      "siglake": {
+        "cold_ms": 130.2,
+        "warm_ms": 68.4,
+        "cached_ms": 27.2,
+        "answer": "matches",
+        "cold_gets": 398,
+        "cold_bytes": 24600000,
+        "warm_gets": 304,
+        "warm_bytes": 600000
+      }
+    },
+    {
+      "id": "Q63",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=phrase freq=mid (key=minute)",
+      "sql": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') GROUP BY minute ORDER BY minute;",
+      "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_phrase(body, 'failed to place order') GROUP BY minute ORDER BY minute",
+      "siglake": {
+        "cold_ms": 185.7,
+        "warm_ms": 128.4,
+        "cached_ms": 93.3,
+        "answer": "matches",
+        "cold_gets": 806,
+        "cold_bytes": 31100000,
+        "warm_gets": 712,
+        "warm_bytes": 7100000
+      }
+    },
+    {
+      "id": "Q64",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=or freq=hi (key=minute)",
+      "sql": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) GROUP BY minute ORDER BY minute;",
+      "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed charge') GROUP BY minute ORDER BY minute",
+      "siglake": {
+        "cold_ms": 129.2,
+        "warm_ms": 67.4,
+        "cached_ms": 41.9,
+        "answer": "matches",
+        "cold_gets": 395,
+        "cold_bytes": 26000000,
+        "warm_gets": 342,
+        "warm_bytes": 2000000
+      }
+    },
+    {
+      "id": "Q65",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=term freq=hi (key=minute, NO order by)",
+      "sql": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'error') GROUP BY minute;",
+      "siglake_sql": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'error') GROUP BY minute",
+      "siglake": {
+        "cold_ms": 121.1,
+        "warm_ms": 60.1,
+        "cached_ms": 20.5,
+        "answer": "matches",
+        "cold_gets": 298,
+        "cold_bytes": 24400000,
+        "warm_gets": 211,
+        "warm_bytes": 400000
+      }
+    },
+    {
+      "id": "Q66",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=and freq=hi (key=SeverityText, Body term + indexed service)",
+      "sql": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE ServiceName = 'frontend' AND sb_term(Body, 'failed') GROUP BY SeverityText ORDER BY cnt DESC;",
+      "siglake_sql": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE service_name = 'frontend' AND word_terms(body, 'failed') GROUP BY severity_text ORDER BY cnt DESC",
+      "siglake": {
+        "cold_ms": 126.1,
+        "warm_ms": 64.8,
+        "cached_ms": 40.5,
+        "answer": "matches",
+        "cold_gets": 301,
+        "cold_bytes": 25500000,
+        "warm_gets": 202,
+        "warm_bytes": 1600000
+      }
+    },
+    {
+      "id": "Q67",
+      "name": null,
+      "family": "group_by",
+      "description": "task=group_by filter=or freq=hi (two keys: SeverityText, ScopeName)",
+      "sql": "SELECT SeverityText, ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY SeverityText, ScopeName ORDER BY cnt DESC LIMIT 20;",
+      "siglake_sql": "SELECT severity_text, scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY severity_text, scope_name ORDER BY cnt DESC LIMIT 20",
+      "siglake": {
+        "cold_ms": 193.2,
+        "warm_ms": 127.6,
+        "cached_ms": 104.5,
+        "answer": "matches",
+        "cold_gets": 320,
+        "cold_bytes": 27700000,
+        "warm_gets": 201,
+        "warm_bytes": 3700000
+      }
+    },
+    {
+      "id": "Q68",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=and,window freq=hi (recent failed-order logs from checkout)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'checkout' AND sb_all(Body, ['failed', 'order']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'checkout' AND word_terms(body, 'failed order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 164.1,
+        "warm_ms": 110.8,
+        "cached_ms": 8.7,
+        "answer": "matches",
+        "cold_gets": 61,
+        "cold_bytes": 10700000,
+        "warm_gets": 38,
+        "warm_bytes": 7100000
+      }
+    },
+    {
+      "id": "Q69",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=or,window freq=hi (recent error/failed/charge, severity>=warn)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) AND SeverityNumber >= 13 AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'error failed charge') AND severity_number >= 13 AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 176.9,
+        "warm_ms": 128.5,
+        "cached_ms": 20.5,
+        "answer": "matches",
+        "cold_gets": 45,
+        "cold_bytes": 23100000,
+        "warm_gets": 38,
+        "warm_bytes": 21800000
+      }
+    },
+    {
+      "id": "Q70",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=term,window freq=hi (recent error logs in a 6h window)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 163.0,
+        "warm_ms": 120.4,
+        "cached_ms": 14.4,
+        "answer": "matches",
+        "cold_gets": 38,
+        "cold_bytes": 25300000,
+        "warm_gets": 30,
+        "warm_bytes": 21800000
+      }
+    },
+    {
+      "id": "Q71",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=phrase,window freq=mid (recent 'failed to place order')",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, 'failed to place order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 176.9,
+        "warm_ms": 141.2,
+        "cached_ms": 21.3,
+        "answer": "matches",
+        "cold_gets": 58,
+        "cold_bytes": 17400000,
+        "warm_gets": 52,
+        "warm_bytes": 13900000
+      }
+    },
+    {
+      "id": "Q72",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=and,window freq=hi (recent payment charges)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'payment' AND sb_term(Body, 'charge') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'payment' AND word_terms(body, 'charge') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 143.7,
+        "warm_ms": 105.6,
+        "cached_ms": 7.8,
+        "answer": "matches",
+        "cold_gets": 47,
+        "cold_bytes": 10200000,
+        "warm_gets": 39,
+        "warm_bytes": 6700000
+      }
+    },
+    {
+      "id": "Q73",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=window (pure time-series tail: recent cart logs, no text search)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'cart' AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'cart' AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 159.4,
+        "warm_ms": 108.3,
+        "cached_ms": 10.9,
+        "answer": "matches",
+        "cold_gets": 36,
+        "cold_bytes": 10200000,
+        "warm_gets": 31,
+        "warm_bytes": 7000000
+      }
+    },
+    {
+      "id": "Q74",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=regexp,window freq=hi (recent charg* logs in a 6h window)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_prefix(Body, 'charg') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_prefix(body, 'charg') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 156.6,
+        "warm_ms": 110.7,
+        "cached_ms": 10.5,
+        "answer": "matches",
+        "cold_gets": 42,
+        "cold_bytes": 19200000,
+        "warm_gets": 35,
+        "warm_bytes": 15500000
+      }
+    },
+    {
+      "id": "Q75",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=or,window freq=mid (recent connection/request/conversion logs)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'connection request conversion') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100",
+      "siglake": {
+        "cold_ms": 171.1,
+        "warm_ms": 118.2,
+        "cached_ms": 12.9,
+        "answer": "matches",
+        "cold_gets": 42,
+        "cold_bytes": 22200000,
+        "warm_gets": 34,
+        "warm_bytes": 18700000
+      }
+    },
+    {
+      "id": "Q76",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=and,window freq=hi (checkout failed&order, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'checkout' AND sb_all(Body, ['failed', 'order']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'checkout' AND word_terms(body, 'failed order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 134.4,
+        "warm_ms": 69.7,
+        "cached_ms": 7.0,
+        "answer": "matches",
+        "cold_gets": 26,
+        "cold_bytes": 4600000,
+        "warm_gets": 14,
+        "warm_bytes": 1100000
+      }
+    },
+    {
+      "id": "Q77",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=or,window freq=hi (error/failed/charge sev>=warn, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) AND SeverityNumber >= 13 AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'error failed charge') AND severity_number >= 13 AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 119.3,
+        "warm_ms": 76.2,
+        "cached_ms": 13.0,
+        "answer": "matches",
+        "cold_gets": 22,
+        "cold_bytes": 4700000,
+        "warm_gets": 14,
+        "warm_bytes": 1200000
+      }
+    },
+    {
+      "id": "Q78",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=term,window freq=hi (error 6h, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 106.5,
+        "warm_ms": 67.6,
+        "cached_ms": 5.9,
+        "answer": "matches",
+        "cold_gets": 14,
+        "cold_bytes": 4800000,
+        "warm_gets": 6,
+        "warm_bytes": 1300000
+      }
+    },
+    {
+      "id": "Q79",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=phrase,window freq=mid (failed to place order 6h, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, 'failed to place order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 123.1,
+        "warm_ms": 77.8,
+        "cached_ms": 16.8,
+        "answer": "matches",
+        "cold_gets": 35,
+        "cold_bytes": 3900000,
+        "warm_gets": 27,
+        "warm_bytes": 300000
+      }
+    },
+    {
+      "id": "Q80",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=and,window freq=hi (payment charges, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'payment' AND sb_term(Body, 'charge') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'payment' AND word_terms(body, 'charge') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 101.8,
+        "warm_ms": 62.7,
+        "cached_ms": 4.7,
+        "answer": "matches",
+        "cold_gets": 19,
+        "cold_bytes": 3700000,
+        "warm_gets": 11,
+        "warm_bytes": 200000
+      }
+    },
+    {
+      "id": "Q81",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=window (cart tail, NO order by, no text search)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'cart' AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'cart' AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 93.4,
+        "warm_ms": 55.5,
+        "cached_ms": 3.0,
+        "answer": "matches",
+        "cold_gets": 14,
+        "cold_bytes": 3700000,
+        "warm_gets": 6,
+        "warm_bytes": 100000
+      }
+    },
+    {
+      "id": "Q82",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=regexp,window freq=hi (charg.* 6h, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_prefix(Body, 'charg') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_prefix(body, 'charg') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 100.2,
+        "warm_ms": 67.6,
+        "cached_ms": 3.7,
+        "answer": "matches",
+        "cold_gets": 18,
+        "cold_bytes": 4700000,
+        "warm_gets": 10,
+        "warm_bytes": 1200000
+      }
+    },
+    {
+      "id": "Q83",
+      "name": null,
+      "family": "recent",
+      "description": "task=recent filter=or,window freq=mid (connection/request/conversion, NO order by)",
+      "sql": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;",
+      "siglake_sql": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'connection request conversion') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100",
+      "siglake": {
+        "cold_ms": 96.4,
+        "warm_ms": 58.4,
+        "cached_ms": 4.3,
+        "answer": "matches",
+        "cold_gets": 18,
+        "cold_bytes": 3700000,
+        "warm_gets": 10,
+        "warm_bytes": 200000
+      }
+    }
+  ],
+  "field_runs": [
+    {
+      "id": "quickwit-oss",
+      "label": "Quickwit",
+      "engine": "Quickwit 0.9.3",
+      "version": "0.9.3",
+      "measurement_date": "2026-12-24",
+      "machine": "m8gd.4xlarge",
+      "region": "us-west-2",
+      "load_wall": 2077.813,
+      "load_until": "its last merge had ended",
+      "load_wall_recorded": 2257.813,
+      "settle_check": 180.0,
+      "throughput": 481275.2639433866,
+      "load_mbps": 137.18246987096526,
+      "engine_cpu": 23061.444,
+      "cores": 11.098902548015628,
+      "cpu_per_m": 23.061443999999998,
+      "client_cpu": 2299.647,
+      "rows": 1000000000,
+      "live_bytes": 75168951498,
+      "live_files": 81,
+      "live_objects": null,
+      "layout_units": {
+        "kind": "splits",
+        "count": 81
+      },
+      "ingest_cost": 0.3693674614,
+      "node_cost": 0.5324742114666667,
+      "live_cost": 1.728885884454,
+      "search_cost": null,
+      "hot_cost": null,
+      "rounds": 3,
+      "attempts": 513,
+      "qualified": 50,
+      "cold_ms": null,
+      "cold_cpu_seconds": null,
+      "cold_gets": null,
+      "cold_bytes": null,
+      "hot_ms": null,
+      "hot_cpu_seconds": null,
+      "hot_gets": null,
+      "hot_bytes": null,
+      "part": {
+        "questions": 50,
+        "cold_ms": 622.1633080238677,
+        "cold_cpu_seconds": 201.21,
+        "cold_gets": 29507,
+        "cold_bytes": 29287659666,
+        "hot_ms": 385.21072238473994,
+        "hot_cpu_seconds": 194.147,
+        "hot_gets": 25457,
+        "hot_bytes": 28494791466
+      },
+      "failed": [
+        {
+          "id": "Q69",
+          "name": "task=recent filter=or,window freq=hi (recent error/failed/charge, severity>=warn)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        {
+          "id": "Q70",
+          "name": "task=recent filter=term,window freq=hi (recent error logs in a 6h window)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        {
+          "id": "Q71",
+          "name": "task=recent filter=phrase,window freq=mid (recent 'failed to place order')",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 0
+        },
+        {
+          "id": "Q72",
+          "name": "task=recent filter=and,window freq=hi (recent payment charges)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        {
+          "id": "Q73",
+          "name": "task=recent filter=window (pure time-series tail: recent cart logs, no text search)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        {
+          "id": "Q74",
+          "name": "task=recent filter=regexp,window freq=hi (recent charg* logs in a 6h window)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 0
+        },
+        {
+          "id": "Q75",
+          "name": "task=recent filter=or,window freq=mid (recent connection/request/conversion logs)",
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        }
+      ],
+      "rule": "before every query the engine is stopped, the page cache dropped and the engine started, and the query is then tried three times with 60 seconds each, which is SearchBench's rule",
+      "checked": {
+        "queries": 57,
+        "right": 50,
+        "answers": 171,
+        "equal": 155,
+        "reference": "DuckDB over the same Parquet file: bench/hippodrome-truth.json of https://github.com/siglake/siglake"
+      },
+      "marks": [
+        {
+          "kind": "settings_apart",
+          "load_ranked": true,
+          "line": "two settings differ from those of the published run whose adapter it uses, a run of Datadog BYOC",
+          "differs": [
+            "docs_clustering: there on: fresh splits are reordered so that like rows lie together, here not set: Quickwit 0.9.3 has no such setting.",
+            "In-memory indexing: there on: a split's files are built in memory and written to disk when it is finished, here none: Quickwit 0.9.3 does not read the setting and builds them on disk."
+          ],
+          "why": "The publisher's results have no column of a Quickwit release to take settings from, so the run took those of its Datadog BYOC column, which the same adapter made.",
+          "means": "The stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: “-33% split bytes at 10m, identical results”. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared.",
+          "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+          "text": "Two settings differ from those of the published run whose adapter it uses, a run of Datadog BYOC. docs_clustering: there on: fresh splits are reordered so that like rows lie together, here not set: Quickwit 0.9.3 has no such setting. In-memory indexing: there on: a split's files are built in memory and written to disk when it is finished, here none: Quickwit 0.9.3 does not read the setting and builds them on disk. The stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: “-33% split bytes at 10m, identical results”. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared. Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+          "stated": {
+            "apart_from": "those of the published run whose adapter it uses, a run of Datadog BYOC",
+            "settings": {
+              "docs_clustering": {
+                "there": "on: fresh splits are reordered so that like rows lie together",
+                "here": "not set: Quickwit 0.9.3 has no such setting"
+              },
+              "In-memory indexing": {
+                "there": "on: a split's files are built in memory and written to disk when it is finished",
+                "here": "none: Quickwit 0.9.3 does not read the setting and builds them on disk"
+              }
+            },
+            "means": "the stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: “-33% split bytes at 10m, identical results”. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared",
+            "why": "the publisher's results have no column of a Quickwit release to take settings from, so the run took those of its Datadog BYOC column, which the same adapter made"
+          }
+        }
+      ],
+      "notes": [
+        "This is a run of Lake Trials' own and no figure of the publisher's. Two of the published column's settings could not be kept, for Quickwit 0.9.3 knows neither: document clustering (docs_clustering in the node configuration, taken out because the release does not start with it) and in-memory indexing (QW_ENABLE_IN_MEMORY_INDEXING, which the adapter sets and the release does not read: its program does not hold that name).",
+        "Held against the published run's README and script, and the same: the HTTP ingest API and the adapter's Rust client with 16 threads and 2,000 documents a request; 20 MB a second a shard and at least 48 shards; a commit every 30 seconds; splits of 10 million documents; the stable_log merge policy; validation off; an ingest queue of 32 GiB in memory and 80 GiB on the disk; the fast-field, partial-request and predicate caches off and the split footer cache at its default; no memory limit on the container; times kept to the millisecond; a restart and an emptied page cache before every query, three tries of 60 seconds and three rounds. Not the same: the bucket is in us-west-2 and the published one in us-east-1, and the published rounds were alternated with rounds over a second index. Not compared: the number of indexing pipelines, 16 there and not recorded here, and CP_ENABLE_REVERSE_CONNECTION, which is of Datadog BYOC and was not set here.",
+        "Load: the adapter's Rust client sent the Parquet file's rows through the HTTP ingest API, 16 threads of 2,000 documents a request. One request was sent again after its reply had timed out. The index's count at the end of the load was exactly 1,000,000,000.",
+        "load.seconds is the adapter's own load time. It holds the 180 seconds (phases.check) in which the adapter makes sure that no merge is running any more; the page takes them out, as it does for the published columns.",
+        "Answers: one try of each query a round is compared: the last, which is the one whose output the harness keeps. Counts and groups are compared whole. For Q67, grouped by two fields, the adapter prints the outer groups only, and those are compared. Of the hundred newest rows, their times to the millisecond and each row's service and severity. Of any hundred matching rows, that they are a hundred and of the service asked for.",
+        "Q69 to Q75 ask for the hundred newest rows, and each gave a wrong answer in two or three of the three rounds: 16 of their 21 compared answers. Each of the 16 is a hundred rows in the right order, newest first, whose oldest row is 4 to 6 ms older than the true hundredth. All 1,600 rows were looked for in the corpus's file and are rows of it, so each answer left out newer rows and gave older ones in their place. Q68, the eighth such query, was right in every round.",
+        "The publisher describes this fault in its Quickwit adapter's README, under 'Sort by timestamp desc drops results (Quickwit bug, fixed on our build)': Quickwit rounds the time of the worst row it holds up to the next second before it compares it with the last second of a split, so that every split which ends in that second is passed over, and such a query 'then returned real but not-newest documents. It is timing-dependent'. It names Q70, Q72 and Q73 as wrong on an unpatched build. The source of the release 0.9.3 rounds that time up (quickwit-search/src/leaf.rs). What was seen here agrees with that description: the true hundreds of all seven queries lie within one second. That it is the cause here was not proven: no build with the fix was run."
+      ],
+      "queries": {
+        "Q01": {
+          "cold_ms": 220.99,
+          "hot_ms": 107.299,
+          "cold_cpu_seconds": 0.374,
+          "hot_cpu_seconds": 0.295,
+          "cold_gets": 243,
+          "cold_bytes": 129056740,
+          "hot_gets": 162,
+          "hot_bytes": 113199376
+        },
+        "Q02": {
+          "cold_ms": 176.515,
+          "hot_ms": 77.29,
+          "cold_cpu_seconds": 0.144,
+          "hot_cpu_seconds": 0.067,
+          "cold_gets": 243,
+          "cold_bytes": 19723000,
+          "hot_gets": 162,
+          "hot_bytes": 3865636
+        },
+        "Q03": {
+          "cold_ms": 448.886,
+          "hot_ms": 317.587,
+          "cold_cpu_seconds": 1.007,
+          "hot_cpu_seconds": 0.88,
+          "cold_gets": 405,
+          "cold_bytes": 212458186,
+          "hot_gets": 324,
+          "hot_bytes": 196600822
+        },
+        "Q04": {
+          "cold_ms": 655.042,
+          "hot_ms": 360.611,
+          "cold_cpu_seconds": 1.647,
+          "hot_cpu_seconds": 1.43,
+          "cold_gets": 729,
+          "cold_bytes": 358203771,
+          "hot_gets": 648,
+          "hot_bytes": 342346407
+        },
+        "Q05": {
+          "cold_ms": 669.048,
+          "hot_ms": 358.228,
+          "cold_cpu_seconds": 1.367,
+          "hot_cpu_seconds": 1.155,
+          "cold_gets": 1126,
+          "cold_bytes": 294779968,
+          "hot_gets": 1045,
+          "hot_bytes": 278922604
+        },
+        "Q06": {
+          "cold_ms": 521.763,
+          "hot_ms": 335.632,
+          "cold_cpu_seconds": 1.203,
+          "hot_cpu_seconds": 1.095,
+          "cold_gets": 405,
+          "cold_bytes": 260878266,
+          "hot_gets": 324,
+          "hot_bytes": 245020902
+        },
+        "Q07": {
+          "cold_ms": 347.176,
+          "hot_ms": 301.525,
+          "cold_cpu_seconds": 0.61,
+          "hot_cpu_seconds": 0.506,
+          "cold_gets": 594,
+          "cold_bytes": 110938295,
+          "hot_gets": 513,
+          "hot_bytes": 95080931
+        },
+        "Q08": {
+          "cold_ms": 448.233,
+          "hot_ms": 120.739,
+          "cold_cpu_seconds": 0.62,
+          "hot_cpu_seconds": 0.369,
+          "cold_gets": 1115,
+          "cold_bytes": 56773754,
+          "hot_gets": 1034,
+          "hot_bytes": 40916390
+        },
+        "Q09": {
+          "cold_ms": 786.514,
+          "hot_ms": 606.17,
+          "cold_cpu_seconds": 7.218,
+          "hot_cpu_seconds": 6.939,
+          "cold_gets": 729,
+          "cold_bytes": 407145960,
+          "hot_gets": 648,
+          "hot_bytes": 391288596
+        },
+        "Q10": {
+          "cold_ms": 595.786,
+          "hot_ms": 355.585,
+          "cold_cpu_seconds": 2.472,
+          "hot_cpu_seconds": 2.272,
+          "cold_gets": 494,
+          "cold_bytes": 179004758,
+          "hot_gets": 413,
+          "hot_bytes": 163147394
+        },
+        "Q11": {
+          "cold_ms": 1126.839,
+          "hot_ms": 804.732,
+          "cold_cpu_seconds": 6.867,
+          "hot_cpu_seconds": 6.645,
+          "cold_gets": 977,
+          "cold_bytes": 748273239,
+          "hot_gets": 896,
+          "hot_bytes": 732415875
+        },
+        "Q12": {
+          "cold_ms": 843.678,
+          "hot_ms": 379.868,
+          "cold_cpu_seconds": 2.356,
+          "hot_cpu_seconds": 1.857,
+          "cold_gets": 1871,
+          "cold_bytes": 458067633,
+          "hot_gets": 1790,
+          "hot_bytes": 442210269
+        },
+        "Q14": {
+          "cold_ms": 1165.108,
+          "hot_ms": 843.842,
+          "cold_cpu_seconds": 7.486,
+          "hot_cpu_seconds": 7.233,
+          "cold_gets": 1139,
+          "cold_bytes": 830174384,
+          "hot_gets": 1058,
+          "hot_bytes": 814317020
+        },
+        "Q15": {
+          "cold_ms": 1155.183,
+          "hot_ms": 812.975,
+          "cold_cpu_seconds": 8.022,
+          "hot_cpu_seconds": 7.824,
+          "cold_gets": 1139,
+          "cold_bytes": 830174384,
+          "hot_gets": 1058,
+          "hot_bytes": 814317020
+        },
+        "Q16": {
+          "cold_ms": 370.393,
+          "hot_ms": 305.507,
+          "cold_cpu_seconds": 1.881,
+          "hot_cpu_seconds": 1.77,
+          "cold_gets": 250,
+          "cold_bytes": 422229894,
+          "hot_gets": 169,
+          "hot_bytes": 406372530
+        },
+        "Q17": {
+          "cold_ms": 312.542,
+          "hot_ms": 134.375,
+          "cold_cpu_seconds": 0.919,
+          "hot_cpu_seconds": 0.808,
+          "cold_gets": 322,
+          "cold_bytes": 94014934,
+          "hot_gets": 241,
+          "hot_bytes": 78157570
+        },
+        "Q18": {
+          "cold_ms": 394.456,
+          "hot_ms": 303.674,
+          "cold_cpu_seconds": 1.606,
+          "hot_cpu_seconds": 1.515,
+          "cold_gets": 250,
+          "cold_bytes": 371261475,
+          "hot_gets": 169,
+          "hot_bytes": 355404111
+        },
+        "Q19": {
+          "cold_ms": 439.4,
+          "hot_ms": 320.63,
+          "cold_cpu_seconds": 2.025,
+          "hot_cpu_seconds": 1.886,
+          "cold_gets": 243,
+          "cold_bytes": 435337234,
+          "hot_gets": 162,
+          "hot_bytes": 419479870
+        },
+        "Q20": {
+          "cold_ms": 189.503,
+          "hot_ms": 114.91,
+          "cold_cpu_seconds": 0.657,
+          "hot_cpu_seconds": 0.573,
+          "cold_gets": 243,
+          "cold_bytes": 46751541,
+          "hot_gets": 162,
+          "hot_bytes": 30894177
+        },
+        "Q21": {
+          "cold_ms": 484.938,
+          "hot_ms": 126.632,
+          "cold_cpu_seconds": 0.918,
+          "hot_cpu_seconds": 0.828,
+          "cold_gets": 243,
+          "cold_bytes": 97758509,
+          "hot_gets": 162,
+          "hot_bytes": 81901145
+        },
+        "Q25": {
+          "cold_ms": 196.111,
+          "hot_ms": 91.834,
+          "cold_cpu_seconds": 0.675,
+          "hot_cpu_seconds": 0.583,
+          "cold_gets": 243,
+          "cold_bytes": 46751541,
+          "hot_gets": 162,
+          "hot_bytes": 30894177
+        },
+        "Q26": {
+          "cold_ms": 3247.723,
+          "hot_ms": 3072.74,
+          "cold_cpu_seconds": 40.747,
+          "hot_cpu_seconds": 40.763,
+          "cold_gets": 1013,
+          "cold_bytes": 3158579692,
+          "hot_gets": 932,
+          "hot_bytes": 3142722328
+        },
+        "Q27": {
+          "cold_ms": 3041.222,
+          "hot_ms": 2963.065,
+          "cold_cpu_seconds": 38.297,
+          "hot_cpu_seconds": 38.297,
+          "cold_gets": 431,
+          "cold_bytes": 2075954478,
+          "hot_gets": 350,
+          "hot_bytes": 2060097114
+        },
+        "Q28": {
+          "cold_ms": 512.94,
+          "hot_ms": 343.437,
+          "cold_cpu_seconds": 1.347,
+          "hot_cpu_seconds": 1.25,
+          "cold_gets": 405,
+          "cold_bytes": 193423289,
+          "hot_gets": 324,
+          "hot_bytes": 177565925
+        },
+        "Q29": {
+          "cold_ms": 620.928,
+          "hot_ms": 385.129,
+          "cold_cpu_seconds": 2.71,
+          "hot_cpu_seconds": 2.555,
+          "cold_gets": 567,
+          "cold_bytes": 342779411,
+          "hot_gets": 486,
+          "hot_bytes": 326922047
+        },
+        "Q30": {
+          "cold_ms": 361.608,
+          "hot_ms": 112.672,
+          "cold_cpu_seconds": 0.421,
+          "hot_cpu_seconds": 0.335,
+          "cold_gets": 243,
+          "cold_bytes": 129056740,
+          "hot_gets": 162,
+          "hot_bytes": 113199376
+        },
+        "Q31": {
+          "cold_ms": 479.07,
+          "hot_ms": 353.811,
+          "cold_cpu_seconds": 1.847,
+          "hot_cpu_seconds": 1.755,
+          "cold_gets": 405,
+          "cold_bytes": 361706676,
+          "hot_gets": 324,
+          "hot_bytes": 345849312
+        },
+        "Q32": {
+          "cold_ms": 430.23,
+          "hot_ms": 98.541,
+          "cold_cpu_seconds": 0.632,
+          "hot_cpu_seconds": 0.408,
+          "cold_gets": 1115,
+          "cold_bytes": 56773754,
+          "hot_gets": 1034,
+          "hot_bytes": 40916390
+        },
+        "Q54": {
+          "cold_ms": 652.391,
+          "hot_ms": 424.849,
+          "cold_cpu_seconds": 2.92,
+          "hot_cpu_seconds": 2.76,
+          "cold_gets": 567,
+          "cold_bytes": 634017323,
+          "hot_gets": 486,
+          "hot_bytes": 618159959
+        },
+        "Q55": {
+          "cold_ms": 520.749,
+          "hot_ms": 337.492,
+          "cold_cpu_seconds": 1.604,
+          "hot_cpu_seconds": 1.561,
+          "cold_gets": 405,
+          "cold_bytes": 470897566,
+          "hot_gets": 324,
+          "hot_bytes": 455040202
+        },
+        "Q56": {
+          "cold_ms": 597.066,
+          "hot_ms": 378.289,
+          "cold_cpu_seconds": 2.673,
+          "hot_cpu_seconds": 2.442,
+          "cold_gets": 567,
+          "cold_bytes": 585597243,
+          "hot_gets": 486,
+          "hot_bytes": 569739879
+        },
+        "Q57": {
+          "cold_ms": 834.205,
+          "hot_ms": 547.601,
+          "cold_cpu_seconds": 3.213,
+          "hot_cpu_seconds": 3.077,
+          "cold_gets": 567,
+          "cold_bytes": 885923793,
+          "hot_gets": 486,
+          "hot_bytes": 870066429
+        },
+        "Q58": {
+          "cold_ms": 819.635,
+          "hot_ms": 626.497,
+          "cold_cpu_seconds": 3.541,
+          "hot_cpu_seconds": 3.398,
+          "cold_gets": 412,
+          "cold_bytes": 1047275421,
+          "hot_gets": 331,
+          "hot_bytes": 1031418057
+        },
+        "Q60": {
+          "cold_ms": 744.326,
+          "hot_ms": 540.153,
+          "cold_cpu_seconds": 3.208,
+          "hot_cpu_seconds": 3.034,
+          "cold_gets": 567,
+          "cold_bytes": 885923793,
+          "hot_gets": 486,
+          "hot_bytes": 870066429
+        },
+        "Q61": {
+          "cold_ms": 810.677,
+          "hot_ms": 599.101,
+          "cold_cpu_seconds": 3.274,
+          "hot_cpu_seconds": 3.131,
+          "cold_gets": 405,
+          "cold_bytes": 997973612,
+          "hot_gets": 324,
+          "hot_bytes": 982116248
+        },
+        "Q62": {
+          "cold_ms": 856.686,
+          "hot_ms": 657.955,
+          "cold_cpu_seconds": 4.076,
+          "hot_cpu_seconds": 3.834,
+          "cold_gets": 567,
+          "cold_bytes": 1081375058,
+          "hot_gets": 486,
+          "hot_bytes": 1065517694
+        },
+        "Q63": {
+          "cold_ms": 1504.322,
+          "hot_ms": 1104.493,
+          "cold_cpu_seconds": 9.726,
+          "hot_cpu_seconds": 9.338,
+          "cold_gets": 1139,
+          "cold_bytes": 1617190111,
+          "hot_gets": 1058,
+          "hot_bytes": 1601332747
+        },
+        "Q64": {
+          "cold_ms": 1034.629,
+          "hot_ms": 804.854,
+          "cold_cpu_seconds": 5.239,
+          "hot_cpu_seconds": 5.082,
+          "cold_gets": 729,
+          "cold_bytes": 1211696283,
+          "hot_gets": 648,
+          "hot_bytes": 1195838919
+        },
+        "Q65": {
+          "cold_ms": 832.343,
+          "hot_ms": 615.949,
+          "cold_cpu_seconds": 3.207,
+          "hot_cpu_seconds": 3.077,
+          "cold_gets": 405,
+          "cold_bytes": 997973612,
+          "hot_gets": 324,
+          "hot_bytes": 982116248
+        },
+        "Q66": {
+          "cold_ms": 792.308,
+          "hot_ms": 513.113,
+          "cold_cpu_seconds": 4.059,
+          "hot_cpu_seconds": 3.855,
+          "cold_gets": 567,
+          "cold_bytes": 734845733,
+          "hot_gets": 486,
+          "hot_bytes": 718988369
+        },
+        "Q67": {
+          "cold_ms": 991.309,
+          "hot_ms": 795.512,
+          "cold_cpu_seconds": 5.492,
+          "hot_cpu_seconds": 5.237,
+          "cold_gets": 648,
+          "cold_bytes": 1259055566,
+          "hot_gets": 567,
+          "hot_bytes": 1243198202
+        },
+        "Q68": {
+          "cold_ms": 1154.009,
+          "hot_ms": 727.349,
+          "cold_cpu_seconds": 3.05,
+          "hot_cpu_seconds": 2.791,
+          "cold_gets": 795,
+          "cold_bytes": 1114050067,
+          "hot_gets": 714,
+          "hot_bytes": 1098192703
+        },
+        "Q69": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        "Q70": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        "Q71": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 0
+        },
+        "Q72": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        "Q73": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        "Q74": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 0
+        },
+        "Q75": {
+          "failed": "wrong_answer",
+          "compared": 3,
+          "compared_equal": 1
+        },
+        "Q76": {
+          "cold_ms": 661.183,
+          "hot_ms": 412.137,
+          "cold_cpu_seconds": 0.829,
+          "hot_cpu_seconds": 0.682,
+          "cold_gets": 624,
+          "cold_bytes": 244627122,
+          "hot_gets": 543,
+          "hot_bytes": 228769758
+        },
+        "Q77": {
+          "cold_ms": 1000.876,
+          "hot_ms": 625.104,
+          "cold_cpu_seconds": 2.695,
+          "hot_cpu_seconds": 2.548,
+          "cold_gets": 732,
+          "cold_bytes": 967878930,
+          "hot_gets": 651,
+          "hot_bytes": 952021566
+        },
+        "Q78": {
+          "cold_ms": 465.283,
+          "hot_ms": 159.251,
+          "cold_cpu_seconds": 0.393,
+          "hot_cpu_seconds": 0.382,
+          "cold_gets": 246,
+          "cold_bytes": 129147155,
+          "hot_gets": 165,
+          "hot_bytes": 113289791
+        },
+        "Q79": {
+          "cold_ms": 1117.202,
+          "hot_ms": 831.975,
+          "cold_cpu_seconds": 2.726,
+          "hot_cpu_seconds": 2.935,
+          "cold_gets": 981,
+          "cold_bytes": 748446270,
+          "hot_gets": 900,
+          "hot_bytes": 732588906
+        },
+        "Q80": {
+          "cold_ms": 572.064,
+          "hot_ms": 398.076,
+          "cold_cpu_seconds": 0.552,
+          "hot_cpu_seconds": 0.471,
+          "cold_gets": 413,
+          "cold_bytes": 137931148,
+          "hot_gets": 332,
+          "hot_bytes": 122073784
+        },
+        "Q81": {
+          "cold_ms": 480.095,
+          "hot_ms": 347.402,
+          "cold_cpu_seconds": 0.79,
+          "hot_cpu_seconds": 0.965,
+          "cold_gets": 245,
+          "cold_bytes": 294416961,
+          "hot_gets": 164,
+          "hot_bytes": 278559597
+        },
+        "Q82": {
+          "cold_ms": 443.097,
+          "hot_ms": 360.676,
+          "cold_cpu_seconds": 1.41,
+          "hot_cpu_seconds": 1.313,
+          "cold_gets": 253,
+          "cold_bytes": 422320309,
+          "hot_gets": 172,
+          "hot_bytes": 406462945
+        },
+        "Q83": {
+          "cold_ms": 444.09,
+          "hot_ms": 370.097,
+          "cold_cpu_seconds": 0.458,
+          "hot_cpu_seconds": 0.341,
+          "cold_gets": 491,
+          "cold_bytes": 91065084,
+          "hot_gets": 410,
+          "hot_bytes": 75207720
+        }
+      }
+    }
+  ],
+  "source": {
+    "rows_sha256": {
+      "dashboard/out/bench.json": "dc9040053738664c904c53b3cc2dbfb51e65e7760e0126bed0bcad0724b7352a",
+      "dashboard/out/bench_questions.json": "fa6cec6d9820996051458beb71e8debc2f2de04872b046abf6c7903ec20ec770"
+    },
+    "files_sha256": {
+      "bench/hippodrome-queries.json": "8617297f4c7d82ed0bcaaa9a6c1a590348a33d14dcb39773600e8048226e962e",
+      "bench/hippodrome-published.json": "bf2d9c633e9fc07892393315b6a7617d8d8cbaaf85431617ef4d2d5ed108bde8"
+    },
+    "records_sha256": {
+      "hippodrome-1b-quickwit.json": "ba30b60fa116b418ca1251f9625a1386c2ff4a1dfe53de8efdc66bdef20bbc87"
+    }
+  }
+}

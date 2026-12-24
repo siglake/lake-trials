@@ -1,0 +1,6 @@
+engine,name,version,date,source,machine,region,standing,build,place_by_cold,place_by_warm,questions_in_mean,questions,cold_mean_ms,warm_mean_ms,cached_mean_ms,right,right_of,requests_checked,requests_equal,cold_gets,cold_read_bytes,warm_gets,warm_read_bytes,load_spans_per_s,load_mib_per_s,stored_bytes_per_span,warm_from_local_disk
+siglake,Siglake,1.0.1,2026-12-20,own,m9gd.4xlarge,us-west-2,ranked,,,,17,20,899.141,226.393,,17,20,315,306,44437,9159929389,60,1684241808,88533,5452.7490336757055,7289.10927278171,
+siglake,Siglake,1.0.0,2026-12-18,own,m9gd.4xlarge,us-west-2,earlier,,,,7,20,3907.019,,,7,20,20,7,4131,34029109635,,,86046,5299.574659750147,7285.000908806346,
+clickhouse,ClickHouse,26.11.24.18,2026-12-19,trial,m9gd.4xlarge,us-west-2,ranked,,,,16,20,2842.865,2018.412,,16,20,322,304,79790,205347170619,,,8207,505.46927495257717,6602.228350044169,
+duckdb,DuckDB,2.0.1,2026-12-19,trial,m9gd.4xlarge,us-west-2,ranked,,,,16,20,19193.716,18623.809,,16,20,316,306,192511,204931430427,189639,204277689695,,,1423.414981849855,
+tempo,Tempo,3.1.2,2026-12-19,trial,m9gd.4xlarge,us-west-2,ranked,,,,13,20,1973.841,1844.357,,13,20,252,234,58141,,57517,,5976,368.06194554850754,4136.912712772407,

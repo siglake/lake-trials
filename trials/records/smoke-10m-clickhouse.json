@@ -1,0 +1,176 @@
+{
+ "engine": "clickhouse",
+ "rows": 10000000,
+ "asked": 16,
+ "equal": 16,
+ "about": {
+  "version": "26.10.2.103",
+  "server_timezone": "UTC",
+  "image": "clickhouse/clickhouse-server:26.10.2.103@sha256:ec7bc702d862b9f7af6c604f0fa8f9688d62d10db44f0cd340bcdceaa25db2a8",
+  "units": {
+   "count": 6,
+   "unit": "parts"
+  },
+  "rows": 10000000,
+  "live_bytes": 1051808026,
+  "settings": {
+   "enable_full_text_index": 1,
+   "use_query_cache": 0,
+   "use_query_condition_cache": 0,
+   "use_text_index_tokens_cache": 0,
+   "use_text_index_negative_tokens_cache": 0,
+   "use_text_index_pattern_bypass_cache": 0,
+   "use_text_index_postings_cache": 0,
+   "use_statistics": 0,
+   "use_statistics_for_part_pruning": 0,
+   "use_statistics_for_min_max_aggregation": 0,
+   "max_threads": 32
+  }
+ },
+ "results": [
+  {
+   "name": "all_rows",
+   "id": "H01",
+   "sent": 1797537570.7963307,
+   "ms": 6.359857999996166,
+   "status": "passed",
+   "cpu_seconds": 0.0037180000000063274,
+   "query_id": "96479feb-8c13-4d31-9ec3-8cbee35ba37d"
+  },
+  {
+   "name": "scattered_word",
+   "id": "H02",
+   "sent": 1797537570.825311,
+   "ms": 169.57636699999057,
+   "status": "passed",
+   "cpu_seconds": 0.02488600000000929,
+   "query_id": "2501df98-cbc9-4aea-a58a-65f68ec29aec"
+  },
+  {
+   "name": "clustered_word",
+   "id": "H03",
+   "sent": 1797537571.016878,
+   "ms": 73.904718000108,
+   "status": "passed",
+   "cpu_seconds": 0.010695000000012556,
+   "query_id": "bbfbd699-b12a-4114-9d9f-473c87d15f3e"
+  },
+  {
+   "name": "exact_phrase",
+   "id": "H04",
+   "sent": 1797537571.1132748,
+   "ms": 422.0155009999189,
+   "status": "passed",
+   "cpu_seconds": 0.11664299999999628,
+   "query_id": "8d2f7a61-f085-4c8c-b4ff-52be778300e2"
+  },
+  {
+   "name": "hot_tenant_scattered",
+   "id": "H05",
+   "sent": 1797537571.558503,
+   "ms": 219.86534699999538,
+   "status": "passed",
+   "cpu_seconds": 0.5909520000000015,
+   "query_id": "0953dbe5-d3e6-4154-83a7-cdde587842c9"
+  },
+  {
+   "name": "archived_hour",
+   "id": "H06",
+   "sent": 1797537571.800852,
+   "ms": 185.6857279999531,
+   "status": "passed",
+   "cpu_seconds": 0.2255039999999866,
+   "query_id": "062df46a-3009-40c9-9467-3f8255962bdb"
+  },
+  {
+   "name": "recent_hour",
+   "id": "H07",
+   "sent": 1797537572.0091171,
+   "ms": 71.43724499997006,
+   "status": "passed",
+   "cpu_seconds": 0.19359599999999944,
+   "query_id": "9a89b448-0ee6-4168-a86e-23a8ea72d717"
+  },
+  {
+   "name": "archived_tenant_day",
+   "id": "H08",
+   "sent": 1797537572.1030421,
+   "ms": 275.8412410000801,
+   "status": "passed",
+   "cpu_seconds": 0.6791149999999959,
+   "query_id": "c2703fd2-0f62-4f0c-945a-f6f3c0990e9c"
+  },
+  {
+   "name": "recent_tenant_day",
+   "id": "H09",
+   "sent": 1797537572.4013376,
+   "ms": 288.5324420000188,
+   "status": "passed",
+   "cpu_seconds": 0.5600839999999891,
+   "query_id": "6af946e4-009e-4442-9dcf-5678389f2866"
+  },
+  {
+   "name": "historical_backfill",
+   "id": "H10",
+   "sent": 1797537572.712671,
+   "ms": 102.22853200002646,
+   "status": "passed",
+   "cpu_seconds": 0.2476300000000009,
+   "query_id": "c84abbcb-236b-4aaa-a947-32d115ef9468"
+  },
+  {
+   "name": "last_day_phrase",
+   "id": "H11",
+   "sent": 1797537572.8378773,
+   "ms": 234.16735300008895,
+   "status": "passed",
+   "cpu_seconds": 0.2609329999999943,
+   "query_id": "1ae61aa9-b154-4644-8e67-fa8ac5bea477"
+  },
+  {
+   "name": "long_document_tail",
+   "id": "H12",
+   "sent": 1797537573.094984,
+   "ms": 46.582930999989,
+   "status": "passed",
+   "cpu_seconds": 0.010779999999996903,
+   "query_id": "02c3f43c-c8e6-4517-91c2-8f5f6a2d7005"
+  },
+  {
+   "name": "absent_word",
+   "id": "H13",
+   "sent": 1797537573.163944,
+   "ms": 36.22798899993995,
+   "status": "passed",
+   "cpu_seconds": 0.010492999999996755,
+   "query_id": "7fd153a7-221c-4294-b12b-ae118325a149"
+  },
+  {
+   "name": "distinct_tenants",
+   "id": "H14",
+   "sent": 1797537573.222823,
+   "ms": 267.9165929999954,
+   "status": "passed",
+   "cpu_seconds": 0.5787349999999947,
+   "query_id": "70e769df-ce2f-46c0-9b25-6d8566f78755"
+  },
+  {
+   "name": "top_services",
+   "id": "H15",
+   "sent": 1797537573.513561,
+   "ms": 83.57085800003006,
+   "status": "passed",
+   "cpu_seconds": 0.22848600000000374,
+   "query_id": "afd9dab7-6868-426e-8b82-903378493c19"
+  },
+  {
+   "name": "latest_25",
+   "id": "H16",
+   "sent": 1797537573.6202073,
+   "ms": 271.8263700000989,
+   "status": "passed",
+   "cpu_seconds": 0.4220550000000003,
+   "query_id": "b5c8f7e5-aa0e-44f2-b796-d49bfc0bec20"
+  }
+ ]
+}

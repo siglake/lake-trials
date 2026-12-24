@@ -1,0 +1,293 @@
+{
+ "version": "hard-metrics-v1",
+ "preset": "sample",
+ "seed": 20261101,
+ "span_start": 1793491200,
+ "span_seconds": 32400,
+ "shards": 20,
+ "fleet": {
+  "clusters": 3,
+  "nodes": 160,
+  "deployments": 390,
+  "pods": 7974,
+  "pods_of_cronjobs": 3448,
+  "times_a_container_began_again": 937
+ },
+ "libraries": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pyarrow": "25.0.1",
+  "zstandard": "0.26.0",
+  "duckdb": "1.5.5"
+ },
+ "generator_sha256": "49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f",
+ "points": 81810532,
+ "requests": 173277,
+ "uncompressed_otlp_bytes": 26872068971,
+ "by_metric": {
+  "k8s.node.cpu.usage": 161937,
+  "k8s.node.memory.working_set": 161937,
+  "k8s.node.filesystem.usage": 161937,
+  "k8s.node.network.io": 323874,
+  "k8s.node.uptime": 161937,
+  "system.cpu.time": 7497056,
+  "system.disk.io": 647748,
+  "k8s.pod.cpu.usage": 2910314,
+  "k8s.pod.cpu.time": 2910314,
+  "k8s.pod.memory.working_set": 2910314,
+  "k8s.pod.network.io": 5820628,
+  "container.cpu.time": 9428494,
+  "container.memory.working_set": 4714247,
+  "k8s.deployment.pod.desired": 421200,
+  "k8s.deployment.pod.available": 421200,
+  "k8s.container.restart.count": 4714302,
+  "http.server.request.duration": 33468719,
+  "http.server.active_requests": 1915214,
+  "http.client.request.duration": 2387481,
+  "messaging.client.consumed.messages": 671679
+ },
+ "by_kind": {
+  "gauge": 3234188,
+  "sum": 42720144,
+  "histogram": 33468719,
+  "exponential_histogram": 2387481
+ },
+ "series_ever_seen": 218631,
+ "series_not_alive_at_the_end": 107250,
+ "points_of_one_series_at_one_time": 0,
+ "series_alive_in_an_hour": {
+  "least": 119339,
+  "median": 122417,
+  "most": 127436
+ },
+ "series_alive_by_hour": [
+  [
+   1793491200,
+   125147
+  ],
+  [
+   1793494800,
+   122066
+  ],
+  [
+   1793498400,
+   127436
+  ],
+  [
+   1793502000,
+   119339
+  ],
+  [
+   1793505600,
+   122039
+  ],
+  [
+   1793509200,
+   120901
+  ],
+  [
+   1793512800,
+   125331
+  ],
+  [
+   1793516400,
+   122417
+  ],
+  [
+   1793520000,
+   123283
+  ]
+ ],
+ "widest_histogram_buckets": {
+  "explicit": 15,
+  "exponential": 64
+ },
+ "arrival": {
+  "share_of_points_sent_over_5_minutes_late": 0.015263364868474391,
+  "share_sent_over_30_minutes_late": 0.004419406538023735,
+  "latest_seconds": 2998.440113441,
+  "soonest_seconds": 0.300013515,
+  "share_of_points_over_a_minute_older_than_the_newest_sent_before": 0.023919304179564557,
+  "share_of_points_over_5_minutes_older_than_the_newest_sent_before": 0.014865555451955746
+ },
+ "picks": {
+  "instant": 1793512800,
+  "cluster": "prod-usw2",
+  "namespace": "shop",
+  "service": "billing-edge",
+  "service_namespace": "shop",
+  "pod_uid": "08388253-64ba-b2b9-a9b0-7c31f2817fa1",
+  "pod": "billing-edge-xgvms2wsf-46qsp",
+  "crash_workload": "billing-gateway",
+  "crash_namespace": "edge",
+  "crash_cluster": "prod-usw2",
+  "crash_from": 1793494800,
+  "client_service": "ingest-svc",
+  "client_namespace": "risk",
+  "client_address": "audit-web.core.svc.cluster.local",
+  "worker": "ingest-mailer",
+  "worker_namespace": "search"
+ },
+ "files": {
+  "requests-00000.otlp": {
+   "sha256": "4b8581e0a12c1454bf3a102771a8d26e1daacfcab7e4ca7789cdeba94068835d",
+   "bytes": 155313316
+  },
+  "points-00000.parquet": {
+   "sha256": "0c1048c97c7de7d0499303d8c78a989cdfd8d7857ba660721f42c83d6299a73f",
+   "bytes": 98012519
+  },
+  "requests-00001.otlp": {
+   "sha256": "7774fb6f11e83cc7d79a61a1c4cc313cbfc30e385360c101556a485246f76326",
+   "bytes": 158234200
+  },
+  "points-00001.parquet": {
+   "sha256": "add0d5c5a19a7101a8c60e1f8bcb83d4c32fc77efa86a542d28f9adf71ab3783",
+   "bytes": 100573043
+  },
+  "requests-00002.otlp": {
+   "sha256": "83b5765093c1dd32a5aa946018f5e65b0e2ccee70d75d6d7ef25dad3428dc20b",
+   "bytes": 158058968
+  },
+  "points-00002.parquet": {
+   "sha256": "489bd9cefd355619d12ef0983f77452ff295d4f9f95c8d3f437ff7e36e251f3a",
+   "bytes": 100141677
+  },
+  "requests-00003.otlp": {
+   "sha256": "c7b473c7b6e51c05c0c3fd3be951395d6b812ff07596a99efd637ed637cfa170",
+   "bytes": 157672183
+  },
+  "points-00003.parquet": {
+   "sha256": "c1bb298522d8facdcc08f092de2ba4ba19e4dbb694fe91959c74e9defcc845ff",
+   "bytes": 99980265
+  },
+  "requests-00004.otlp": {
+   "sha256": "68827fb76097cb7b2603cf15232c8ea2de190533d5e04b38c2d9388d4fa40e9e",
+   "bytes": 158350731
+  },
+  "points-00004.parquet": {
+   "sha256": "0233d445b3287b369349e0f72baaa16bbc943a516d95a00add8c6a44c258e755",
+   "bytes": 100082942
+  },
+  "requests-00005.otlp": {
+   "sha256": "db0f5e2bc6fc78f88d47f9d3f45b7977c6e53969aeb2518dbc81f5ab8fc955b6",
+   "bytes": 157523536
+  },
+  "points-00005.parquet": {
+   "sha256": "b582d36ee05b509a3160e3d8617c882c72d143716d856014d3121656007d6236",
+   "bytes": 99508143
+  },
+  "requests-00006.otlp": {
+   "sha256": "8c2c7102bb2ae7d82767e9933018af794aaf4e79c926226af465b15da05f43e5",
+   "bytes": 154100716
+  },
+  "points-00006.parquet": {
+   "sha256": "781c013dfafbb449da90de47ce1df093a68992d9813c57cb8b3b074c471a323c",
+   "bytes": 96757002
+  },
+  "requests-00007.otlp": {
+   "sha256": "1d26e003e49afac5ada1a40f3ab107c071f9dcc6dfb66b92cd3c9b353c8c40a6",
+   "bytes": 162922413
+  },
+  "points-00007.parquet": {
+   "sha256": "4041a5cc6930b0c919bfa5564589634008fb2bd2e7c2f0e43de09b977aac4b3f",
+   "bytes": 102742349
+  },
+  "requests-00008.otlp": {
+   "sha256": "3ad478daa0dd5e2013faf469734fe0252b83c759561f18cefd9396d7ae581aec",
+   "bytes": 159132984
+  },
+  "points-00008.parquet": {
+   "sha256": "f9e7828ca37d07681f38593cb86a33fbccb60ab112e30172357f5e7ce14ebfc1",
+   "bytes": 100389412
+  },
+  "requests-00009.otlp": {
+   "sha256": "1080d1c509027b65b9d318d9ee334c927888f7ab130352712543f2534c5f3ea0",
+   "bytes": 159398784
+  },
+  "points-00009.parquet": {
+   "sha256": "0ce54d1db13a94f62cafdb0401f55262d0bdd816b003d06ff658fcdf8c1e4475",
+   "bytes": 100051914
+  },
+  "requests-00010.otlp": {
+   "sha256": "4620acd611849f877983a4400eeff47f2ff1aedf7f617942d32aa7fc46f2dc80",
+   "bytes": 159236741
+  },
+  "points-00010.parquet": {
+   "sha256": "52c98d301640775015ba16487885677a0e766cb98f651ba2b341bbc25bb24a8e",
+   "bytes": 100478458
+  },
+  "requests-00011.otlp": {
+   "sha256": "36ee3f300bd59de61e3ac88e83b8f9555b201c2258a8dd27f29b217d8cd8b934",
+   "bytes": 151627300
+  },
+  "points-00011.parquet": {
+   "sha256": "12d00328e5ecf769ec1f83ca3fcd5d1557fd86c848ebb423f95949dc9c00ce4b",
+   "bytes": 94658998
+  },
+  "requests-00012.otlp": {
+   "sha256": "f01deccc52b855db84819a6ba6ad60b5a98f7bf5f0521c91229191e5b9b786eb",
+   "bytes": 146910707
+  },
+  "points-00012.parquet": {
+   "sha256": "ddc75bccda1c439f3e3196ee9156f5fb8444a51985f165821d65045c28010baf",
+   "bytes": 90549458
+  },
+  "requests-00013.otlp": {
+   "sha256": "a2b42df6b1d3f2d5396c0aae7bdd0201952c45c53fe55397cdc5afbd42e47857",
+   "bytes": 181293878
+  },
+  "points-00013.parquet": {
+   "sha256": "ab90653a6f28636acd0668591fd93af61671ccdc66da9a99e77e1a543653502b",
+   "bytes": 113932976
+  },
+  "requests-00014.otlp": {
+   "sha256": "b8bf415c703246a6919d888bb5dc303467de1e52a9cb8430ba1d9fe08812265e",
+   "bytes": 158240806
+  },
+  "points-00014.parquet": {
+   "sha256": "bff411030a32e3d15a9ec4b2bf04583a37b2cfc1fe785d5a083c3f89d049be4a",
+   "bytes": 99926578
+  },
+  "requests-00015.otlp": {
+   "sha256": "c71d5bef5e8e3f33c3eb6c41c87439fa246adb10eff118dc7dc74a4f740ad175",
+   "bytes": 155552276
+  },
+  "points-00015.parquet": {
+   "sha256": "71617380cfe7e9a7a20bfbd4a4b8d1bfc8157d75efbabca8b2a2af6a5583f939",
+   "bytes": 98395089
+  },
+  "requests-00016.otlp": {
+   "sha256": "e2c07848bf59bd80c8539ce197027f741725a613e704edfba9da101be61fe7cd",
+   "bytes": 163359554
+  },
+  "points-00016.parquet": {
+   "sha256": "28b975dfda129b05577c526a726dcaf53a8150d1c75f89568d419c111ca7e7f6",
+   "bytes": 100870815
+  },
+  "requests-00017.otlp": {
+   "sha256": "14a14968b54b86d344c5966be46ba3c80cc48ecc79d7fee8945b9cbe900975a5",
+   "bytes": 157712772
+  },
+  "points-00017.parquet": {
+   "sha256": "340d7f9abc423230d49032a594dc051d3ed74d36c9ef84b386fb93bd5016978d",
+   "bytes": 98923860
+  },
+  "requests-00018.otlp": {
+   "sha256": "fbfc7e09ca091fdc93fd542bb291a3af9acd2d84a504df4355508719ac0c1e6c",
+   "bytes": 3959646
+  },
+  "points-00018.parquet": {
+   "sha256": "f8d33dd0a33c1d251888320ce90fc851ba232c3264759e63c72b02c65a343a25",
+   "bytes": 2878760
+  },
+  "requests-00019.otlp": {
+   "sha256": "52d5cd48a9565915894081a1f3ddc938bc9c0d54db9c73a0e6bac69a9fac1e37",
+   "bytes": 4613
+  },
+  "points-00019.parquet": {
+   "sha256": "326ce57d2dfd7d89f663525ec2151e765cc33a0002113109ee3af508a757d656",
+   "bytes": 13903
+  }
+ }
+}

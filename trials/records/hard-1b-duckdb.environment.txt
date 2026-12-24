@@ -1,0 +1,17 @@
+AWS_REGION=us-west-2
+DUCKDB_HTTP_STATS_LOG=/data/runs/cmpg1d/duckdb-http-stats.jsonl
+DUCKDB_MEMORY_LIMIT=48GB
+DUCKDB_PARQUET_PATH=s3://<bucket>/runs/cmpg1d/duckdb/otel_logs/part_000.parquet
+DUCKDB_SORT_BY=ServiceName, Timestamp
+DUCKDB_SORT_FROM=/data/corpus/hard1b/parts/part_*.parquet
+DUCKDB_SORT_ROW_GROUP_SIZE=122880
+DUCKDB_STATE_DIR=/data/runs/cmpg1d/dk
+DUCKDB_THREADS=16
+OS_PYTHON=/data/venv-os/bin/python
+SEARCHBENCH_DATASET=otel_logs_1b
+SEARCHBENCH_DATA_DIR=/data/corpus/hard1b/parts
+SEARCHBENCH_DIR=/data/sb
+SEARCHBENCH_PYTHON=python3.12
+SEARCHBENCH_S3_GUARD=runs/cmpg1d/
+TRIAL_DIR=/data/runs/cmpg1d
+TRIAL_S3=s3://<bucket>/runs/cmpg1d/duckdb/

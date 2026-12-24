@@ -1,0 +1,15 @@
+diff --git a/opensearch/install b/opensearch/install
+index c7450b8..722d883 100755
+--- a/opensearch/install
++++ b/opensearch/install
+@@ -27,7 +27,9 @@ if [[ "${OS_STORAGE:-local}" == s3 ]]; then
+     printf 'FROM %s\nRUN /usr/share/opensearch/bin/opensearch-plugin install --batch repository-s3\n' "$OS_IMAGE" \
+         | docker build -q -t "$s3_image" - >/dev/null
+     echo "S3 mode: image $s3_image (repository-s3), repository s3://${OS_S3_BUCKET:?OS_STORAGE=s3 needs OS_S3_BUCKET}/${OS_S3_BASE_PATH:?OS_STORAGE=s3 needs OS_S3_BASE_PATH}"
+-    [[ "$OS_S3_BASE_PATH" == searchbench/* ]] || die "OS_S3_BASE_PATH must start with searchbench/"
++    # SEARCHBENCH_S3_GUARD: another prefix root the snapshot repository may live under (default: only searchbench/).
++    [[ "$OS_S3_BASE_PATH" == searchbench/* || ( -n "${SEARCHBENCH_S3_GUARD:-}" && "$OS_S3_BASE_PATH" == "${SEARCHBENCH_S3_GUARD}"* ) ]] \
++        || die "OS_S3_BASE_PATH must start with searchbench/ or \$SEARCHBENCH_S3_GUARD"
+ fi
+ 
+ echo "OS_DATA_DIR: $OS_DATA_DIR"

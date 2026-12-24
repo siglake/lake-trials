@@ -1,0 +1,41 @@
+# The collector as collector.yaml has it, with the exporter's queue and batches measured in bytes and
+# an attempt given longer, for spans of tens of kilobytes. Why: on the exporter's defaults
+# (collector.yaml) the small tier was taken, and the table held 2,039,830 rows for the 2,023,391
+# spans sent. The default queue is 1,000 requests and a default batch is at least 8,192 spans and at
+# most all that wait; with requests of 4 MiB that made the collector 43 GiB large and single inserts
+# gigabytes large, 14 inserts failed (ClickHouse refused them for memory beside so large a collector,
+# or they took longer than the 5 s an attempt has), and the exporter sent them again, some of whose
+# rows were already in the table.
+#
+#   sending_queue sizer, queue_size   512 MiB of spans wait at the most (by default 1,000 requests,
+#                                     4 GiB of these). A full queue refuses a request, as by default,
+#                                     and the sender sends it again.
+#   batch sizer, min_size, max_size   an insert is 128 MiB of spans at the least and 256 MiB at the
+#                                     most (by default 8,192 spans, half a gigabyte of these, and no
+#                                     most).
+#   timeout                           60 s for an attempt instead of 5 s.
+#
+# Everything else is collector.yaml's: the exporter's defaults.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+exporters:
+  clickhouse:
+    endpoint: tcp://127.0.0.1:9000?dial_timeout=10s
+    database: otel
+    create_schema: ${env:CREATE_SCHEMA}
+    timeout: 60s
+    sending_queue:
+      sizer: bytes
+      queue_size: 536870912
+      batch:
+        sizer: bytes
+        min_size: 134217728
+        max_size: 268435456
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [clickhouse]

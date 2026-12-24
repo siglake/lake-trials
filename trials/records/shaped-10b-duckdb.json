@@ -1,0 +1,721 @@
+{
+ "source": "siglake-benchmarks trials/hard/shaped.py timed (run lt10f-10b3, 2026-12-23): the hard corpus's second question set on the table set up by SearchBench's duckdb adapter at commit 1c980fe with the settings of its published Hippodrome run, loaded with the hard corpus",
+ "protocol": "Each question: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and 5 warm ones; 3 rounds. Medians of the cold and of the warm requests.",
+ "set": "shaped",
+ "engine": "DuckDB 2.0.0 over Parquet",
+ "machine": "m8gd.4xlarge",
+ "rows": 10000000000,
+ "load_machine_changed": {
+  "rule_not_kept": "the table was made on a machine with four times the memory of the test's (the sort's temporary files, 7.15 TB at most, lay on an added volume of 12,000 GiB, as on the test's machine, where the load did not complete: neither machine's own disk holds them)",
+  "load_machine": "r8gd.8xlarge",
+  "load_machine_memory_gib": 256,
+  "load_settings_changed": [
+   "memory_limit 192GB for the load (published: 48GB, with which the questions were asked)",
+   "s3_uploader_max_filesize 800GB for the load (DuckDB's default: 80GB; the published adapter does not set it)"
+  ],
+  "asked_on": "m8gd.4xlarge",
+  "earlier_attempt": "attempt-10b-duckdb-test-machine.json"
+ },
+ "table": "the table of hard-10b-duckdb.json (run lt10f-10b3), asked these after its sixteen",
+ "load": {
+  "visible_seconds": 21327.411231040955,
+  "settled_seconds": 21327.411231040955,
+  "quiet_seconds": 0,
+  "wall_seconds": 21327.411231040955,
+  "live_splits": 1,
+  "live_unit": "files",
+  "live_bytes": 508178929036,
+  "physical_bytes_including_history": 508178929036,
+  "s3_objects": 1,
+  "input_files": 1000,
+  "input_bytes": 446052896961,
+  "input": "the corpus's Parquet files as stored (ZSTD inside), read from local disk",
+  "rows_per_second": 468880,
+  "mib_per_second": 19.9
+ },
+ "truth": {
+  "file": "truth-10b-ascii-words.json.gz",
+  "sha256": "3864d93d25bb63de7d38fdd537d355101a65e75e62b149d93415f4e933c293dc",
+  "words": "runs of ASCII letters and digits (trials/hard/shaped/truth-10b-ascii-words.json.gz). The adapter's own helpers (duckdb-parquet/macros.sql) split lower(Body) at anything that is not an ASCII letter or digit, so DuckDB is held to the truth of that meaning. answers_equal_to_other_truth counts its answers against the truth by letters and digits of any script (truth-10b.json.gz): each of the 149 answers of the timed run equals that one too. G10, G11 and G22, whose counts differ between the two truths, have no answer in the timed run; asked once beforehand they gave the counts of the ASCII words"
+ },
+ "setup": {
+  "version": "v2.0.0",
+  "units": {
+   "count": 1,
+   "unit": "files"
+  },
+  "live_bytes": 508178929036,
+  "settings": {
+   "threads": 16,
+   "memory_limit": "48GB",
+   "external_file_cache": "false",
+   "metadata_cache": "true",
+   "sort_by": "ServiceName, Timestamp",
+   "sort_row_group_size": 122880
+  }
+ },
+ "notes": [
+  "Requests are written in the forms of the adapter's query file (SearchBench duckdb-parquet/queries.sql) with the hard corpus's literals (shaped.py show --engine duckdb prints them), over the adapter's view otel_logs of one sorted Parquet file on S3, with no index. Words are matched by the adapter's helpers (duckdb-parquet/macros.sql): sb_term, sb_all, sb_any, sb_phrase, sb_prefix and sb_suffix.",
+  "Its table was not made by this test's rule, so its load is not ranked. The table is the one of hard-10b-duckdb.json, made on one r8gd.8xlarge (256 GiB) because the load did not complete on the test's machine (attempt-10b-duckdb-test-machine.json); load is that table's, the larger machine's. That record's notes tell the larger machine, the two settings changed for the load, every run on it and the part of the S3 token. These questions were asked on one m8gd.4xlarge (64 GiB), the test's machine, by a worker with every published setting, right after that record's sixteen, on 23 December: once each from 15:32 to 18:53 UTC, then three rounds by the rule from 18:53 to 20:57 UTC.",
+  "Before the timed run all forty-one were asked once with a limit of 600 s and compared. 39 were answered, each with the truth's answer: 10 within 60 s and 29 in 60.2 to 234.5 s. G25 and G30 were ended at 600 s.",
+  "Eight of the forty-one have figures: G23, G31, G32, G37, G38, G39, G40 and G41, each with 18 of 18 answers the truth's; the geometric means are over these eight. G29 has none: its cold request ran past the rule's 60 s in the first and third rounds; in the second it took 59.3 s and four warm requests 56.3 to 58.5 s, those five answers the truth's, and the fifth warm request ran past 60 s. The other thirty-two (G01 to G22, G24 to G28, G30, G33 to G36) ran past 60 s on the cold request of each of the three rounds, and no warm request is asked after a cold one that fails: 3 requests each. Of the 248 requests 149 gave the truth's answer and 99 were ended by the asker at 60 s (\"timed out\"); none ended with an error of the engine's and none gave another answer.",
+  "Settings of every request are the adapter's (setup.settings): 16 threads, a memory limit of 48 GB. Reads are the adapter's count of the request's GETs from DuckDB's HTTP log.",
+  "For DuckDB the reply is the answer's rows as the adapter's worker sends them, and the request's clock stops at their last byte. After the rows the worker reads DuckDB's HTTP log for the request's GETs and empties it before it sends its last line; cold_ms and warm_ms hold that as well as the asker's decoding and comparing: 3.8 to 325.7 ms by question as the median over a question's 18 requests, 8.5 ms at the median of the 149 requests within the limit.",
+  "Observed on the asking node, and not offered as the cause of anything above: the network interface's own counters, logged every ten seconds from the worker's first start through these questions (shaped-10b-duckdb.network-counters.txt.gz, which holds the sixteen's part too). While the forty-one were asked once, 5.38 TB arrived and bw_in_allowance_exceeded, the count of packets held back or dropped because inbound traffic was over the instance's allowance, rose by 37.9 million; during the three rounds 4.42 TB arrived and it rose by 114.2 million.",
+  "Clock: cold_request_ms and warm_request_ms run from the sending of a request until its reply's body has been read whole, before the reply is decoded or compared. cold_ms and warm_ms run on until the answer was decoded, put in the truth's shape and compared with it."
+ ],
+ "families": {
+  "count": {
+   "questions": 23,
+   "asked": 23,
+   "equal": 1,
+   "cold_geomean_ms": 3582.2,
+   "warm_geomean_ms": 1121.2,
+   "cold_request_geomean_ms": 3571.8,
+   "warm_request_geomean_ms": 1114.3
+  },
+  "group_by": {
+   "questions": 8,
+   "asked": 8,
+   "equal": 1,
+   "cold_geomean_ms": 3709.7,
+   "warm_geomean_ms": 1239.5,
+   "cold_request_geomean_ms": 3690.0,
+   "warm_request_geomean_ms": 1234.9
+  },
+  "recent": {
+   "questions": 10,
+   "asked": 10,
+   "equal": 6,
+   "cold_geomean_ms": 6681.6,
+   "warm_geomean_ms": 2686.1,
+   "cold_request_geomean_ms": 6641.1,
+   "warm_request_geomean_ms": 2660.4
+  },
+  "all": {
+   "questions": 41,
+   "asked": 41,
+   "equal": 8,
+   "cold_geomean_ms": 5742.4,
+   "warm_geomean_ms": 2186.3,
+   "cold_request_geomean_ms": 5710.5,
+   "warm_request_geomean_ms": 2167.9
+  }
+ },
+ "queries": [
+  {
+   "id": "G01",
+   "name": "a common word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 210.8 s and gave the truth's answer"
+  },
+  {
+   "id": "G02",
+   "name": "a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 197.9 s and gave the truth's answer"
+  },
+  {
+   "id": "G03",
+   "name": "a rare word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 184.9 s and gave the truth's answer"
+  },
+  {
+   "id": "G04",
+   "name": "a word no row holds",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 187.8 s and gave the truth's answer"
+  },
+  {
+   "id": "G05",
+   "name": "two common words together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 192.3 s and gave the truth's answer"
+  },
+  {
+   "id": "G06",
+   "name": "a common and a middling word together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 189.8 s and gave the truth's answer"
+  },
+  {
+   "id": "G07",
+   "name": "two middling words together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 179.8 s and gave the truth's answer"
+  },
+  {
+   "id": "G08",
+   "name": "a middling and a rare word together",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 179.3 s and gave the truth's answer"
+  },
+  {
+   "id": "G09",
+   "name": "either of two common words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 216.3 s and gave the truth's answer"
+  },
+  {
+   "id": "G10",
+   "name": "any of three middling words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 232.5 s and gave the truth's answer"
+  },
+  {
+   "id": "G11",
+   "name": "any of three rare words",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 207.6 s and gave the truth's answer"
+  },
+  {
+   "id": "G12",
+   "name": "the commonest pair of words, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 213.4 s and gave the truth's answer"
+  },
+  {
+   "id": "G13",
+   "name": "a middling pair of words, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 198.0 s and gave the truth's answer"
+  },
+  {
+   "id": "G14",
+   "name": "four words of one row, as a phrase",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 201.3 s and gave the truth's answer"
+  },
+  {
+   "id": "G15",
+   "name": "words that begin like a common word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 206.3 s and gave the truth's answer"
+  },
+  {
+   "id": "G16",
+   "name": "words that begin like a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 202.2 s and gave the truth's answer"
+  },
+  {
+   "id": "G17",
+   "name": "words that end like a middling word",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 201.4 s and gave the truth's answer"
+  },
+  {
+   "id": "G18",
+   "name": "a common word without another",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 204.2 s and gave the truth's answer"
+  },
+  {
+   "id": "G19",
+   "name": "either of two words without a third",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 231.6 s and gave the truth's answer"
+  },
+  {
+   "id": "G20",
+   "name": "a common word in the last tenth of the time",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 63.5 s and gave the truth's answer"
+  },
+  {
+   "id": "G21",
+   "name": "a middling word in a hundredth of the time",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 59.5 s and gave the truth's answer"
+  },
+  {
+   "id": "G22",
+   "name": "any of three words in the last tenth of the time",
+   "family": "count",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 62.2 s and gave the truth's answer"
+  },
+  {
+   "id": "G23",
+   "name": "a middling word in one service",
+   "family": "count",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3582.2,
+   "cold_p95_ms": 3590.6,
+   "warm_ms": 1121.2,
+   "warm_p95_ms": 1136.0,
+   "cold_request_ms": 3571.8,
+   "warm_request_ms": 1114.3,
+   "cold_request_p95_ms": 3580.1,
+   "warm_request_p95_ms": 1129.8,
+   "cold_gets": 118,
+   "cold_bytes": 232629438,
+   "warm_gets": 12,
+   "warm_bytes": 12335139,
+   "warm_cpu_seconds": 7.5,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G24",
+   "name": "by severity: either of two words",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 214.6 s and gave the truth's answer"
+  },
+  {
+   "id": "G25",
+   "name": "by service: a middling word",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it was ended at 600 s"
+  },
+  {
+   "id": "G26",
+   "name": "by scope: a common word, the twenty largest",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 234.5 s and gave the truth's answer"
+  },
+  {
+   "id": "G27",
+   "name": "by minute: a common word",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 60.2 s and gave the truth's answer"
+  },
+  {
+   "id": "G28",
+   "name": "by minute: a middling word",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 61.0 s and gave the truth's answer"
+  },
+  {
+   "id": "G29",
+   "name": "by minute: a phrase",
+   "family": "group_by",
+   "requests": 8,
+   "answers_equal_to_oracle": 5,
+   "answers_equal_to_other_truth": 5,
+   "status": "timeout",
+   "statuses": {
+    "passed": 5,
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of the first and third rounds; in the second the cold request took 59.3 s and four warm requests 56.3 to 58.5 s, each with the truth's answer, and the fifth warm request ran past 60 s; asked once beforehand with 600 s allowed, it took 59.4 s and gave the truth's answer"
+  },
+  {
+   "id": "G30",
+   "name": "by severity and service: either of two common words",
+   "family": "group_by",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it was ended at 600 s"
+  },
+  {
+   "id": "G31",
+   "name": "by severity: a common word in one service",
+   "family": "group_by",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3709.7,
+   "cold_p95_ms": 3787.8,
+   "warm_ms": 1239.5,
+   "warm_p95_ms": 1261.8,
+   "cold_request_ms": 3690.0,
+   "warm_request_ms": 1234.9,
+   "cold_request_p95_ms": 3779.4,
+   "warm_request_p95_ms": 1257.8,
+   "cold_gets": 128,
+   "cold_bytes": 232915771,
+   "warm_gets": 22,
+   "warm_bytes": 12621472,
+   "warm_cpu_seconds": 7.7,
+   "ready_seconds": 0.6
+  },
+  {
+   "id": "G32",
+   "name": "latest rows with a common word, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 18624.6,
+   "cold_p95_ms": 20039.5,
+   "warm_ms": 13655.2,
+   "warm_p95_ms": 20807.4,
+   "cold_request_ms": 18415.5,
+   "warm_request_ms": 13460.9,
+   "cold_request_p95_ms": 19839.4,
+   "warm_request_p95_ms": 20607.3,
+   "cold_gets": 8032,
+   "cold_bytes": 11369216312,
+   "warm_gets": 7916,
+   "warm_bytes": 11130393922,
+   "warm_cpu_seconds": 112.26,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G33",
+   "name": "latest rows with a middling word",
+   "family": "recent",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 107.5 s and gave the truth's answer"
+  },
+  {
+   "id": "G34",
+   "name": "latest rows with a rare word",
+   "family": "recent",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 139.7 s and gave the truth's answer"
+  },
+  {
+   "id": "G35",
+   "name": "latest rows with a phrase",
+   "family": "recent",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 112.0 s and gave the truth's answer"
+  },
+  {
+   "id": "G36",
+   "name": "latest rows with words that begin alike",
+   "family": "recent",
+   "requests": 3,
+   "answers_equal_to_oracle": 0,
+   "answers_equal_to_other_truth": 0,
+   "status": "timeout",
+   "statuses": {
+    "timeout": 3
+   },
+   "reason": "over the rule's 60 s on the cold request of each of the three rounds, ended there by the asker; asked once beforehand with 600 s allowed, it took 98.0 s and gave the truth's answer"
+  },
+  {
+   "id": "G37",
+   "name": "latest rows with any of three words, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 37488.1,
+   "cold_p95_ms": 40841.9,
+   "warm_ms": 34419.3,
+   "warm_p95_ms": 36459.6,
+   "cold_request_ms": 37165.4,
+   "warm_request_ms": 34097.1,
+   "cold_request_p95_ms": 40499.8,
+   "warm_request_p95_ms": 36124.0,
+   "cold_gets": 13096,
+   "cold_bytes": 20867712880,
+   "warm_gets": 13362,
+   "warm_bytes": 21349265767,
+   "warm_cpu_seconds": 204.91,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G38",
+   "name": "latest rows of one service, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3803.8,
+   "cold_p95_ms": 3834.5,
+   "warm_ms": 1250.8,
+   "warm_p95_ms": 1303.3,
+   "cold_request_ms": 3791.8,
+   "warm_request_ms": 1245.1,
+   "cold_request_p95_ms": 3822.4,
+   "warm_request_p95_ms": 1297.6,
+   "cold_gets": 117,
+   "cold_bytes": 226625234,
+   "warm_gets": 11,
+   "warm_bytes": 6330935,
+   "warm_cpu_seconds": 8.47,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G39",
+   "name": "any hundred rows with a common word, in the last tenth of the time",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3241.9,
+   "cold_p95_ms": 3586.9,
+   "warm_ms": 861.9,
+   "warm_p95_ms": 1098.4,
+   "cold_request_ms": 3227.1,
+   "warm_request_ms": 853.7,
+   "cold_request_p95_ms": 3572.3,
+   "warm_request_p95_ms": 1089.9,
+   "cold_gets": 298,
+   "cold_bytes": 320332020,
+   "warm_gets": 192,
+   "warm_bytes": 100037721,
+   "warm_cpu_seconds": 1.69,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G40",
+   "name": "any hundred rows with a middling word",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3319.1,
+   "cold_p95_ms": 3717.4,
+   "warm_ms": 915.2,
+   "warm_p95_ms": 1044.9,
+   "cold_request_ms": 3305.8,
+   "warm_request_ms": 907.1,
+   "cold_request_p95_ms": 3702.4,
+   "warm_request_p95_ms": 1036.4,
+   "cold_gets": 298,
+   "cold_bytes": 323201762,
+   "warm_gets": 192,
+   "warm_bytes": 102907463,
+   "warm_cpu_seconds": 1.0,
+   "ready_seconds": 0.7
+  },
+  {
+   "id": "G41",
+   "name": "any hundred rows with a phrase",
+   "family": "recent",
+   "requests": 18,
+   "answers_equal_to_oracle": 18,
+   "answers_equal_to_other_truth": 18,
+   "status": "passed",
+   "cold_ms": 3113.6,
+   "cold_p95_ms": 3484.3,
+   "warm_ms": 809.9,
+   "warm_p95_ms": 850.3,
+   "cold_request_ms": 3098.8,
+   "warm_request_ms": 801.2,
+   "cold_request_p95_ms": 3469.3,
+   "warm_request_p95_ms": 841.6,
+   "cold_gets": 298,
+   "cold_bytes": 323201762,
+   "warm_gets": 192,
+   "warm_bytes": 102907463,
+   "warm_cpu_seconds": 1.06,
+   "ready_seconds": 0.7
+  }
+ ]
+}

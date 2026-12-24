@@ -1,0 +1,703 @@
+{
+ "source": "siglake-benchmarks trials/hippodrome/run.sh quickwit (run qw093-1224, 2026-12-24): SearchBench's Quickwit adapter at commit 1c980fe with the settings of its published Datadog BYOC column, on the official release image quickwit/quickwit:0.9.3 (Apache-2.0)",
+ "engine": "Quickwit 0.9.3",
+ "version": "0.9.3",
+ "date": "2026-12-24",
+ "machine": "m8gd.4xlarge",
+ "region": "us-west-2",
+ "rows": 1000000000,
+ "rounds": 3,
+ "rule": "before every query the engine is stopped, the page cache dropped and the engine started, and the query is then tried three times with 60 seconds each, which is SearchBench's rule",
+ "load": {
+  "seconds": 2257.813,
+  "engine_cpu_seconds": 23061.444,
+  "client_cpu_seconds": 2299.647,
+  "phases": {
+   "ingest": 2038.3,
+   "merge_after": 35.2,
+   "check": 180.0,
+   "merge_busy": 2025.0,
+   "merge_work": 9615.0,
+   "samples": 450,
+   "failed_samples": 0,
+   "sample_secs": 5
+  }
+ },
+ "stored": {
+  "bytes": 75168951498,
+  "units": {
+   "count": 81,
+   "unit": "splits"
+  }
+ },
+ "cold_ms": 622.1633080238677,
+ "hot_ms": 385.21072238473994,
+ "cold_cpu_seconds": 201.21,
+ "cold_gets": 29507,
+ "cold_bytes": 29287659666,
+ "hot_cpu_seconds": 194.147,
+ "hot_gets": 25457,
+ "hot_bytes": 28494791466,
+ "checked": {
+  "queries": 57,
+  "right": 50,
+  "answers": 171,
+  "equal": 155,
+  "reference": "DuckDB over the same Parquet file: bench/hippodrome-truth.json of https://github.com/siglake/siglake",
+  "reference_sha256": "683fd5d25b9be093af554ed75ae646879f7fd0ad9671d50a7c5026be4968f1a8",
+  "differ": {
+   "Q69": [
+    "the hundred times differ",
+    "the hundred times differ",
+    null
+   ],
+   "Q70": [
+    "the hundred times differ",
+    "the hundred times differ",
+    null
+   ],
+   "Q71": [
+    "the hundred times differ",
+    "the hundred times differ",
+    "the hundred times differ"
+   ],
+   "Q72": [
+    null,
+    "the hundred times differ",
+    "the hundred times differ"
+   ],
+   "Q73": [
+    null,
+    "the hundred times differ",
+    "the hundred times differ"
+   ],
+   "Q74": [
+    "the hundred times differ",
+    "the hundred times differ",
+    "the hundred times differ"
+   ],
+   "Q75": [
+    "the hundred times differ",
+    "the hundred times differ",
+    null
+   ]
+  }
+ },
+ "settings_apart": {
+  "apart_from": "those of the published run whose adapter it uses, a run of Datadog BYOC",
+  "settings": {
+   "docs_clustering": {
+    "there": "on: fresh splits are reordered so that like rows lie together",
+    "here": "not set: Quickwit 0.9.3 has no such setting"
+   },
+   "In-memory indexing": {
+    "there": "on: a split's files are built in memory and written to disk when it is finished",
+    "here": "none: Quickwit 0.9.3 does not read the setting and builds them on disk"
+   }
+  },
+  "means": "the stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: \u201c-33% split bytes at 10m, identical results\u201d. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared",
+  "why": "the publisher's results have no column of a Quickwit release to take settings from, so the run took those of its Datadog BYOC column, which the same adapter made"
+ },
+ "notes": [
+  "This is a run of Lake Trials' own and no figure of the publisher's. Two of the published column's settings could not be kept, for Quickwit 0.9.3 knows neither: document clustering (docs_clustering in the node configuration, taken out because the release does not start with it) and in-memory indexing (QW_ENABLE_IN_MEMORY_INDEXING, which the adapter sets and the release does not read: its program does not hold that name).",
+  "Held against the published run's README and script, and the same: the HTTP ingest API and the adapter's Rust client with 16 threads and 2,000 documents a request; 20 MB a second a shard and at least 48 shards; a commit every 30 seconds; splits of 10 million documents; the stable_log merge policy; validation off; an ingest queue of 32 GiB in memory and 80 GiB on the disk; the fast-field, partial-request and predicate caches off and the split footer cache at its default; no memory limit on the container; times kept to the millisecond; a restart and an emptied page cache before every query, three tries of 60 seconds and three rounds. Not the same: the bucket is in us-west-2 and the published one in us-east-1, and the published rounds were alternated with rounds over a second index. Not compared: the number of indexing pipelines, 16 there and not recorded here, and CP_ENABLE_REVERSE_CONNECTION, which is of Datadog BYOC and was not set here.",
+  "Load: the adapter's Rust client sent the Parquet file's rows through the HTTP ingest API, 16 threads of 2,000 documents a request. One request was sent again after its reply had timed out. The index's count at the end of the load was exactly 1,000,000,000.",
+  "load.seconds is the adapter's own load time. It holds the 180 seconds (phases.check) in which the adapter makes sure that no merge is running any more; the page takes them out, as it does for the published columns.",
+  "Answers: one try of each query a round is compared: the last, which is the one whose output the harness keeps. Counts and groups are compared whole. For Q67, grouped by two fields, the adapter prints the outer groups only, and those are compared. Of the hundred newest rows, their times to the millisecond and each row's service and severity. Of any hundred matching rows, that they are a hundred and of the service asked for.",
+  "Q69 to Q75 ask for the hundred newest rows, and each gave a wrong answer in two or three of the three rounds: 16 of their 21 compared answers. Each of the 16 is a hundred rows in the right order, newest first, whose oldest row is 4 to 6 ms older than the true hundredth. All 1,600 rows were looked for in the corpus's file and are rows of it, so each answer left out newer rows and gave older ones in their place. Q68, the eighth such query, was right in every round.",
+  "The publisher describes this fault in its Quickwit adapter's README, under 'Sort by timestamp desc drops results (Quickwit bug, fixed on our build)': Quickwit rounds the time of the worst row it holds up to the next second before it compares it with the last second of a split, so that every split which ends in that second is passed over, and such a query 'then returned real but not-newest documents. It is timing-dependent'. It names Q70, Q72 and Q73 as wrong on an unpatched build. The source of the release 0.9.3 rounds that time up (quickwit-search/src/leaf.rs). What was seen here agrees with that description: the true hundreds of all seven queries lie within one second. That it is the cause here was not proven: no build with the fix was run."
+ ],
+ "queries": {
+  "Q01": {
+   "cold_ms": 220.99,
+   "hot_ms": 107.299,
+   "cold_cpu_seconds": 0.374,
+   "hot_cpu_seconds": 0.295,
+   "cold_gets": 243,
+   "cold_bytes": 129056740,
+   "hot_gets": 162,
+   "hot_bytes": 113199376
+  },
+  "Q02": {
+   "cold_ms": 176.515,
+   "hot_ms": 77.29,
+   "cold_cpu_seconds": 0.144,
+   "hot_cpu_seconds": 0.067,
+   "cold_gets": 243,
+   "cold_bytes": 19723000,
+   "hot_gets": 162,
+   "hot_bytes": 3865636
+  },
+  "Q03": {
+   "cold_ms": 448.886,
+   "hot_ms": 317.587,
+   "cold_cpu_seconds": 1.007,
+   "hot_cpu_seconds": 0.88,
+   "cold_gets": 405,
+   "cold_bytes": 212458186,
+   "hot_gets": 324,
+   "hot_bytes": 196600822
+  },
+  "Q04": {
+   "cold_ms": 655.042,
+   "hot_ms": 360.611,
+   "cold_cpu_seconds": 1.647,
+   "hot_cpu_seconds": 1.43,
+   "cold_gets": 729,
+   "cold_bytes": 358203771,
+   "hot_gets": 648,
+   "hot_bytes": 342346407
+  },
+  "Q05": {
+   "cold_ms": 669.048,
+   "hot_ms": 358.228,
+   "cold_cpu_seconds": 1.367,
+   "hot_cpu_seconds": 1.155,
+   "cold_gets": 1126,
+   "cold_bytes": 294779968,
+   "hot_gets": 1045,
+   "hot_bytes": 278922604
+  },
+  "Q06": {
+   "cold_ms": 521.763,
+   "hot_ms": 335.632,
+   "cold_cpu_seconds": 1.203,
+   "hot_cpu_seconds": 1.095,
+   "cold_gets": 405,
+   "cold_bytes": 260878266,
+   "hot_gets": 324,
+   "hot_bytes": 245020902
+  },
+  "Q07": {
+   "cold_ms": 347.176,
+   "hot_ms": 301.525,
+   "cold_cpu_seconds": 0.61,
+   "hot_cpu_seconds": 0.506,
+   "cold_gets": 594,
+   "cold_bytes": 110938295,
+   "hot_gets": 513,
+   "hot_bytes": 95080931
+  },
+  "Q08": {
+   "cold_ms": 448.233,
+   "hot_ms": 120.739,
+   "cold_cpu_seconds": 0.62,
+   "hot_cpu_seconds": 0.369,
+   "cold_gets": 1115,
+   "cold_bytes": 56773754,
+   "hot_gets": 1034,
+   "hot_bytes": 40916390
+  },
+  "Q09": {
+   "cold_ms": 786.514,
+   "hot_ms": 606.17,
+   "cold_cpu_seconds": 7.218,
+   "hot_cpu_seconds": 6.939,
+   "cold_gets": 729,
+   "cold_bytes": 407145960,
+   "hot_gets": 648,
+   "hot_bytes": 391288596
+  },
+  "Q10": {
+   "cold_ms": 595.786,
+   "hot_ms": 355.585,
+   "cold_cpu_seconds": 2.472,
+   "hot_cpu_seconds": 2.272,
+   "cold_gets": 494,
+   "cold_bytes": 179004758,
+   "hot_gets": 413,
+   "hot_bytes": 163147394
+  },
+  "Q11": {
+   "cold_ms": 1126.839,
+   "hot_ms": 804.732,
+   "cold_cpu_seconds": 6.867,
+   "hot_cpu_seconds": 6.645,
+   "cold_gets": 977,
+   "cold_bytes": 748273239,
+   "hot_gets": 896,
+   "hot_bytes": 732415875
+  },
+  "Q12": {
+   "cold_ms": 843.678,
+   "hot_ms": 379.868,
+   "cold_cpu_seconds": 2.356,
+   "hot_cpu_seconds": 1.857,
+   "cold_gets": 1871,
+   "cold_bytes": 458067633,
+   "hot_gets": 1790,
+   "hot_bytes": 442210269
+  },
+  "Q14": {
+   "cold_ms": 1165.108,
+   "hot_ms": 843.842,
+   "cold_cpu_seconds": 7.486,
+   "hot_cpu_seconds": 7.233,
+   "cold_gets": 1139,
+   "cold_bytes": 830174384,
+   "hot_gets": 1058,
+   "hot_bytes": 814317020
+  },
+  "Q15": {
+   "cold_ms": 1155.183,
+   "hot_ms": 812.975,
+   "cold_cpu_seconds": 8.022,
+   "hot_cpu_seconds": 7.824,
+   "cold_gets": 1139,
+   "cold_bytes": 830174384,
+   "hot_gets": 1058,
+   "hot_bytes": 814317020
+  },
+  "Q16": {
+   "cold_ms": 370.393,
+   "hot_ms": 305.507,
+   "cold_cpu_seconds": 1.881,
+   "hot_cpu_seconds": 1.77,
+   "cold_gets": 250,
+   "cold_bytes": 422229894,
+   "hot_gets": 169,
+   "hot_bytes": 406372530
+  },
+  "Q17": {
+   "cold_ms": 312.542,
+   "hot_ms": 134.375,
+   "cold_cpu_seconds": 0.919,
+   "hot_cpu_seconds": 0.808,
+   "cold_gets": 322,
+   "cold_bytes": 94014934,
+   "hot_gets": 241,
+   "hot_bytes": 78157570
+  },
+  "Q18": {
+   "cold_ms": 394.456,
+   "hot_ms": 303.674,
+   "cold_cpu_seconds": 1.606,
+   "hot_cpu_seconds": 1.515,
+   "cold_gets": 250,
+   "cold_bytes": 371261475,
+   "hot_gets": 169,
+   "hot_bytes": 355404111
+  },
+  "Q19": {
+   "cold_ms": 439.4,
+   "hot_ms": 320.63,
+   "cold_cpu_seconds": 2.025,
+   "hot_cpu_seconds": 1.886,
+   "cold_gets": 243,
+   "cold_bytes": 435337234,
+   "hot_gets": 162,
+   "hot_bytes": 419479870
+  },
+  "Q20": {
+   "cold_ms": 189.503,
+   "hot_ms": 114.91,
+   "cold_cpu_seconds": 0.657,
+   "hot_cpu_seconds": 0.573,
+   "cold_gets": 243,
+   "cold_bytes": 46751541,
+   "hot_gets": 162,
+   "hot_bytes": 30894177
+  },
+  "Q21": {
+   "cold_ms": 484.938,
+   "hot_ms": 126.632,
+   "cold_cpu_seconds": 0.918,
+   "hot_cpu_seconds": 0.828,
+   "cold_gets": 243,
+   "cold_bytes": 97758509,
+   "hot_gets": 162,
+   "hot_bytes": 81901145
+  },
+  "Q25": {
+   "cold_ms": 196.111,
+   "hot_ms": 91.834,
+   "cold_cpu_seconds": 0.675,
+   "hot_cpu_seconds": 0.583,
+   "cold_gets": 243,
+   "cold_bytes": 46751541,
+   "hot_gets": 162,
+   "hot_bytes": 30894177
+  },
+  "Q26": {
+   "cold_ms": 3247.723,
+   "hot_ms": 3072.74,
+   "cold_cpu_seconds": 40.747,
+   "hot_cpu_seconds": 40.763,
+   "cold_gets": 1013,
+   "cold_bytes": 3158579692,
+   "hot_gets": 932,
+   "hot_bytes": 3142722328
+  },
+  "Q27": {
+   "cold_ms": 3041.222,
+   "hot_ms": 2963.065,
+   "cold_cpu_seconds": 38.297,
+   "hot_cpu_seconds": 38.297,
+   "cold_gets": 431,
+   "cold_bytes": 2075954478,
+   "hot_gets": 350,
+   "hot_bytes": 2060097114
+  },
+  "Q28": {
+   "cold_ms": 512.94,
+   "hot_ms": 343.437,
+   "cold_cpu_seconds": 1.347,
+   "hot_cpu_seconds": 1.25,
+   "cold_gets": 405,
+   "cold_bytes": 193423289,
+   "hot_gets": 324,
+   "hot_bytes": 177565925
+  },
+  "Q29": {
+   "cold_ms": 620.928,
+   "hot_ms": 385.129,
+   "cold_cpu_seconds": 2.71,
+   "hot_cpu_seconds": 2.555,
+   "cold_gets": 567,
+   "cold_bytes": 342779411,
+   "hot_gets": 486,
+   "hot_bytes": 326922047
+  },
+  "Q30": {
+   "cold_ms": 361.608,
+   "hot_ms": 112.672,
+   "cold_cpu_seconds": 0.421,
+   "hot_cpu_seconds": 0.335,
+   "cold_gets": 243,
+   "cold_bytes": 129056740,
+   "hot_gets": 162,
+   "hot_bytes": 113199376
+  },
+  "Q31": {
+   "cold_ms": 479.07,
+   "hot_ms": 353.811,
+   "cold_cpu_seconds": 1.847,
+   "hot_cpu_seconds": 1.755,
+   "cold_gets": 405,
+   "cold_bytes": 361706676,
+   "hot_gets": 324,
+   "hot_bytes": 345849312
+  },
+  "Q32": {
+   "cold_ms": 430.23,
+   "hot_ms": 98.541,
+   "cold_cpu_seconds": 0.632,
+   "hot_cpu_seconds": 0.408,
+   "cold_gets": 1115,
+   "cold_bytes": 56773754,
+   "hot_gets": 1034,
+   "hot_bytes": 40916390
+  },
+  "Q54": {
+   "cold_ms": 652.391,
+   "hot_ms": 424.849,
+   "cold_cpu_seconds": 2.92,
+   "hot_cpu_seconds": 2.76,
+   "cold_gets": 567,
+   "cold_bytes": 634017323,
+   "hot_gets": 486,
+   "hot_bytes": 618159959
+  },
+  "Q55": {
+   "cold_ms": 520.749,
+   "hot_ms": 337.492,
+   "cold_cpu_seconds": 1.604,
+   "hot_cpu_seconds": 1.561,
+   "cold_gets": 405,
+   "cold_bytes": 470897566,
+   "hot_gets": 324,
+   "hot_bytes": 455040202
+  },
+  "Q56": {
+   "cold_ms": 597.066,
+   "hot_ms": 378.289,
+   "cold_cpu_seconds": 2.673,
+   "hot_cpu_seconds": 2.442,
+   "cold_gets": 567,
+   "cold_bytes": 585597243,
+   "hot_gets": 486,
+   "hot_bytes": 569739879
+  },
+  "Q57": {
+   "cold_ms": 834.205,
+   "hot_ms": 547.601,
+   "cold_cpu_seconds": 3.213,
+   "hot_cpu_seconds": 3.077,
+   "cold_gets": 567,
+   "cold_bytes": 885923793,
+   "hot_gets": 486,
+   "hot_bytes": 870066429
+  },
+  "Q58": {
+   "cold_ms": 819.635,
+   "hot_ms": 626.497,
+   "cold_cpu_seconds": 3.541,
+   "hot_cpu_seconds": 3.398,
+   "cold_gets": 412,
+   "cold_bytes": 1047275421,
+   "hot_gets": 331,
+   "hot_bytes": 1031418057
+  },
+  "Q60": {
+   "cold_ms": 744.326,
+   "hot_ms": 540.153,
+   "cold_cpu_seconds": 3.208,
+   "hot_cpu_seconds": 3.034,
+   "cold_gets": 567,
+   "cold_bytes": 885923793,
+   "hot_gets": 486,
+   "hot_bytes": 870066429
+  },
+  "Q61": {
+   "cold_ms": 810.677,
+   "hot_ms": 599.101,
+   "cold_cpu_seconds": 3.274,
+   "hot_cpu_seconds": 3.131,
+   "cold_gets": 405,
+   "cold_bytes": 997973612,
+   "hot_gets": 324,
+   "hot_bytes": 982116248
+  },
+  "Q62": {
+   "cold_ms": 856.686,
+   "hot_ms": 657.955,
+   "cold_cpu_seconds": 4.076,
+   "hot_cpu_seconds": 3.834,
+   "cold_gets": 567,
+   "cold_bytes": 1081375058,
+   "hot_gets": 486,
+   "hot_bytes": 1065517694
+  },
+  "Q63": {
+   "cold_ms": 1504.322,
+   "hot_ms": 1104.493,
+   "cold_cpu_seconds": 9.726,
+   "hot_cpu_seconds": 9.338,
+   "cold_gets": 1139,
+   "cold_bytes": 1617190111,
+   "hot_gets": 1058,
+   "hot_bytes": 1601332747
+  },
+  "Q64": {
+   "cold_ms": 1034.629,
+   "hot_ms": 804.854,
+   "cold_cpu_seconds": 5.239,
+   "hot_cpu_seconds": 5.082,
+   "cold_gets": 729,
+   "cold_bytes": 1211696283,
+   "hot_gets": 648,
+   "hot_bytes": 1195838919
+  },
+  "Q65": {
+   "cold_ms": 832.343,
+   "hot_ms": 615.949,
+   "cold_cpu_seconds": 3.207,
+   "hot_cpu_seconds": 3.077,
+   "cold_gets": 405,
+   "cold_bytes": 997973612,
+   "hot_gets": 324,
+   "hot_bytes": 982116248
+  },
+  "Q66": {
+   "cold_ms": 792.308,
+   "hot_ms": 513.113,
+   "cold_cpu_seconds": 4.059,
+   "hot_cpu_seconds": 3.855,
+   "cold_gets": 567,
+   "cold_bytes": 734845733,
+   "hot_gets": 486,
+   "hot_bytes": 718988369
+  },
+  "Q67": {
+   "cold_ms": 991.309,
+   "hot_ms": 795.512,
+   "cold_cpu_seconds": 5.492,
+   "hot_cpu_seconds": 5.237,
+   "cold_gets": 648,
+   "cold_bytes": 1259055566,
+   "hot_gets": 567,
+   "hot_bytes": 1243198202
+  },
+  "Q68": {
+   "cold_ms": 1154.009,
+   "hot_ms": 727.349,
+   "cold_cpu_seconds": 3.05,
+   "hot_cpu_seconds": 2.791,
+   "cold_gets": 795,
+   "cold_bytes": 1114050067,
+   "hot_gets": 714,
+   "hot_bytes": 1098192703
+  },
+  "Q69": {
+   "cold_ms": 1328.866,
+   "hot_ms": 1122.522,
+   "cold_cpu_seconds": 4.855,
+   "hot_cpu_seconds": 4.682,
+   "cold_gets": 814,
+   "cold_bytes": 1836882179,
+   "hot_gets": 733,
+   "hot_bytes": 1821023017,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 1
+  },
+  "Q70": {
+   "cold_ms": 961.743,
+   "hot_ms": 686.742,
+   "cold_cpu_seconds": 3.015,
+   "hot_cpu_seconds": 2.879,
+   "cold_gets": 408,
+   "cold_bytes": 998112070,
+   "hot_gets": 328,
+   "hot_bytes": 982300324,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 1
+  },
+  "Q71": {
+   "cold_ms": 1364.463,
+   "hot_ms": 1023.745,
+   "cold_cpu_seconds": 4.682,
+   "hot_cpu_seconds": 4.422,
+   "cold_gets": 1147,
+   "cold_bytes": 1617561812,
+   "hot_gets": 1066,
+   "hot_bytes": 1601704448,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 0
+  },
+  "Q72": {
+   "cold_ms": 896.091,
+   "hot_ms": 695.908,
+   "cold_cpu_seconds": 3.032,
+   "hot_cpu_seconds": 2.919,
+   "cold_gets": 577,
+   "cold_bytes": 1006996421,
+   "hot_gets": 496,
+   "hot_bytes": 991140746,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 1
+  },
+  "Q73": {
+   "cold_ms": 887.768,
+   "hot_ms": 744.123,
+   "cold_cpu_seconds": 2.988,
+   "hot_cpu_seconds": 2.881,
+   "cold_gets": 406,
+   "cold_bytes": 1163331843,
+   "hot_gets": 326,
+   "hot_bytes": 1147519211,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 1
+  },
+  "Q74": {
+   "cold_ms": 941.729,
+   "hot_ms": 827.748,
+   "cold_cpu_seconds": 3.606,
+   "hot_cpu_seconds": 3.489,
+   "cold_gets": 417,
+   "cold_bytes": 1291377833,
+   "hot_gets": 336,
+   "hot_bytes": 1275520469,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 0
+  },
+  "Q75": {
+   "cold_ms": 885.918,
+   "hot_ms": 635.12,
+   "cold_cpu_seconds": 2.692,
+   "hot_cpu_seconds": 2.437,
+   "cold_gets": 654,
+   "cold_bytes": 960075617,
+   "hot_gets": 573,
+   "hot_bytes": 944218253,
+   "failed": "wrong_answer",
+   "compared": 3,
+   "compared_equal": 1
+  },
+  "Q76": {
+   "cold_ms": 661.183,
+   "hot_ms": 412.137,
+   "cold_cpu_seconds": 0.829,
+   "hot_cpu_seconds": 0.682,
+   "cold_gets": 624,
+   "cold_bytes": 244627122,
+   "hot_gets": 543,
+   "hot_bytes": 228769758
+  },
+  "Q77": {
+   "cold_ms": 1000.876,
+   "hot_ms": 625.104,
+   "cold_cpu_seconds": 2.695,
+   "hot_cpu_seconds": 2.548,
+   "cold_gets": 732,
+   "cold_bytes": 967878930,
+   "hot_gets": 651,
+   "hot_bytes": 952021566
+  },
+  "Q78": {
+   "cold_ms": 465.283,
+   "hot_ms": 159.251,
+   "cold_cpu_seconds": 0.393,
+   "hot_cpu_seconds": 0.382,
+   "cold_gets": 246,
+   "cold_bytes": 129147155,
+   "hot_gets": 165,
+   "hot_bytes": 113289791
+  },
+  "Q79": {
+   "cold_ms": 1117.202,
+   "hot_ms": 831.975,
+   "cold_cpu_seconds": 2.726,
+   "hot_cpu_seconds": 2.935,
+   "cold_gets": 981,
+   "cold_bytes": 748446270,
+   "hot_gets": 900,
+   "hot_bytes": 732588906
+  },
+  "Q80": {
+   "cold_ms": 572.064,
+   "hot_ms": 398.076,
+   "cold_cpu_seconds": 0.552,
+   "hot_cpu_seconds": 0.471,
+   "cold_gets": 413,
+   "cold_bytes": 137931148,
+   "hot_gets": 332,
+   "hot_bytes": 122073784
+  },
+  "Q81": {
+   "cold_ms": 480.095,
+   "hot_ms": 347.402,
+   "cold_cpu_seconds": 0.79,
+   "hot_cpu_seconds": 0.965,
+   "cold_gets": 245,
+   "cold_bytes": 294416961,
+   "hot_gets": 164,
+   "hot_bytes": 278559597
+  },
+  "Q82": {
+   "cold_ms": 443.097,
+   "hot_ms": 360.676,
+   "cold_cpu_seconds": 1.41,
+   "hot_cpu_seconds": 1.313,
+   "cold_gets": 253,
+   "cold_bytes": 422320309,
+   "hot_gets": 172,
+   "hot_bytes": 406462945
+  },
+  "Q83": {
+   "cold_ms": 444.09,
+   "hot_ms": 370.097,
+   "cold_cpu_seconds": 0.458,
+   "hot_cpu_seconds": 0.341,
+   "cold_gets": 491,
+   "cold_bytes": 91065084,
+   "hot_gets": 410,
+   "hot_bytes": 75207720
+  }
+ }
+}

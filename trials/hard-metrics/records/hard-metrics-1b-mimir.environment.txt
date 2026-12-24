@@ -1,0 +1,31 @@
+release=Grafana Mimir 3.2.7: the open-source project's release mimir-3.2.7 (https://github.com/grafana/mimir/releases/tag/mimir-3.2.7), published 2026-11-30
+the newest release of grafana/mimir not marked a pre-release on the day of the run (mimir-3.3.0-rc.0 of 2026-12-08 is a pre-release)
+image=grafana/mimir:3.2.7 from Docker Hub, linux arm64: grafana/mimir@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6 (the digest Docker pulled, and what was run)
+image labels: org.opencontainers.image.source=https://github.com/grafana/mimir/tree/main/cmd/mimir org.opencontainers.image.revision=8ee7c078; created 2026-11-30T15:42:14Z
+the tag mimir-3.2.7 of grafana/mimir names the commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330
+mimir -version: Mimir, version 3.2.7 (branch: HEAD, revision: 8ee7c078), go version go1.26.11, platform linux/arm64
+licence=AGPL-3.0-only, read from the LICENSE of grafana/mimir at that tag (sha256 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0) and its LICENSING.md. The image holds no licence file of Mimir's own: the licence texts in it are its base system's common ones (usr/share/common-licenses, the AGPL-3.0's among them).
+usage_stats.enabled false
+Docker version 25.0.14, build 0bab007 (Amazon Linux's package), its data on the NVMe disk
+--- the server
+engines/mimir/run.sh: docker run -d --network host --user <uid>:<gid> --ulimit nofile=65536:65536 -w /mimir -v <a directory on the NVMe disk>:/mimir -v engines/mimir/mimir.yaml:/etc/mimir/mimir.yaml:ro <image> -config.file=/etc/mimir/mimir.yaml -config.expand-env=true
+MM_BACKEND=s3 MM_S3_BUCKET=<bucket> MM_S3_REGION=us-west-2 MM_PREFIX=<a prefix of this load's own, letters and digits>; S3 credentials: the machine's instance profile, none in the configuration
+one process, every component in it; what /config?mode=diff says is not the default is the record's setup.settings_not_default
+--- the load
+engines/mimir/load.sh <the 1b corpus's requests in one file> <its manifest> <run directory>
+send.py --connections 16 to http://127.0.0.1:9009/otlp/v1/metrics (content-type application/x-protobuf, content-encoding zstd); usage.py and watch.py beside it
+then POST /ingester/flush?wait=true, the wait until every block was uploaded, count.py until every point was counted from the blocks, rest.py until the compactor had a run with nothing to do
+--- the reader for the questions
+the same process: POST /prometheus/api/v1/query and /prometheus/api/v1/query_range on 127.0.0.1:9009, form-encoded, one request a question
+before each question: engines/mimir/stop.sh (docker stop -t 600, the host's page cache dropped), then engines/mimir/start.sh (docker start); ready when GET /ready answers 200
+Mimir's API does not say what a request read from S3, so the record gives no GETs or bytes for a request; Mimir's own counters of each process of the rounds were saved before its stop, and a question's `six_requests_of_a_round` is from them
+--- host
+machine=m9gd.4xlarge region=us-west-2 kernel=6.18.65-135.195.amzn2023.aarch64 PRETTY_NAME="Amazon Linux 2023.12.20261218" cpus=16 memory_kb=64614020
+the blocks in S3 in the same region; Mimir's directory, the corpus's requests and Docker's data on the machine's own NVMe disk
+--- the corpus and the asker
+gen.py sha256 49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f
+questions.py as it asked: sha256 23e0eaaf866718a39856230f5cc23198256afb4d7867440e1b94c941744ec98a
+engines/mimir: mimir.yaml 4f6656a5c5cfb74e09437f7e30dc4dc0aa49666a53733946db041baf14f9c22d, run.sh 872a8cbdc1000a66fa1087fe0be52932a0f5b930a0c8056e0bd0dcab63e21a6b, load.sh 332e122c9a54679f1a4481348b2e830d9ecf982eaede69bfda2039c945ce2e91, send.py 87eb818a73bc278dc82286a79c23bf9ac206680ac78460ef783569d951f97672, watch.py 6a5271a12b895cbe17f87d3e7cb5d12121b4bde1c20c9d42b5e427c0334611cc, rest.py 07ffea344abb17078b09f39198e2f53585dae59b5ccf189b5d072a11c84e4d42, count.py fa7f650347c521f9db139f9e35836211f4b66959c09c79d4b81fd80feb07a8c4, mimir_promql.py aa9dd82f429e9a350f45084583d9af2bba37392f0b55b302f9f053f722299ce7, stop.sh d54792231d227954fb15ef24e8554d15638fb5c524415c1bbfc1a75bafc7f6ef, start.sh 38d8c8f95e7242b3a3c5b5747a794573e59c11b6f4c12d93a8dd400ba17a8887; engines/usage.py 8b3d956307734b768b1b252ffb3f2348bf7a4c809a15eb0f2db3f7a796a1739f
+Python 3.12.16 duckdb==1.5.5 numpy==2.5.5 opentelemetry-proto==1.46.2 protobuf==7.37.0 pyarrow==25.0.1 zstandard==0.26.0 (the asker's and the count's Python, with the test's requirements.txt)
+the sender and the watchers ran under the system's Python 3.9.25 with the standard library alone
+manifest sha256 d587636832b249ca622602d0507fa5383c55a7251b16543759797222dec5ef9d

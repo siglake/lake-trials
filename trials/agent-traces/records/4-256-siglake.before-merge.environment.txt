@@ -1,0 +1,13 @@
+AWS_REGION=us-west-2
+MACHINE=m9gd.4xlarge: 16 vCPU, 62 GiB, one NVMe disk
+KERNEL=6.18.65-133.195.amzn2023.aarch64
+SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.0/siglake-1.0.0-linux-arm64.tar.gz
+SIGLAKE_RELEASE_SHA256=b0eeecc4619c2b9ada598bdb8dd331f1c8fa725124fa3c3803066deada6e0ed8
+SIGLAKE=/data/tr2/release/siglake: siglake 1.0.0 (94a68304130f)
+SIGLAKE_QUERY=/data/tr2/release/siglake-query: siglake-query 1.0.0 (94a68304130f)
+TABLE=s3://<bucket>/runs/tr2-4-256/traces
+SERVER=siglake serve --shape traces --sink s3://<bucket>/runs/tr2-4-256/traces --wal-dir /data/tr2/4-256/run/wal --scratch-dir /data/tr2/4-256/run/scratch --stats-log /data/tr2/4-256/run/tr2-4-256.stats.jsonl
+SENDER=siglake loadgen --shape traces --payloads /data/tr2/4-256/requests.payload --connections 16 --wait-committed --wait-merged
+READER=siglake-query serve --traces-table traces=s3://<bucket>/runs/tr2-4-256/traces --listen 127.0.0.1:7280
+REQUESTS_SHA256=f3f77a0b9ff0e92ef5855869133139ab6b9348dcb62208dcb5ebab3128750a8b
+PYTHON=3.9.25 pyarrow 21.0.0 duckdb 1.4.5 zstandard 0.25.0 protobuf 6.33.6

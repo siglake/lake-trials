@@ -1,0 +1,37 @@
+release=ClickHouse 26.11.24.18: the official image clickhouse/clickhouse-server:26.11.24.18, linux arm64
+image=clickhouse/clickhouse-server@sha256:ed6637bcf984284c9f19dd9ca90e4414934eac7fa7ff0549f324603bcb2d1e19 (the digest Docker pulled, and what was run)
+the newest stable release of ClickHouse/ClickHouse on the day of the run was v26.11.24.18-stable, published 2026-12-18
+clickhouse-server --version: ClickHouse server version 26.11.24.18 (official build).
+licence=Apache License 2.0, read from the LICENSE of ClickHouse/ClickHouse at that tag (sha256 af5d33e7f3dbbd25e889d8bdc61c83562c257d20c22386bb04106cd22937341a); the image has no licence file in it
+Docker version 25.0.14, build 0bab007 (Amazon Linux's package), its data on the NVMe disk. Docker because the hard log test ran ClickHouse so on these machines.
+--- the collector, a process on the machine itself
+OpenTelemetry Collector contrib v0.167.0: otelcol-contrib_0.167.0_linux_arm64.tar.gz of its GitHub release, the newest on the day of the run
+tarball_sha256=2d5c09d39b8bfb3d5d86c6d5646388ffbd59c08262129e1efa0e24a969ee14ad (checked against the release's .sha256); the program in it: sha256 4534adbf7807137c562b7aae66ea453aae2a5b9149d9ba67bc2d860fbc3cca40
+otelcol-contrib --version: otelcol-contrib version 0.167.0
+licence=Apache License 2.0, read from the LICENSE of open-telemetry/opentelemetry-collector-contrib at v0.167.0 (sha256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4); the tarball has no licence file in it
+otelcol-contrib --config collector.yaml (engines/clickhouse/collector.yaml)
+the exporter as configured: endpoint tcp://127.0.0.1:9000?dial_timeout=10s, compress lz4, async_insert true, create_schema false, timeout 5s, sending_queue (queue_size 1000, block_on_overflow true, batch min_size 10000, flush_timeout 5s), retry_on_failure (5s, 30s, 300s); the exporter's own values for everything else
+--- the sender, on the same machine
+siglake loadgen of Siglake 1.0.0: siglake-1.0.0-linux-arm64.tar.gz of GitHub release v1.0.0, sha256 b0eeecc4619c2b9ada598bdb8dd331f1c8fa725124fa3c3803066deada6e0ed8; siglake --version: siglake 1.0.0 (94a68304130f)
+siglake loadgen --target 127.0.0.1:4318 --shape metrics --payloads <the corpus's requests in one file> --connections 16 --request-timeout-secs 0
+the one file of requests: 34,604,273,921 bytes, sha256 ce6e0a52fdf63a158ae6cf96b4867d2517df06f60aa186f159bdc7668f609f83, put together by gen.py payload from the corpus's 338 request files as kept in object storage, each of which equals the manifest's SHA-256
+--- the server
+docker run -d --name hm-clickhouse --network host --user <uid>:<gid> -e CLICKHOUSE_RUN_AS_ROOT=0 -e CLICKHOUSE_SKIP_USER_SETUP=1 --ulimit nofile=262144:262144 -v <dir>/data:/var/lib/clickhouse -v <dir>/logs:/var/log/clickhouse-server -v storage_s3.xml:/etc/clickhouse-server/config.d/storage_s3.xml:ro -e CH_S3_ENDPOINT=<the bucket's address and the run's prefix> -e CH_S3_REGION=us-west-2 <image>
+the disk the tables are on, as ClickHouse says of it: type ObjectStorage, object storage S3, metadata Local, cache path "" (none). Credentials: the machine's instance profile.
+the tables: python3 tables.py, the exporter's DDL at v0.167.0 with storage_policy = 's3_main' added
+settings ClickHouse says were changed from its own for a session: default_format; of the server: async_load_databases, concurrent_threads_scheduler, concurrent_threads_soft_limit_num, concurrent_threads_soft_limit_ratio_to_cores, config-file, default_database, dictionaries_lazy_load, distributed_ddl.path, distributed_ddl.replicas_path, filesystem_isolation, format_schema_path, google_protos_path, interserver_http_port, keep_alive_timeout, listen_try, logger.count, logger.errorlog, logger.level, logger.log, logger.size, max_concurrent_queries, max_server_memory_usage, max_server_memory_usage_to_ram_ratio, max_thread_pool_size, mlock_executable, mlock_executable_min_total_memory_amount_bytes, openSSL.client.cacheSessions, openSSL.client.disableProtocols, openSSL.client.invalidCertificateHandler.name, openSSL.client.loadDefaultCAFile, openSSL.client.preferServerCiphers, openSSL.server.cacheSessions, openSSL.server.disableProtocols, openSSL.server.invalidCertificateHandler.name, openSSL.server.loadDefaultCAFile, openSSL.server.preferServerCiphers, openSSL.server.verificationMode, path, query_condition_cache_size, remap_executable, seccomp, tmp_path, total_memory_profiler_step, total_memory_tracker_sample_probability, uncompressed_cache_size, user_files_path, validate_tcp_client_information, wait_dictionaries_load_at_startup
+what it says of some of them: max_threads=auto(16) max_memory_usage=0 use_query_cache=0 use_query_condition_cache=1 max_bytes_ratio_before_external_group_by=0.5 async_insert=1 wait_for_async_insert=1 async_insert_max_data_size=10485760 async_insert_busy_timeout_max_ms=200
+of the server: max_server_memory_usage=55399991385 mark_cache_size=5368709120 uncompressed_cache_size=8589934592 index_mark_cache_size=5368709120 page_cache_max_size=0 background_pool_size=16
+--- the questions
+POST to http://127.0.0.1:8123/ with default_format=JSON, output_format_json_quote_64bit_integers=0, use_query_cache=0, use_query_condition_cache=0 and a query_id
+before each question: engines/clickhouse/stop.sh (docker stop -t 120, the host's page cache dropped), then engines/clickhouse/start.sh (docker start); ready when it answers /ping and SELECT 1
+GETs and bytes of a request: ProfileEvents S3GetObject and ReadBufferFromS3Bytes of its row in system.query_log, read after SYSTEM FLUSH LOGS query_log, outside the request's time
+--- host
+machine=m9gd.4xlarge region=us-west-2 kernel=6.18.65-135.195.amzn2023.aarch64 PRETTY_NAME="Amazon Linux 2023.12.20261218" cpus=16 memory_kb=64614020
+the tables' parts in S3 in the same region; the names of their files, ClickHouse's logs, the corpus's requests and Docker's data on the machine's own NVMe disk
+--- the corpus and the asker
+gen.py sha256 49b97b26f7f184d1be1a46d861e89be6f5d4fc28bbb3129de7ff834710f61c8f
+questions.py as it asked: sha256 f9622f196d7337e82b17202ad8449c486d7ca446d9a6a2e95cdeaa86f326216d (the file in this tree but for the --setup option of its record command, which asks nothing; what is asked and how it is judged are the same)
+engines/clickhouse: collector.yaml 47c4f936339c6d412188d52e2052fec921df5a79addeb6eb4b1c6493218ad4a0, load.sh 49c1d84068186a8c7fd1a7f4c2eb3f2d6f0ec2ab23c122b8c9911e43e74883f3, storage_s3.xml 7d4ca10281a8028f8236f9062352a15b720d230409e9db27c9fd8355a52fb767, tables.py 9436db04b8c55d27ad66637564478378e1be14e1de4ff792160e3f6ae8ed89a1, watch.py 23d125e3675bd480f7b57e5c7129007bbb08006d0712ccf6b77d59d493901f58, stop.sh 76c6943f03f6ec5f09b5bd4d8fee114023d19cb9c255f9610ff4fbdfda5274b1, start.sh cfda8758c34fd1c337433221d3326478d4c4c4d04fe5ec02cdc91f3ea264f724; engines/usage.py 8b3d956307734b768b1b252ffb3f2348bf7a4c809a15eb0f2db3f7a796a1739f
+Python 3.12.16 duckdb==1.5.5 numpy==2.5.5 opentelemetry-proto==1.46.2 protobuf==7.37.0 pyarrow==25.0.1 zstandard==0.26.0 (the asker's libraries, the test's requirements.txt)
+manifest sha256 d587636832b249ca622602d0507fa5383c55a7251b16543759797222dec5ef9d

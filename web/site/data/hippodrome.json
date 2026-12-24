@@ -1,0 +1,5385 @@
+{
+ "schema": 1,
+ "id": "hippodrome",
+ "key": "1",
+ "name": "Hippodrome",
+ "signal": "logs",
+ "unit": {
+  "one": "row",
+  "many": "rows"
+ },
+ "summary": "Datadog's public Hippodrome workload: 57 queries over one billion OpenTelemetry log rows.",
+ "about": [
+  "Hippodrome is a published benchmark of log search on object storage. Its queries and its harness are SearchBench, made by SereneDB (Copyright 2026 SereneDB GmbH, Apache-2.0), and its corpus is that of ClickHouse's TextBench. Datadog, its publisher, loaded one billion OpenTelemetry log rows into several engines and compares them over the 57 queries that four of them all answered within 60 seconds: counts, group-bys and time-window fetches.",
+  "Siglake was loaded with the same rows and asked the same queries by the same rule, but for the rounds: it was asked in six, where the publisher's engines were in three and DuckDB in one. The figures of Datadog BYOC, ClickHouse, OpenSearch and DuckDB here are the publisher's own, read from its public files. Three of them, ClickHouse, OpenSearch and DuckDB, were also run with this repository's harness; those rounds are in trials/records and are not shown here. Quickwit's figures are not the publisher's: its open-source release was run with this repository's harness, by the same rule, and its row says so. It gave wrong answers to seven of the queries, Q69 to Q75, so its means are over the other 50 and it has no place by them; its row's notes say what was wrong. The publisher ran Loki on this workload too, more than once, and it is not shown here either. With the 60 seconds a query that the others had, 50 of the 56 queries it was asked timed out. The run the publisher's results show, of 19 November 2026 on S3, was given 600 seconds a query and is for that reason left out of its mean."
+ ],
+ "corpus": {
+  "recipe": [
+   {
+    "label": "The publisher's benchmark",
+    "href": "https://hippodrome.datadoghq.com/"
+   },
+   {
+    "label": "SearchBench, by SereneDB",
+    "href": "https://github.com/serenedb/searchbench"
+   },
+   {
+    "label": "TextBench, by ClickHouse",
+    "href": "https://github.com/ClickHouse/TextBench"
+   }
+  ]
+ },
+ "method": [
+  "Siglake's figures are of its release, run with the programs the release page holds. One machine did all the work and wrote its table to S3 in the same region: a load generator on it sent the rows as OTLP over HTTP, and the server synced each request to its write-ahead log before replying. One setting of its server was not the default: --index was given the default list without the values of the resource's and the scope's attributes (resource-attributes). No question of this test asks for a value among them; the service and the scope's name, which some ask for, are columns of their own and in the index. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. The queries were then asked of the table the server left, of a reader just started with the page cache dropped. A request had 120 seconds where the published engines' had 60; the longest took 0.36 seconds, so no answer turned on it. Every request behind its query figures is a line of trials/records/hippodrome-1b-siglake.samples.jsonl.gz in this site's repository.",
+  "Datadog BYOC, ClickHouse, OpenSearch and DuckDB stand here with the measurements their publisher released, each with the address of the file it was read from. Each was loaded the way the publisher's adapter for it loads it: a client sent the documents to Datadog BYOC and to OpenSearch, and ClickHouse and DuckDB read the Parquet file themselves. Each row says when its load is taken to have ended. The published load files record 180 s of settle check inside the load time of Datadog BYOC and ClickHouse (phases.check). It is taken out here, so that the time ends at the last merge, as Siglake's does: 2,183.7 and 1,108.4 seconds. The publisher's table gives 2,364 s and 1,288 s with it. Siglake's time ends when its table was at rest: its server's own wait before it merges what a quiet table has left is in it, and the 15 seconds for which the run then watched that nothing more was merged are not. The publisher calls the warm figure hot.",
+  "The measurements cover a single query client. Concurrent queries and relevance ranking are separate workloads."
+ ],
+ "pending": null,
+ "published": {
+  "publisher": "Datadog Hippodrome",
+  "benchmark_url": "https://hippodrome.datadoghq.com/",
+  "dataset": "otel_logs_1b",
+  "rows": 1000000000,
+  "uncompressed_bytes": 285039519270,
+  "hardware": "m8gd.4xlarge",
+  "region": "us-east-1",
+  "storage": "S3 Standard",
+  "data_revision": "1c980fe76da93132c3010d974e5746df7d276b10",
+  "definitions": {
+   "cold_ms": "Geometric mean of 57 cold client round-trip latencies in milliseconds. Each engine was restarted and the OS page cache dropped before the first try.",
+   "hot_ms": "Geometric mean of 57 hot latencies. For each query take the faster of tries two and three after independently taking each try's median across rounds. DuckDB has one round.",
+   "object_counters": "Totals sum one measurement for each of the 57 queries. Cold takes try one, hot takes try two. Per-engine counter sources and round selection are recorded with each entry.",
+   "throughput": "Input rows per second of the load time above, so to a different end for each engine: the last merge, the mounted snapshot or the sorted file. load_mbps is decimal MB of uncompressed input over the same seconds.",
+   "live_bytes": "Stored index and data bytes reported by the engine after loading. live_objects and live_files count published stored files. layout_units records each engine's native layout unit.",
+   "load_wall": "The load time: seconds from the start of the published load until, for Datadog BYOC and ClickHouse, the last merge had ended; for OpenSearch, the snapshot of its merged shards on S3 was mounted and counted; for DuckDB, which has no merges, its one sorted Parquet file was on S3. The load files of Datadog BYOC and ClickHouse record 180 s of settle check inside their load time (phases.check). It is taken out here, and load_wall_recorded is the time with it."
+  }
+ },
+ "sizes": [
+  {
+   "id": "1b",
+   "key": "1",
+   "label": "1 billion rows",
+   "short": "1B",
+   "facts": [],
+   "units": 1000000000,
+   "otlp_bytes_per_unit": 429.7,
+   "records": [
+    {
+     "engine": "siglake",
+     "name": "Siglake",
+     "version": "1.0.1",
+     "date": "2026-12-20",
+     "origin": {
+      "kind": "own"
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "description": "16 Graviton4 vCPU, 64 GiB, local NVMe",
+      "region": "us-west-2"
+     },
+     "load": {
+      "per_s": 4693391,
+      "mib_per_s": 1923,
+      "ack_per_s": 5725265,
+      "ack_mib_per_s": 2346,
+      "seconds": 213.066,
+      "engine_cpu_seconds": 2732,
+      "until": "its table was at rest, after its last merge"
+     },
+     "stored": {
+      "bytes": 29800000000,
+      "per_unit": 29.8,
+      "data_per_unit": 25.1,
+      "index_per_unit": 4.8,
+      "objects": {
+       "kind": "files",
+       "count": 98
+      }
+     },
+     "counted": 1000000000,
+     "sets": {
+      "queries": {
+       "warm_from_local_disk": false,
+       "rounds": 6,
+       "latency": {
+        "asked": 57,
+        "of": 57,
+        "cold_ms": 137.7,
+        "warm_ms": 67.5,
+        "cached_ms": 20.8
+       },
+       "checked": {
+        "right": 57,
+        "of": 57
+       },
+       "reads": {
+        "cold_gets": 22657,
+        "cold_bytes": 1399200000,
+        "warm_gets": 18421,
+        "warm_bytes": 362400000,
+        "questions": 57
+       },
+       "questions": {
+        "Q01": {
+         "status": "right",
+         "cold_ms": 88.3,
+         "warm_ms": 1.4,
+         "cached_ms": 1.4,
+         "cold_gets": 137,
+         "cold_bytes": 24000000,
+         "warm_gets": 0,
+         "warm_bytes": 0
+        },
+        "Q02": {
+         "status": "right",
+         "cold_ms": 89.8,
+         "warm_ms": 1.5,
+         "cached_ms": 1.4,
+         "cold_gets": 102,
+         "cold_bytes": 24000000,
+         "warm_gets": 0,
+         "warm_bytes": 0
+        },
+        "Q03": {
+         "status": "right",
+         "cold_ms": 175.9,
+         "warm_ms": 72.7,
+         "cached_ms": 31.0,
+         "cold_gets": 372,
+         "cold_bytes": 24300000,
+         "warm_gets": 196,
+         "warm_bytes": 300000
+        },
+        "Q04": {
+         "status": "right",
+         "cold_ms": 139.9,
+         "warm_ms": 84.9,
+         "cached_ms": 49.1,
+         "cold_gets": 309,
+         "cold_bytes": 25900000,
+         "warm_gets": 207,
+         "warm_bytes": 2000000
+        },
+        "Q05": {
+         "status": "right",
+         "cold_ms": 150.2,
+         "warm_ms": 85.3,
+         "cached_ms": 44.4,
+         "cold_gets": 484,
+         "cold_bytes": 32600000,
+         "warm_gets": 406,
+         "warm_bytes": 8600000
+        },
+        "Q06": {
+         "status": "right",
+         "cold_ms": 118.2,
+         "warm_ms": 72.9,
+         "cached_ms": 35.8,
+         "cold_gets": 201,
+         "cold_bytes": 25500000,
+         "warm_gets": 109,
+         "warm_bytes": 1600000
+        },
+        "Q07": {
+         "status": "right",
+         "cold_ms": 144.6,
+         "warm_ms": 71.8,
+         "cached_ms": 24.5,
+         "cold_gets": 370,
+         "cold_bytes": 25800000,
+         "warm_gets": 278,
+         "warm_bytes": 1800000
+        },
+        "Q08": {
+         "status": "right",
+         "cold_ms": 165.4,
+         "warm_ms": 74.9,
+         "cached_ms": 25.1,
+         "cold_gets": 741,
+         "cold_bytes": 33200000,
+         "warm_gets": 570,
+         "warm_bytes": 9200000
+        },
+        "Q09": {
+         "status": "right",
+         "cold_ms": 149.3,
+         "warm_ms": 82.6,
+         "cached_ms": 60.0,
+         "cold_gets": 299,
+         "cold_bytes": 27300000,
+         "warm_gets": 197,
+         "warm_bytes": 3400000
+        },
+        "Q10": {
+         "status": "right",
+         "cold_ms": 122.5,
+         "warm_ms": 66.4,
+         "cached_ms": 41.7,
+         "cold_gets": 295,
+         "cold_bytes": 28300000,
+         "warm_gets": 206,
+         "warm_bytes": 4400000
+        },
+        "Q11": {
+         "status": "right",
+         "cold_ms": 178.8,
+         "warm_ms": 126.4,
+         "cached_ms": 96.5,
+         "cold_gets": 710,
+         "cold_bytes": 30700000,
+         "warm_gets": 604,
+         "warm_bytes": 6800000
+        },
+        "Q12": {
+         "status": "right",
+         "cold_ms": 164.5,
+         "warm_ms": 86.7,
+         "cached_ms": 41.5,
+         "cold_gets": 1204,
+         "cold_bytes": 41200000,
+         "warm_gets": 1130,
+         "warm_bytes": 17200000
+        },
+        "Q14": {
+         "status": "right",
+         "cold_ms": 203.4,
+         "warm_ms": 137.1,
+         "cached_ms": 108.8,
+         "cold_gets": 832,
+         "cold_bytes": 30800000,
+         "warm_gets": 704,
+         "warm_bytes": 6900000
+        },
+        "Q15": {
+         "status": "right",
+         "cold_ms": 219.7,
+         "warm_ms": 135.7,
+         "cached_ms": 107.8,
+         "cold_gets": 810,
+         "cold_bytes": 30800000,
+         "warm_gets": 708,
+         "warm_bytes": 6900000
+        },
+        "Q16": {
+         "status": "right",
+         "cold_ms": 133.7,
+         "warm_ms": 73.5,
+         "cached_ms": 21.7,
+         "cold_gets": 339,
+         "cold_bytes": 25700000,
+         "warm_gets": 199,
+         "warm_bytes": 1700000
+        },
+        "Q17": {
+         "status": "right",
+         "cold_ms": 133.7,
+         "warm_ms": 68.1,
+         "cached_ms": 20.3,
+         "cold_gets": 302,
+         "cold_bytes": 28600000,
+         "warm_gets": 206,
+         "warm_bytes": 4700000
+        },
+        "Q18": {
+         "status": "right",
+         "cold_ms": 133.9,
+         "warm_ms": 71.5,
+         "cached_ms": 16.3,
+         "cold_gets": 297,
+         "cold_bytes": 27700000,
+         "warm_gets": 207,
+         "warm_bytes": 3700000
+        },
+        "Q19": {
+         "status": "right",
+         "cold_ms": 130.3,
+         "warm_ms": 69.4,
+         "cached_ms": 21.8,
+         "cold_gets": 559,
+         "cold_bytes": 30300000,
+         "warm_gets": 428,
+         "warm_bytes": 6400000
+        },
+        "Q20": {
+         "status": "right",
+         "cold_ms": 109.6,
+         "warm_ms": 57.9,
+         "cached_ms": 16.2,
+         "cold_gets": 312,
+         "cold_bytes": 27700000,
+         "warm_gets": 197,
+         "warm_bytes": 3700000
+        },
+        "Q21": {
+         "status": "right",
+         "cold_ms": 124.3,
+         "warm_ms": 70.3,
+         "cached_ms": 21.9,
+         "cold_gets": 294,
+         "cold_bytes": 25700000,
+         "warm_gets": 207,
+         "warm_bytes": 1700000
+        },
+        "Q25": {
+         "status": "right",
+         "cold_ms": 121.7,
+         "warm_ms": 76.3,
+         "cached_ms": 16.2,
+         "cold_gets": 296,
+         "cold_bytes": 27700000,
+         "warm_gets": 206,
+         "warm_bytes": 3700000
+        },
+        "Q26": {
+         "status": "right",
+         "cold_ms": 220.3,
+         "warm_ms": 150.6,
+         "cached_ms": 41.6,
+         "cold_gets": 2731,
+         "cold_bytes": 76700000,
+         "warm_gets": 2591,
+         "warm_bytes": 52700000
+        },
+        "Q27": {
+         "status": "right",
+         "cold_ms": 241.7,
+         "warm_ms": 170.9,
+         "cached_ms": 40.5,
+         "cold_gets": 3658,
+         "cold_bytes": 83200000,
+         "warm_gets": 3640,
+         "warm_bytes": 59200000
+        },
+        "Q28": {
+         "status": "right",
+         "cold_ms": 150.8,
+         "warm_ms": 77.7,
+         "cached_ms": 33.4,
+         "cold_gets": 311,
+         "cold_bytes": 24200000,
+         "warm_gets": 220,
+         "warm_bytes": 200000
+        },
+        "Q29": {
+         "status": "right",
+         "cold_ms": 149.8,
+         "warm_ms": 85.0,
+         "cached_ms": 46.3,
+         "cold_gets": 302,
+         "cold_bytes": 25600000,
+         "warm_gets": 198,
+         "warm_bytes": 1700000
+        },
+        "Q30": {
+         "status": "right",
+         "cold_ms": 82.1,
+         "warm_ms": 1.6,
+         "cached_ms": 1.6,
+         "cold_gets": 100,
+         "cold_bytes": 24000000,
+         "warm_gets": 0,
+         "warm_bytes": 0
+        },
+        "Q31": {
+         "status": "right",
+         "cold_ms": 135.0,
+         "warm_ms": 67.1,
+         "cached_ms": 27.8,
+         "cold_gets": 295,
+         "cold_bytes": 24200000,
+         "warm_gets": 208,
+         "warm_bytes": 200000
+        },
+        "Q32": {
+         "status": "right",
+         "cold_ms": 139.1,
+         "warm_ms": 71.1,
+         "cached_ms": 25.2,
+         "cold_gets": 671,
+         "cold_bytes": 33200000,
+         "warm_gets": 591,
+         "warm_bytes": 9200000
+        },
+        "Q54": {
+         "status": "right",
+         "cold_ms": 131.8,
+         "warm_ms": 73.8,
+         "cached_ms": 48.2,
+         "cold_gets": 300,
+         "cold_bytes": 26200000,
+         "warm_gets": 204,
+         "warm_bytes": 2300000
+        },
+        "Q55": {
+         "status": "right",
+         "cold_ms": 113.7,
+         "warm_ms": 63.3,
+         "cached_ms": 34.0,
+         "cold_gets": 295,
+         "cold_bytes": 24800000,
+         "warm_gets": 207,
+         "warm_bytes": 800000
+        },
+        "Q56": {
+         "status": "right",
+         "cold_ms": 146.2,
+         "warm_ms": 82.1,
+         "cached_ms": 43.0,
+         "cold_gets": 397,
+         "cold_bytes": 25000000,
+         "warm_gets": 299,
+         "warm_bytes": 1000000
+        },
+        "Q57": {
+         "status": "right",
+         "cold_ms": 132.1,
+         "warm_ms": 76.2,
+         "cached_ms": 47.8,
+         "cold_gets": 294,
+         "cold_bytes": 26100000,
+         "warm_gets": 199,
+         "warm_bytes": 2100000
+        },
+        "Q58": {
+         "status": "right",
+         "cold_ms": 125.5,
+         "warm_ms": 72.6,
+         "cached_ms": 34.6,
+         "cold_gets": 395,
+         "cold_bytes": 26300000,
+         "warm_gets": 313,
+         "warm_bytes": 2300000
+        },
+        "Q60": {
+         "status": "right",
+         "cold_ms": 122.2,
+         "warm_ms": 72.9,
+         "cached_ms": 47.5,
+         "cold_gets": 294,
+         "cold_bytes": 26100000,
+         "warm_gets": 214,
+         "warm_bytes": 2100000
+        },
+        "Q61": {
+         "status": "right",
+         "cold_ms": 106.2,
+         "warm_ms": 59.7,
+         "cached_ms": 20.6,
+         "cold_gets": 296,
+         "cold_bytes": 24400000,
+         "warm_gets": 205,
+         "warm_bytes": 400000
+        },
+        "Q62": {
+         "status": "right",
+         "cold_ms": 130.2,
+         "warm_ms": 68.4,
+         "cached_ms": 27.2,
+         "cold_gets": 398,
+         "cold_bytes": 24600000,
+         "warm_gets": 304,
+         "warm_bytes": 600000
+        },
+        "Q63": {
+         "status": "right",
+         "cold_ms": 185.7,
+         "warm_ms": 128.4,
+         "cached_ms": 93.3,
+         "cold_gets": 806,
+         "cold_bytes": 31100000,
+         "warm_gets": 712,
+         "warm_bytes": 7100000
+        },
+        "Q64": {
+         "status": "right",
+         "cold_ms": 129.2,
+         "warm_ms": 67.4,
+         "cached_ms": 41.9,
+         "cold_gets": 395,
+         "cold_bytes": 26000000,
+         "warm_gets": 342,
+         "warm_bytes": 2000000
+        },
+        "Q65": {
+         "status": "right",
+         "cold_ms": 121.1,
+         "warm_ms": 60.1,
+         "cached_ms": 20.5,
+         "cold_gets": 298,
+         "cold_bytes": 24400000,
+         "warm_gets": 211,
+         "warm_bytes": 400000
+        },
+        "Q66": {
+         "status": "right",
+         "cold_ms": 126.1,
+         "warm_ms": 64.8,
+         "cached_ms": 40.5,
+         "cold_gets": 301,
+         "cold_bytes": 25500000,
+         "warm_gets": 202,
+         "warm_bytes": 1600000
+        },
+        "Q67": {
+         "status": "right",
+         "cold_ms": 193.2,
+         "warm_ms": 127.6,
+         "cached_ms": 104.5,
+         "cold_gets": 320,
+         "cold_bytes": 27700000,
+         "warm_gets": 201,
+         "warm_bytes": 3700000
+        },
+        "Q68": {
+         "status": "right",
+         "cold_ms": 164.1,
+         "warm_ms": 110.8,
+         "cached_ms": 8.7,
+         "cold_gets": 61,
+         "cold_bytes": 10700000,
+         "warm_gets": 38,
+         "warm_bytes": 7100000
+        },
+        "Q69": {
+         "status": "right",
+         "cold_ms": 176.9,
+         "warm_ms": 128.5,
+         "cached_ms": 20.5,
+         "cold_gets": 45,
+         "cold_bytes": 23100000,
+         "warm_gets": 38,
+         "warm_bytes": 21800000
+        },
+        "Q70": {
+         "status": "right",
+         "cold_ms": 163.0,
+         "warm_ms": 120.4,
+         "cached_ms": 14.4,
+         "cold_gets": 38,
+         "cold_bytes": 25300000,
+         "warm_gets": 30,
+         "warm_bytes": 21800000
+        },
+        "Q71": {
+         "status": "right",
+         "cold_ms": 176.9,
+         "warm_ms": 141.2,
+         "cached_ms": 21.3,
+         "cold_gets": 58,
+         "cold_bytes": 17400000,
+         "warm_gets": 52,
+         "warm_bytes": 13900000
+        },
+        "Q72": {
+         "status": "right",
+         "cold_ms": 143.7,
+         "warm_ms": 105.6,
+         "cached_ms": 7.8,
+         "cold_gets": 47,
+         "cold_bytes": 10200000,
+         "warm_gets": 39,
+         "warm_bytes": 6700000
+        },
+        "Q73": {
+         "status": "right",
+         "cold_ms": 159.4,
+         "warm_ms": 108.3,
+         "cached_ms": 10.9,
+         "cold_gets": 36,
+         "cold_bytes": 10200000,
+         "warm_gets": 31,
+         "warm_bytes": 7000000
+        },
+        "Q74": {
+         "status": "right",
+         "cold_ms": 156.6,
+         "warm_ms": 110.7,
+         "cached_ms": 10.5,
+         "cold_gets": 42,
+         "cold_bytes": 19200000,
+         "warm_gets": 35,
+         "warm_bytes": 15500000
+        },
+        "Q75": {
+         "status": "right",
+         "cold_ms": 171.1,
+         "warm_ms": 118.2,
+         "cached_ms": 12.9,
+         "cold_gets": 42,
+         "cold_bytes": 22200000,
+         "warm_gets": 34,
+         "warm_bytes": 18700000
+        },
+        "Q76": {
+         "status": "right",
+         "cold_ms": 134.4,
+         "warm_ms": 69.7,
+         "cached_ms": 7.0,
+         "cold_gets": 26,
+         "cold_bytes": 4600000,
+         "warm_gets": 14,
+         "warm_bytes": 1100000
+        },
+        "Q77": {
+         "status": "right",
+         "cold_ms": 119.3,
+         "warm_ms": 76.2,
+         "cached_ms": 13.0,
+         "cold_gets": 22,
+         "cold_bytes": 4700000,
+         "warm_gets": 14,
+         "warm_bytes": 1200000
+        },
+        "Q78": {
+         "status": "right",
+         "cold_ms": 106.5,
+         "warm_ms": 67.6,
+         "cached_ms": 5.9,
+         "cold_gets": 14,
+         "cold_bytes": 4800000,
+         "warm_gets": 6,
+         "warm_bytes": 1300000
+        },
+        "Q79": {
+         "status": "right",
+         "cold_ms": 123.1,
+         "warm_ms": 77.8,
+         "cached_ms": 16.8,
+         "cold_gets": 35,
+         "cold_bytes": 3900000,
+         "warm_gets": 27,
+         "warm_bytes": 300000
+        },
+        "Q80": {
+         "status": "right",
+         "cold_ms": 101.8,
+         "warm_ms": 62.7,
+         "cached_ms": 4.7,
+         "cold_gets": 19,
+         "cold_bytes": 3700000,
+         "warm_gets": 11,
+         "warm_bytes": 200000
+        },
+        "Q81": {
+         "status": "right",
+         "cold_ms": 93.4,
+         "warm_ms": 55.5,
+         "cached_ms": 3.0,
+         "cold_gets": 14,
+         "cold_bytes": 3700000,
+         "warm_gets": 6,
+         "warm_bytes": 100000
+        },
+        "Q82": {
+         "status": "right",
+         "cold_ms": 100.2,
+         "warm_ms": 67.6,
+         "cached_ms": 3.7,
+         "cold_gets": 18,
+         "cold_bytes": 4700000,
+         "warm_gets": 10,
+         "warm_bytes": 1200000
+        },
+        "Q83": {
+         "status": "right",
+         "cold_ms": 96.4,
+         "warm_ms": 58.4,
+         "cached_ms": 4.3,
+         "cold_gets": 18,
+         "cold_bytes": 3700000,
+         "warm_gets": 10,
+         "warm_bytes": 200000
+        }
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 142.198,
+         "warm_ms": 54.8,
+         "cached_ms": 24.617
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 133.658,
+         "warm_ms": 75.777,
+         "cached_ms": 41.408
+        },
+        "recent": {
+         "asked": 16,
+         "of": 16,
+         "cold_ms": 133.284,
+         "warm_ms": 88.397,
+         "cached_ms": 8.792
+        }
+       },
+       "place": {
+        "cold": 1,
+        "warm": 1
+       }
+      }
+     },
+     "notes": [],
+     "marked": [
+      {
+       "kind": "settings_apart",
+       "line": "one setting differs from its defaults",
+       "load_ranked": true,
+       "differs": [
+        "--index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given)."
+       ],
+       "why": "The figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like.",
+       "means": "The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here.",
+       "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+       "text": "One setting differs from its defaults. --index: there time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes, here time-buckets,group-counts,seg3,positions,fields,minutes,keys (words of any script are kept whatever list is given). The index holds no values of the resource's and the scope's attributes. No question of this test asks for one: the service and the scope's name are columns of their own and are in it. By the product's documentation those values cost “5.8% of the load rate and 7.3 bytes a row at ten billion rows”, which an earlier build measured apart from these tests. On its defaults Siglake loads slower and stores more than is shown here. Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here."
+      }
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 0.054601713600000004,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 0.638328492641449,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    },
+    {
+     "engine": "quickwit-oss",
+     "name": "Quickwit",
+     "version": "0.9.3",
+     "full_name": "Quickwit 0.9.3",
+     "date": "2026-12-24",
+     "origin": {
+      "kind": "trial"
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "region": "us-west-2"
+     },
+     "load": {
+      "per_s": 481275.2639433866,
+      "mib_per_s": 197.22364513060876,
+      "seconds": 2077.813,
+      "settled_seconds": null,
+      "until": "its last merge had ended",
+      "input": null,
+      "engine_cpu_seconds": 23061.444
+     },
+     "stored": {
+      "bytes": 75168951498,
+      "per_unit": 75.168951498,
+      "objects": {
+       "kind": "splits",
+       "count": 81
+      }
+     },
+     "setup": {
+      "adapter": "SearchBench",
+      "settings_of": "the published Datadog BYOC column"
+     },
+     "sets": {
+      "queries": {
+       "rounds": 3,
+       "rule": "Before every query the engine is stopped, the page cache dropped and the engine started, and the query is then tried three times with 60 seconds each, which is SearchBench's rule.",
+       "latency": {
+        "asked": 50,
+        "of": 57,
+        "cold_ms": 622.1633080238677,
+        "warm_ms": 385.21072238473994
+       },
+       "checked": {
+        "right": 50,
+        "of": 57,
+        "requests": 171,
+        "equal": 155
+       },
+       "reads": {
+        "cold_gets": 29507,
+        "cold_bytes": 29287659666,
+        "warm_gets": 25457,
+        "warm_bytes": 28494791466,
+        "questions": 50
+       },
+       "questions": {
+        "Q01": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 220.99,
+         "warm_ms": 107.299,
+         "cold_gets": 243,
+         "cold_bytes": 129056740,
+         "warm_gets": 162,
+         "warm_bytes": 113199376,
+         "status": "right"
+        },
+        "Q02": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 176.515,
+         "warm_ms": 77.29,
+         "cold_gets": 243,
+         "cold_bytes": 19723000,
+         "warm_gets": 162,
+         "warm_bytes": 3865636,
+         "status": "right"
+        },
+        "Q03": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 448.886,
+         "warm_ms": 317.587,
+         "cold_gets": 405,
+         "cold_bytes": 212458186,
+         "warm_gets": 324,
+         "warm_bytes": 196600822,
+         "status": "right"
+        },
+        "Q04": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 655.042,
+         "warm_ms": 360.611,
+         "cold_gets": 729,
+         "cold_bytes": 358203771,
+         "warm_gets": 648,
+         "warm_bytes": 342346407,
+         "status": "right"
+        },
+        "Q05": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 669.048,
+         "warm_ms": 358.228,
+         "cold_gets": 1126,
+         "cold_bytes": 294779968,
+         "warm_gets": 1045,
+         "warm_bytes": 278922604,
+         "status": "right"
+        },
+        "Q06": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 521.763,
+         "warm_ms": 335.632,
+         "cold_gets": 405,
+         "cold_bytes": 260878266,
+         "warm_gets": 324,
+         "warm_bytes": 245020902,
+         "status": "right"
+        },
+        "Q07": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 347.176,
+         "warm_ms": 301.525,
+         "cold_gets": 594,
+         "cold_bytes": 110938295,
+         "warm_gets": 513,
+         "warm_bytes": 95080931,
+         "status": "right"
+        },
+        "Q08": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 448.233,
+         "warm_ms": 120.739,
+         "cold_gets": 1115,
+         "cold_bytes": 56773754,
+         "warm_gets": 1034,
+         "warm_bytes": 40916390,
+         "status": "right"
+        },
+        "Q09": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 786.514,
+         "warm_ms": 606.17,
+         "cold_gets": 729,
+         "cold_bytes": 407145960,
+         "warm_gets": 648,
+         "warm_bytes": 391288596,
+         "status": "right"
+        },
+        "Q10": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 595.786,
+         "warm_ms": 355.585,
+         "cold_gets": 494,
+         "cold_bytes": 179004758,
+         "warm_gets": 413,
+         "warm_bytes": 163147394,
+         "status": "right"
+        },
+        "Q11": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1126.839,
+         "warm_ms": 804.732,
+         "cold_gets": 977,
+         "cold_bytes": 748273239,
+         "warm_gets": 896,
+         "warm_bytes": 732415875,
+         "status": "right"
+        },
+        "Q12": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 843.678,
+         "warm_ms": 379.868,
+         "cold_gets": 1871,
+         "cold_bytes": 458067633,
+         "warm_gets": 1790,
+         "warm_bytes": 442210269,
+         "status": "right"
+        },
+        "Q14": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1165.108,
+         "warm_ms": 843.842,
+         "cold_gets": 1139,
+         "cold_bytes": 830174384,
+         "warm_gets": 1058,
+         "warm_bytes": 814317020,
+         "status": "right"
+        },
+        "Q15": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1155.183,
+         "warm_ms": 812.975,
+         "cold_gets": 1139,
+         "cold_bytes": 830174384,
+         "warm_gets": 1058,
+         "warm_bytes": 814317020,
+         "status": "right"
+        },
+        "Q16": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 370.393,
+         "warm_ms": 305.507,
+         "cold_gets": 250,
+         "cold_bytes": 422229894,
+         "warm_gets": 169,
+         "warm_bytes": 406372530,
+         "status": "right"
+        },
+        "Q17": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 312.542,
+         "warm_ms": 134.375,
+         "cold_gets": 322,
+         "cold_bytes": 94014934,
+         "warm_gets": 241,
+         "warm_bytes": 78157570,
+         "status": "right"
+        },
+        "Q18": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 394.456,
+         "warm_ms": 303.674,
+         "cold_gets": 250,
+         "cold_bytes": 371261475,
+         "warm_gets": 169,
+         "warm_bytes": 355404111,
+         "status": "right"
+        },
+        "Q19": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 439.4,
+         "warm_ms": 320.63,
+         "cold_gets": 243,
+         "cold_bytes": 435337234,
+         "warm_gets": 162,
+         "warm_bytes": 419479870,
+         "status": "right"
+        },
+        "Q20": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 189.503,
+         "warm_ms": 114.91,
+         "cold_gets": 243,
+         "cold_bytes": 46751541,
+         "warm_gets": 162,
+         "warm_bytes": 30894177,
+         "status": "right"
+        },
+        "Q21": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 484.938,
+         "warm_ms": 126.632,
+         "cold_gets": 243,
+         "cold_bytes": 97758509,
+         "warm_gets": 162,
+         "warm_bytes": 81901145,
+         "status": "right"
+        },
+        "Q25": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 196.111,
+         "warm_ms": 91.834,
+         "cold_gets": 243,
+         "cold_bytes": 46751541,
+         "warm_gets": 162,
+         "warm_bytes": 30894177,
+         "status": "right"
+        },
+        "Q26": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 3247.723,
+         "warm_ms": 3072.74,
+         "cold_gets": 1013,
+         "cold_bytes": 3158579692,
+         "warm_gets": 932,
+         "warm_bytes": 3142722328,
+         "status": "right"
+        },
+        "Q27": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 3041.222,
+         "warm_ms": 2963.065,
+         "cold_gets": 431,
+         "cold_bytes": 2075954478,
+         "warm_gets": 350,
+         "warm_bytes": 2060097114,
+         "status": "right"
+        },
+        "Q28": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 512.94,
+         "warm_ms": 343.437,
+         "cold_gets": 405,
+         "cold_bytes": 193423289,
+         "warm_gets": 324,
+         "warm_bytes": 177565925,
+         "status": "right"
+        },
+        "Q29": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 620.928,
+         "warm_ms": 385.129,
+         "cold_gets": 567,
+         "cold_bytes": 342779411,
+         "warm_gets": 486,
+         "warm_bytes": 326922047,
+         "status": "right"
+        },
+        "Q30": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 361.608,
+         "warm_ms": 112.672,
+         "cold_gets": 243,
+         "cold_bytes": 129056740,
+         "warm_gets": 162,
+         "warm_bytes": 113199376,
+         "status": "right"
+        },
+        "Q31": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 479.07,
+         "warm_ms": 353.811,
+         "cold_gets": 405,
+         "cold_bytes": 361706676,
+         "warm_gets": 324,
+         "warm_bytes": 345849312,
+         "status": "right"
+        },
+        "Q32": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 430.23,
+         "warm_ms": 98.541,
+         "cold_gets": 1115,
+         "cold_bytes": 56773754,
+         "warm_gets": 1034,
+         "warm_bytes": 40916390,
+         "status": "right"
+        },
+        "Q54": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 652.391,
+         "warm_ms": 424.849,
+         "cold_gets": 567,
+         "cold_bytes": 634017323,
+         "warm_gets": 486,
+         "warm_bytes": 618159959,
+         "status": "right"
+        },
+        "Q55": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 520.749,
+         "warm_ms": 337.492,
+         "cold_gets": 405,
+         "cold_bytes": 470897566,
+         "warm_gets": 324,
+         "warm_bytes": 455040202,
+         "status": "right"
+        },
+        "Q56": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 597.066,
+         "warm_ms": 378.289,
+         "cold_gets": 567,
+         "cold_bytes": 585597243,
+         "warm_gets": 486,
+         "warm_bytes": 569739879,
+         "status": "right"
+        },
+        "Q57": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 834.205,
+         "warm_ms": 547.601,
+         "cold_gets": 567,
+         "cold_bytes": 885923793,
+         "warm_gets": 486,
+         "warm_bytes": 870066429,
+         "status": "right"
+        },
+        "Q58": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 819.635,
+         "warm_ms": 626.497,
+         "cold_gets": 412,
+         "cold_bytes": 1047275421,
+         "warm_gets": 331,
+         "warm_bytes": 1031418057,
+         "status": "right"
+        },
+        "Q60": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 744.326,
+         "warm_ms": 540.153,
+         "cold_gets": 567,
+         "cold_bytes": 885923793,
+         "warm_gets": 486,
+         "warm_bytes": 870066429,
+         "status": "right"
+        },
+        "Q61": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 810.677,
+         "warm_ms": 599.101,
+         "cold_gets": 405,
+         "cold_bytes": 997973612,
+         "warm_gets": 324,
+         "warm_bytes": 982116248,
+         "status": "right"
+        },
+        "Q62": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 856.686,
+         "warm_ms": 657.955,
+         "cold_gets": 567,
+         "cold_bytes": 1081375058,
+         "warm_gets": 486,
+         "warm_bytes": 1065517694,
+         "status": "right"
+        },
+        "Q63": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1504.322,
+         "warm_ms": 1104.493,
+         "cold_gets": 1139,
+         "cold_bytes": 1617190111,
+         "warm_gets": 1058,
+         "warm_bytes": 1601332747,
+         "status": "right"
+        },
+        "Q64": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1034.629,
+         "warm_ms": 804.854,
+         "cold_gets": 729,
+         "cold_bytes": 1211696283,
+         "warm_gets": 648,
+         "warm_bytes": 1195838919,
+         "status": "right"
+        },
+        "Q65": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 832.343,
+         "warm_ms": 615.949,
+         "cold_gets": 405,
+         "cold_bytes": 997973612,
+         "warm_gets": 324,
+         "warm_bytes": 982116248,
+         "status": "right"
+        },
+        "Q66": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 792.308,
+         "warm_ms": 513.113,
+         "cold_gets": 567,
+         "cold_bytes": 734845733,
+         "warm_gets": 486,
+         "warm_bytes": 718988369,
+         "status": "right"
+        },
+        "Q67": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 991.309,
+         "warm_ms": 795.512,
+         "cold_gets": 648,
+         "cold_bytes": 1259055566,
+         "warm_gets": 567,
+         "warm_bytes": 1243198202,
+         "status": "right"
+        },
+        "Q68": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1154.009,
+         "warm_ms": 727.349,
+         "cold_gets": 795,
+         "cold_bytes": 1114050067,
+         "warm_gets": 714,
+         "warm_bytes": 1098192703,
+         "status": "right"
+        },
+        "Q69": {
+         "requests": 3,
+         "answers_equal": 1,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q70": {
+         "requests": 3,
+         "answers_equal": 1,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q71": {
+         "requests": 3,
+         "answers_equal": 0,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q72": {
+         "requests": 3,
+         "answers_equal": 1,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q73": {
+         "requests": 3,
+         "answers_equal": 1,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q74": {
+         "requests": 3,
+         "answers_equal": 0,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q75": {
+         "requests": 3,
+         "answers_equal": 1,
+         "status": "wrong",
+         "reason": "an answer was not the reference answer"
+        },
+        "Q76": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 661.183,
+         "warm_ms": 412.137,
+         "cold_gets": 624,
+         "cold_bytes": 244627122,
+         "warm_gets": 543,
+         "warm_bytes": 228769758,
+         "status": "right"
+        },
+        "Q77": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1000.876,
+         "warm_ms": 625.104,
+         "cold_gets": 732,
+         "cold_bytes": 967878930,
+         "warm_gets": 651,
+         "warm_bytes": 952021566,
+         "status": "right"
+        },
+        "Q78": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 465.283,
+         "warm_ms": 159.251,
+         "cold_gets": 246,
+         "cold_bytes": 129147155,
+         "warm_gets": 165,
+         "warm_bytes": 113289791,
+         "status": "right"
+        },
+        "Q79": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 1117.202,
+         "warm_ms": 831.975,
+         "cold_gets": 981,
+         "cold_bytes": 748446270,
+         "warm_gets": 900,
+         "warm_bytes": 732588906,
+         "status": "right"
+        },
+        "Q80": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 572.064,
+         "warm_ms": 398.076,
+         "cold_gets": 413,
+         "cold_bytes": 137931148,
+         "warm_gets": 332,
+         "warm_bytes": 122073784,
+         "status": "right"
+        },
+        "Q81": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 480.095,
+         "warm_ms": 347.402,
+         "cold_gets": 245,
+         "cold_bytes": 294416961,
+         "warm_gets": 164,
+         "warm_bytes": 278559597,
+         "status": "right"
+        },
+        "Q82": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 443.097,
+         "warm_ms": 360.676,
+         "cold_gets": 253,
+         "cold_bytes": 422320309,
+         "warm_gets": 172,
+         "warm_bytes": 406462945,
+         "status": "right"
+        },
+        "Q83": {
+         "requests": 3,
+         "answers_equal": 3,
+         "cold_ms": 444.09,
+         "warm_ms": 370.097,
+         "cold_gets": 491,
+         "cold_bytes": 91065084,
+         "warm_gets": 410,
+         "warm_bytes": 75207720,
+         "status": "right"
+        }
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 539.719,
+         "warm_ms": 307.927
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 817.598,
+         "warm_ms": 582.33
+        },
+        "recent": {
+         "asked": 9,
+         "of": 16,
+         "cold_ms": 652.546,
+         "warm_ms": 425.616
+        }
+       },
+       "compared": "one answer a round",
+       "warm_from_local_disk": false,
+       "place": {
+        "cold": null,
+        "warm": null
+       }
+      }
+     },
+     "notes": [
+      "This is a run of Lake Trials' own and no figure of the publisher's. Two of the published column's settings could not be kept, for Quickwit 0.9.3 knows neither: document clustering (docs_clustering in the node configuration, taken out because the release does not start with it) and in-memory indexing (QW_ENABLE_IN_MEMORY_INDEXING, which the adapter sets and the release does not read: its program does not hold that name).",
+      "Held against the published run's README and script, and the same: the HTTP ingest API and the adapter's Rust client with 16 threads and 2,000 documents a request; 20 MB a second a shard and at least 48 shards; a commit every 30 seconds; splits of 10 million documents; the stable_log merge policy; validation off; an ingest queue of 32 GiB in memory and 80 GiB on the disk; the fast-field, partial-request and predicate caches off and the split footer cache at its default; no memory limit on the container; times kept to the millisecond; a restart and an emptied page cache before every query, three tries of 60 seconds and three rounds. Not the same: the bucket is in us-west-2 and the published one in us-east-1, and the published rounds were alternated with rounds over a second index. Not compared: the number of indexing pipelines, 16 there and not recorded here, and CP_ENABLE_REVERSE_CONNECTION, which is of Datadog BYOC and was not set here.",
+      "Load: the adapter's Rust client sent the Parquet file's rows through the HTTP ingest API, 16 threads of 2,000 documents a request. One request was sent again after its reply had timed out. The index's count at the end of the load was exactly 1,000,000,000.",
+      "load.seconds is the adapter's own load time. It holds the 180 seconds (phases.check) in which the adapter makes sure that no merge is running any more; the page takes them out, as it does for the published columns.",
+      "Answers: one try of each query a round is compared: the last, which is the one whose output the harness keeps. Counts and groups are compared whole. For Q67, grouped by two fields, the adapter prints the outer groups only, and those are compared. Of the hundred newest rows, their times to the millisecond and each row's service and severity. Of any hundred matching rows, that they are a hundred and of the service asked for.",
+      "Q69 to Q75 ask for the hundred newest rows, and each gave a wrong answer in two or three of the three rounds: 16 of their 21 compared answers. Each of the 16 is a hundred rows in the right order, newest first, whose oldest row is 4 to 6 ms older than the true hundredth. All 1,600 rows were looked for in the corpus's file and are rows of it, so each answer left out newer rows and gave older ones in their place. Q68, the eighth such query, was right in every round.",
+      "The publisher describes this fault in its Quickwit adapter's README, under 'Sort by timestamp desc drops results (Quickwit bug, fixed on our build)': Quickwit rounds the time of the worst row it holds up to the next second before it compares it with the last second of a split, so that every split which ends in that second is passed over, and such a query 'then returned real but not-newest documents. It is timing-dependent'. It names Q70, Q72 and Q73 as wrong on an unpatched build. The source of the release 0.9.3 rounds that time up (quickwit-search/src/leaf.rs). What was seen here agrees with that description: the true hundreds of all seven queries lie within one second. That it is the cause here was not proven: no build with the fix was run."
+     ],
+     "marked": [
+      {
+       "kind": "settings_apart",
+       "line": "two settings differ from those of the published run whose adapter it uses, a run of Datadog BYOC",
+       "load_ranked": true,
+       "differs": [
+        "docs_clustering: there on: fresh splits are reordered so that like rows lie together, here not set: Quickwit 0.9.3 has no such setting.",
+        "In-memory indexing: there on: a split's files are built in memory and written to disk when it is finished, here none: Quickwit 0.9.3 does not read the setting and builds them on disk."
+       ],
+       "why": "The publisher's results have no column of a Quickwit release to take settings from, so the run took those of its Datadog BYOC column, which the same adapter made.",
+       "means": "The stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: “-33% split bytes at 10m, identical results”. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared.",
+       "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here.",
+       "text": "Two settings differ from those of the published run whose adapter it uses, a run of Datadog BYOC. docs_clustering: there on: fresh splits are reordered so that like rows lie together, here not set: Quickwit 0.9.3 has no such setting. In-memory indexing: there on: a split's files are built in memory and written to disk when it is finished, here none: Quickwit 0.9.3 does not read the setting and builds them on disk. The stored size is of an index whose rows were not reordered. The adapter's README says of docs_clustering: “-33% split bytes at 10m, identical results”. In-memory indexing bears on the load. The same README measured it at a hundred million rows on this machine type, on a build of Quickwit that has it: 371,000 rows a second sent without it and 450,000 with it, and 299.7 s and 257.6 s to all of them searchable. Those are its publisher's figures; we measured nothing of it, and 0.9.3 cannot be given it. A note of hippodrome-1b-quickwit.json lists which settings of the published run are the same here, and what was not compared. Its load, its stored size and its questions are ranked by the rule of every engine here. They are figures of the settings as they were here."
+      }
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 0.5324742114666667,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 1.6101504531260578,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    },
+    {
+     "engine": "datadog-byoc",
+     "name": "Datadog BYOC",
+     "version": "v0.1.36",
+     "date": "2026-11-04",
+     "origin": {
+      "kind": "published",
+      "publisher": "Datadog Hippodrome",
+      "url": "https://hippodrome.datadoghq.com/",
+      "revision": "1c980fe76da93132c3010d974e5746df7d276b10",
+      "files": [
+       {
+        "label": "Results",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/datadog-byoc/results/datadog-byoc_s3-cloudprem0136-ingestapi-c30-64s-public_otel_logs_1b.json",
+        "sha256": "d83c6823763ee57a6d438b8878e6c7954edb652884e295ac21973b4a5d51ee8f"
+       },
+       {
+        "label": "Load",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/datadog-byoc/results/load/otel_logs_1b.ingestapi-cloudprem0136-rust16-shards48-stl20mb-commit30-split10m-stablelog-m8gd4x-64g-s3-1b-20261106T-cloudprem-0136-ingestapi-1b-c30-v2.json",
+        "sha256": "30b40d53a45ccfa995cc5385f5974cee00054c1fe683162cb82a27410489a3f5"
+       },
+       {
+        "label": "Round 1",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/datadog-byoc-c30/rounds/r1-qwapi/quickwit_s3-qwapi-r1_otel_logs_1b.json",
+        "sha256": "fa87d40c427f3c3ec85094a47be1cf77e4ca94e25e09137b00cd40c8bdd432ad"
+       },
+       {
+        "label": "Round 2",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/datadog-byoc-c30/rounds/r2-qwapi/quickwit_s3-qwapi-r2_otel_logs_1b.json",
+        "sha256": "3dd6cc25a85c76abfa892782598cd79474626b707779975919015ba47cc67f38"
+       },
+       {
+        "label": "Round 3",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/datadog-byoc-c30/rounds/r3-qwapi/quickwit_s3-qwapi-r3_otel_logs_1b.json",
+        "sha256": "927d282a9cae83b761221e21fcb86b8e1e074f71dc98a9fe80eec009a4852929"
+       }
+      ]
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "region": "us-east-1"
+     },
+     "load": {
+      "per_s": 457942.5556858148,
+      "mib_per_s": 187.6620446950861,
+      "seconds": 2183.68,
+      "engine_cpu_seconds": 26241.159,
+      "until": "its last merge had ended"
+     },
+     "stored": {
+      "bytes": 45221338141,
+      "per_unit": 45.221338141,
+      "objects": {
+       "kind": "splits",
+       "count": 64
+      }
+     },
+     "sets": {
+      "queries": {
+       "rounds": 3,
+       "latency": {
+        "asked": 57,
+        "of": 57,
+        "cold_ms": 515.1917450744186,
+        "warm_ms": 344.41724424181285
+       },
+       "checked": null,
+       "reads": {
+        "cold_gets": 26384,
+        "cold_bytes": 37962401782,
+        "warm_gets": 22734,
+        "warm_bytes": 37125134241,
+        "questions": 57
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 411.749,
+         "warm_ms": 247.394
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 546.252,
+         "warm_ms": 387.455
+        },
+        "recent": {
+         "asked": 16,
+         "of": 16,
+         "cold_ms": 727.194,
+         "warm_ms": 558.476
+        }
+       },
+       "warm_from_local_disk": false,
+       "questions": {
+        "Q01": {
+         "status": "published",
+         "cold_ms": 423.564,
+         "warm_ms": 117.636,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 42579096,
+         "warm_bytes": 27891287,
+         "cold_cpu_seconds": 0.16,
+         "warm_cpu_seconds": 0.092
+        },
+        "Q02": {
+         "status": "published",
+         "cold_ms": 313.262,
+         "warm_ms": 127.541,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 15642246,
+         "warm_bytes": 954437,
+         "cold_cpu_seconds": 0.121,
+         "warm_cpu_seconds": 0.054
+        },
+        "Q03": {
+         "status": "published",
+         "cold_ms": 473.741,
+         "warm_ms": 132.754,
+         "cold_gets": 318,
+         "warm_gets": 254,
+         "cold_bytes": 50886551,
+         "warm_bytes": 36198742,
+         "cold_cpu_seconds": 0.436,
+         "warm_cpu_seconds": 0.347
+        },
+        "Q04": {
+         "status": "published",
+         "cold_ms": 476.27,
+         "warm_ms": 330.927,
+         "cold_gets": 571,
+         "warm_gets": 507,
+         "cold_bytes": 109047802,
+         "warm_bytes": 94359993,
+         "cold_cpu_seconds": 0.877,
+         "warm_cpu_seconds": 0.747
+        },
+        "Q05": {
+         "status": "published",
+         "cold_ms": 369.019,
+         "warm_ms": 204.568,
+         "cold_gets": 879,
+         "warm_gets": 815,
+         "cold_bytes": 64172998,
+         "warm_bytes": 49485189,
+         "cold_cpu_seconds": 0.572,
+         "warm_cpu_seconds": 0.378
+        },
+        "Q06": {
+         "status": "published",
+         "cold_ms": 236.326,
+         "warm_ms": 138.53,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 67898895,
+         "warm_bytes": 53211086,
+         "cold_cpu_seconds": 0.65,
+         "warm_cpu_seconds": 0.554
+        },
+        "Q07": {
+         "status": "published",
+         "cold_ms": 369.347,
+         "warm_ms": 212.558,
+         "cold_gets": 463,
+         "warm_gets": 399,
+         "cold_bytes": 39035537,
+         "warm_bytes": 24347728,
+         "cold_cpu_seconds": 0.428,
+         "warm_cpu_seconds": 0.313
+        },
+        "Q08": {
+         "status": "published",
+         "cold_ms": 290.465,
+         "warm_ms": 156.867,
+         "cold_gets": 868,
+         "warm_gets": 804,
+         "cold_bytes": 26578906,
+         "warm_bytes": 11891097,
+         "cold_cpu_seconds": 0.463,
+         "warm_cpu_seconds": 0.319
+        },
+        "Q09": {
+         "status": "published",
+         "cold_ms": 541.805,
+         "warm_ms": 479.782,
+         "cold_gets": 576,
+         "warm_gets": 512,
+         "cold_bytes": 112782680,
+         "warm_bytes": 98094871,
+         "cold_cpu_seconds": 5.737,
+         "warm_cpu_seconds": 5.628
+        },
+        "Q10": {
+         "status": "published",
+         "cold_ms": 540.396,
+         "warm_ms": 219.546,
+         "cold_gets": 397,
+         "warm_gets": 333,
+         "cold_bytes": 71065730,
+         "warm_bytes": 56377921,
+         "cold_cpu_seconds": 1.409,
+         "warm_cpu_seconds": 1.325
+        },
+        "Q11": {
+         "status": "published",
+         "cold_ms": 544.097,
+         "warm_ms": 437.149,
+         "cold_gets": 775,
+         "warm_gets": 711,
+         "cold_bytes": 303639682,
+         "warm_bytes": 288951873,
+         "cold_cpu_seconds": 3.396,
+         "warm_cpu_seconds": 3.224
+        },
+        "Q12": {
+         "status": "published",
+         "cold_ms": 690.336,
+         "warm_ms": 362.931,
+         "cold_gets": 1469,
+         "warm_gets": 1405,
+         "cold_bytes": 205160715,
+         "warm_bytes": 190472906,
+         "cold_cpu_seconds": 1.303,
+         "warm_cpu_seconds": 1.08
+        },
+        "Q14": {
+         "status": "published",
+         "cold_ms": 545.146,
+         "warm_ms": 466.291,
+         "cold_gets": 903,
+         "warm_gets": 839,
+         "cold_bytes": 330089108,
+         "warm_bytes": 315401299,
+         "cold_cpu_seconds": 3.793,
+         "warm_cpu_seconds": 3.544
+        },
+        "Q15": {
+         "status": "published",
+         "cold_ms": 450.308,
+         "warm_ms": 400.835,
+         "cold_gets": 903,
+         "warm_gets": 839,
+         "cold_bytes": 330089108,
+         "warm_bytes": 315401299,
+         "cold_cpu_seconds": 2.34,
+         "warm_cpu_seconds": 2.113
+        },
+        "Q16": {
+         "status": "published",
+         "cold_ms": 306.864,
+         "warm_ms": 127.997,
+         "cold_gets": 247,
+         "warm_gets": 183,
+         "cold_bytes": 90004105,
+         "warm_bytes": 75316296,
+         "cold_cpu_seconds": 0.774,
+         "warm_cpu_seconds": 0.691
+        },
+        "Q17": {
+         "status": "published",
+         "cold_ms": 224.119,
+         "warm_ms": 129.802,
+         "cold_gets": 249,
+         "warm_gets": 185,
+         "cold_bytes": 30527317,
+         "warm_bytes": 15839508,
+         "cold_cpu_seconds": 0.621,
+         "warm_cpu_seconds": 0.536
+        },
+        "Q18": {
+         "status": "published",
+         "cold_ms": 224.089,
+         "warm_ms": 153.003,
+         "cold_gets": 247,
+         "warm_gets": 183,
+         "cold_bytes": 80110263,
+         "warm_bytes": 65422454,
+         "cold_cpu_seconds": 0.595,
+         "warm_cpu_seconds": 0.506
+        },
+        "Q19": {
+         "status": "published",
+         "cold_ms": 565.329,
+         "warm_ms": 369.311,
+         "cold_gets": 194,
+         "warm_gets": 130,
+         "cold_bytes": 359248924,
+         "warm_bytes": 344561115,
+         "cold_cpu_seconds": 1.346,
+         "warm_cpu_seconds": 1.241
+        },
+        "Q20": {
+         "status": "published",
+         "cold_ms": 423.842,
+         "warm_ms": 148.525,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 31211240,
+         "warm_bytes": 16523431,
+         "cold_cpu_seconds": 0.504,
+         "warm_cpu_seconds": 0.428
+        },
+        "Q21": {
+         "status": "published",
+         "cold_ms": 204.334,
+         "warm_ms": 120.95,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 41137235,
+         "warm_bytes": 26449426,
+         "cold_cpu_seconds": 0.666,
+         "warm_cpu_seconds": 0.585
+        },
+        "Q25": {
+         "status": "published",
+         "cold_ms": 230.208,
+         "warm_ms": 140.157,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 31211240,
+         "warm_bytes": 16523431,
+         "cold_cpu_seconds": 0.488,
+         "warm_cpu_seconds": 0.424
+        },
+        "Q26": {
+         "status": "published",
+         "cold_ms": 3450.568,
+         "warm_ms": 3390.2,
+         "cold_gets": 248,
+         "warm_gets": 184,
+         "cold_bytes": 3331689343,
+         "warm_bytes": 3317001534,
+         "cold_cpu_seconds": 38.286,
+         "warm_cpu_seconds": 38.168
+        },
+        "Q27": {
+         "status": "published",
+         "cold_ms": 3370.662,
+         "warm_ms": 3177.618,
+         "cold_gets": 301,
+         "warm_gets": 237,
+         "cold_bytes": 2070828636,
+         "warm_bytes": 2056140827,
+         "cold_cpu_seconds": 37.063,
+         "warm_cpu_seconds": 36.733
+        },
+        "Q28": {
+         "status": "published",
+         "cold_ms": 295.062,
+         "warm_ms": 285.647,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 61013455,
+         "warm_bytes": 46325646,
+         "cold_cpu_seconds": 0.714,
+         "warm_cpu_seconds": 0.604
+        },
+        "Q29": {
+         "status": "published",
+         "cold_ms": 205.861,
+         "warm_ms": 317.414,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 94348321,
+         "warm_bytes": 79660512,
+         "cold_cpu_seconds": 1.327,
+         "warm_cpu_seconds": 1.211
+        },
+        "Q30": {
+         "status": "published",
+         "cold_ms": 210.917,
+         "warm_ms": 118.658,
+         "cold_gets": 192,
+         "warm_gets": 128,
+         "cold_bytes": 42579096,
+         "warm_bytes": 27891287,
+         "cold_cpu_seconds": 0.159,
+         "warm_cpu_seconds": 0.091
+        },
+        "Q31": {
+         "status": "published",
+         "cold_ms": 356.614,
+         "warm_ms": 136.91,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 53478568,
+         "warm_bytes": 38790759,
+         "cold_cpu_seconds": 0.69,
+         "warm_cpu_seconds": 0.582
+        },
+        "Q32": {
+         "status": "published",
+         "cold_ms": 232.21,
+         "warm_ms": 141.831,
+         "cold_gets": 868,
+         "warm_gets": 804,
+         "cold_bytes": 26578906,
+         "warm_bytes": 11891097,
+         "cold_cpu_seconds": 0.483,
+         "warm_cpu_seconds": 0.31
+        },
+        "Q54": {
+         "status": "published",
+         "cold_ms": 369.027,
+         "warm_ms": 174.187,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 79615043,
+         "warm_bytes": 64927234,
+         "cold_cpu_seconds": 1.202,
+         "warm_cpu_seconds": 1.065
+        },
+        "Q55": {
+         "status": "published",
+         "cold_ms": 307.33,
+         "warm_ms": 137.504,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 52853383,
+         "warm_bytes": 38165574,
+         "cold_cpu_seconds": 0.591,
+         "warm_cpu_seconds": 0.482
+        },
+        "Q56": {
+         "status": "published",
+         "cold_ms": 265.015,
+         "warm_ms": 149.809,
+         "cold_gets": 446,
+         "warm_gets": 382,
+         "cold_bytes": 62602699,
+         "warm_bytes": 47914890,
+         "cold_cpu_seconds": 0.766,
+         "warm_cpu_seconds": 0.624
+        },
+        "Q57": {
+         "status": "published",
+         "cold_ms": 223.118,
+         "warm_ms": 338.041,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 81125581,
+         "warm_bytes": 66437772,
+         "cold_cpu_seconds": 1.248,
+         "warm_cpu_seconds": 1.1
+        },
+        "Q58": {
+         "status": "published",
+         "cold_ms": 388.658,
+         "warm_ms": 156.242,
+         "cold_gets": 375,
+         "warm_gets": 311,
+         "cold_bytes": 103230791,
+         "warm_bytes": 88542982,
+         "cold_cpu_seconds": 1.072,
+         "warm_cpu_seconds": 0.948
+        },
+        "Q60": {
+         "status": "published",
+         "cold_ms": 230.971,
+         "warm_ms": 141.087,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 81125581,
+         "warm_bytes": 66437772,
+         "cold_cpu_seconds": 1.201,
+         "warm_cpu_seconds": 1.062
+        },
+        "Q61": {
+         "status": "published",
+         "cold_ms": 1426.75,
+         "warm_ms": 1277.455,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 2139930186,
+         "warm_bytes": 2125242377,
+         "cold_cpu_seconds": 4.537,
+         "warm_cpu_seconds": 4.285
+        },
+        "Q62": {
+         "status": "published",
+         "cold_ms": 1334.626,
+         "warm_ms": 1279.742,
+         "cold_gets": 446,
+         "warm_gets": 382,
+         "cold_bytes": 2148237641,
+         "warm_bytes": 2133549832,
+         "cold_cpu_seconds": 5.528,
+         "warm_cpu_seconds": 5.065
+        },
+        "Q63": {
+         "status": "published",
+         "cold_ms": 1512.64,
+         "warm_ms": 1452.592,
+         "cold_gets": 903,
+         "warm_gets": 839,
+         "cold_bytes": 2400990772,
+         "warm_bytes": 2386302963,
+         "cold_cpu_seconds": 7.583,
+         "warm_cpu_seconds": 7.412
+        },
+        "Q64": {
+         "status": "published",
+         "cold_ms": 1424.864,
+         "warm_ms": 1391.637,
+         "cold_gets": 576,
+         "warm_gets": 512,
+         "cold_bytes": 2191699411,
+         "warm_bytes": 2177011602,
+         "cold_cpu_seconds": 6.335,
+         "warm_cpu_seconds": 5.698
+        },
+        "Q65": {
+         "status": "published",
+         "cold_ms": 1396.718,
+         "warm_ms": 1280.791,
+         "cold_gets": 320,
+         "warm_gets": 256,
+         "cold_bytes": 2139930186,
+         "warm_bytes": 2125242377,
+         "cold_cpu_seconds": 5.452,
+         "warm_cpu_seconds": 5.065
+        },
+        "Q66": {
+         "status": "published",
+         "cold_ms": 408.231,
+         "warm_ms": 202.839,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 65194716,
+         "warm_bytes": 50506907,
+         "cold_cpu_seconds": 1.243,
+         "warm_cpu_seconds": 1.117
+        },
+        "Q67": {
+         "status": "published",
+         "cold_ms": 273.705,
+         "warm_ms": 193.19,
+         "cold_gets": 512,
+         "warm_gets": 448,
+         "cold_bytes": 92836255,
+         "warm_bytes": 78148446,
+         "cold_cpu_seconds": 1.983,
+         "warm_cpu_seconds": 1.863
+        },
+        "Q68": {
+         "status": "published",
+         "cold_ms": 1616.015,
+         "warm_ms": 1381.879,
+         "cold_gets": 592,
+         "warm_gets": 528,
+         "cold_bytes": 2150889013,
+         "warm_bytes": 2136201204,
+         "cold_cpu_seconds": 4.384,
+         "warm_cpu_seconds": 3.824
+        },
+        "Q69": {
+         "status": "published",
+         "cold_ms": 1496.012,
+         "warm_ms": 1411.733,
+         "cold_gets": 657,
+         "warm_gets": 592,
+         "cold_bytes": 2210141404,
+         "warm_bytes": 2195440138,
+         "cold_cpu_seconds": 5.657,
+         "warm_cpu_seconds": 4.926
+        },
+        "Q70": {
+         "status": "published",
+         "cold_ms": 1472.556,
+         "warm_ms": 1374.258,
+         "cold_gets": 335,
+         "warm_gets": 271,
+         "cold_bytes": 2140304735,
+         "warm_bytes": 2125616926,
+         "cold_cpu_seconds": 5.071,
+         "warm_cpu_seconds": 4.496
+        },
+        "Q71": {
+         "status": "published",
+         "cold_ms": 1568.408,
+         "warm_ms": 1502.234,
+         "cold_gets": 909,
+         "warm_gets": 845,
+         "cold_bytes": 2401231070,
+         "warm_bytes": 2386543261,
+         "cold_cpu_seconds": 5.893,
+         "warm_cpu_seconds": 5.453
+        },
+        "Q72": {
+         "status": "published",
+         "cold_ms": 1462.371,
+         "warm_ms": 1377.688,
+         "cold_gets": 458,
+         "warm_gets": 393,
+         "cold_bytes": 2141705236,
+         "warm_bytes": 2126968456,
+         "cold_cpu_seconds": 4.22,
+         "warm_cpu_seconds": 3.832
+        },
+        "Q73": {
+         "status": "published",
+         "cold_ms": 1399.777,
+         "warm_ms": 1304.386,
+         "cold_gets": 326,
+         "warm_gets": 262,
+         "cold_bytes": 2129771655,
+         "warm_bytes": 2115083846,
+         "cold_cpu_seconds": 4.229,
+         "warm_cpu_seconds": 3.824
+        },
+        "Q74": {
+         "status": "published",
+         "cold_ms": 1421.278,
+         "warm_ms": 1370.111,
+         "cold_gets": 388,
+         "warm_gets": 324,
+         "cold_bytes": 2187758289,
+         "warm_bytes": 2173070480,
+         "cold_cpu_seconds": 5.532,
+         "warm_cpu_seconds": 5.029
+        },
+        "Q75": {
+         "status": "published",
+         "cold_ms": 1417.158,
+         "warm_ms": 1355.083,
+         "cold_gets": 526,
+         "warm_gets": 462,
+         "cold_bytes": 2134237100,
+         "warm_bytes": 2119549291,
+         "cold_cpu_seconds": 4.254,
+         "warm_cpu_seconds": 3.887
+        },
+        "Q76": {
+         "status": "published",
+         "cold_ms": 431.414,
+         "warm_ms": 210.434,
+         "cold_gets": 448,
+         "warm_gets": 384,
+         "cold_bytes": 52742195,
+         "warm_bytes": 38054386,
+         "cold_cpu_seconds": 0.302,
+         "warm_cpu_seconds": 0.174
+        },
+        "Q77": {
+         "status": "published",
+         "cold_ms": 419.806,
+         "warm_ms": 373.143,
+         "cold_gets": 578,
+         "warm_gets": 514,
+         "cold_bytes": 112457985,
+         "warm_bytes": 97770176,
+         "cold_cpu_seconds": 0.53,
+         "warm_cpu_seconds": 0.356
+        },
+        "Q78": {
+         "status": "published",
+         "cold_ms": 299.174,
+         "warm_ms": 226.597,
+         "cold_gets": 194,
+         "warm_gets": 130,
+         "cold_bytes": 42646639,
+         "warm_bytes": 27958830,
+         "cold_cpu_seconds": 0.166,
+         "warm_cpu_seconds": 0.106
+        },
+        "Q79": {
+         "status": "published",
+         "cold_ms": 492.197,
+         "warm_ms": 409.978,
+         "cold_gets": 776,
+         "warm_gets": 712,
+         "cold_bytes": 303687326,
+         "warm_bytes": 288999517,
+         "cold_cpu_seconds": 0.941,
+         "warm_cpu_seconds": 0.827
+        },
+        "Q80": {
+         "status": "published",
+         "cold_ms": 359.383,
+         "warm_ms": 161.265,
+         "cold_gets": 322,
+         "warm_gets": 258,
+         "cold_bytes": 43975000,
+         "warm_bytes": 29287191,
+         "cold_cpu_seconds": 0.238,
+         "warm_cpu_seconds": 0.139
+        },
+        "Q81": {
+         "status": "published",
+         "cold_ms": 243.647,
+         "warm_ms": 158.723,
+         "cold_gets": 193,
+         "warm_gets": 129,
+         "cold_bytes": 32266668,
+         "warm_bytes": 17578859,
+         "cold_cpu_seconds": 0.215,
+         "warm_cpu_seconds": 0.111
+        },
+        "Q82": {
+         "status": "published",
+         "cold_ms": 335.399,
+         "warm_ms": 171.861,
+         "cold_gets": 249,
+         "warm_gets": 185,
+         "cold_bytes": 90101193,
+         "warm_bytes": 75413384,
+         "cold_cpu_seconds": 0.487,
+         "warm_cpu_seconds": 0.378
+        },
+        "Q83": {
+         "status": "published",
+         "cold_ms": 339.148,
+         "warm_ms": 207.686,
+         "cold_gets": 387,
+         "warm_gets": 323,
+         "cold_bytes": 36478326,
+         "warm_bytes": 21790517,
+         "cold_cpu_seconds": 0.266,
+         "warm_cpu_seconds": 0.171
+        }
+       },
+       "place": {
+        "cold": 2,
+        "warm": 3
+       }
+      }
+     },
+     "notes": [
+      "The engine ingested through the HTTP bulk API. Client CPU covers Parquet-to-JSON conversion and upload.",
+      "Search metric deltas from round one."
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 0.5596043946666667,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 0.9686600204957649,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    },
+    {
+     "engine": "clickhouse",
+     "name": "ClickHouse",
+     "version": "26.10.2.103",
+     "date": "2026-11-03",
+     "origin": {
+      "kind": "published",
+      "publisher": "Datadog Hippodrome",
+      "url": "https://hippodrome.datadoghq.com/",
+      "revision": "1c980fe76da93132c3010d974e5746df7d276b10",
+      "files": [
+       {
+        "label": "Results",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/clickhouse-pr17/results/clickhouse_s3-cap1p7g-61p-public_otel_logs_1b.json",
+        "sha256": "88ad683dec7cf01b2436e5e59640b78944d874ffe3d4336a6f12a42635e7fe13"
+       },
+       {
+        "label": "Load",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/clickhouse-pr17/results/load/otel_logs_1b.26.10.2.103-m8gd.4xlarge-s3-sorted-ch17-1b-20261105T-ch-cap-1p7g-s3.json",
+        "sha256": "3ade3ecec23c9988729aaa7eb5e54959d48478cf520f295e1882d6fd548780b7"
+       },
+       {
+        "label": "Round 1",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/clickhouse-1p7g/rounds/r1-ch17/clickhouse_s3-ch17-threads32-r1_otel_logs_1b.json",
+        "sha256": "125a0d6ab41c9e4378f523c0408882183f13f0125b26585183c3773e66854aef"
+       },
+       {
+        "label": "Round 2",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/clickhouse-1p7g/rounds/r2-ch17/clickhouse_s3-ch17-threads32-r2_otel_logs_1b.json",
+        "sha256": "5d3c5a8fd8f9303207426a45a21b017ef19176b7f27dfc941c85ab62b2d60250"
+       },
+       {
+        "label": "Round 3",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/clickhouse-1p7g/rounds/r3-ch17/clickhouse_s3-ch17-threads32-r3_otel_logs_1b.json",
+        "sha256": "a4dc0d681050441c60ff53da47e0d5cfc5c25daa6dfb40a44223508d4004b372"
+       }
+      ]
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "region": "us-east-1"
+     },
+     "load": {
+      "per_s": 902234.7452404862,
+      "mib_per_s": 369.73025324805917,
+      "seconds": 1108.359,
+      "engine_cpu_seconds": 9344.231,
+      "until": "its last merge had ended"
+     },
+     "stored": {
+      "bytes": 62382447136,
+      "per_unit": 62.382447136,
+      "objects": {
+       "kind": "parts",
+       "count": 61
+      }
+     },
+     "sets": {
+      "queries": {
+       "rounds": 3,
+       "latency": {
+        "asked": 57,
+        "of": 57,
+        "cold_ms": 1343.3747590208739,
+        "warm_ms": 904.0611974725437
+       },
+       "checked": null,
+       "reads": {
+        "cold_gets": 64111,
+        "cold_bytes": 51265324314,
+        "warm_gets": 53715,
+        "warm_bytes": 50952114328,
+        "questions": 57
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 1541.806,
+         "warm_ms": 1094.635
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 1160.432,
+         "warm_ms": 820.196
+        },
+        "recent": {
+         "asked": 16,
+         "of": 16,
+         "cold_ms": 1188.904,
+         "warm_ms": 700.125
+        }
+       },
+       "warm_from_local_disk": false,
+       "questions": {
+        "Q01": {
+         "status": "published",
+         "cold_ms": 290.0,
+         "warm_ms": 120.0,
+         "cold_gets": 122,
+         "warm_gets": 61,
+         "cold_bytes": 5905669,
+         "warm_bytes": 999424,
+         "cold_cpu_seconds": 0.173,
+         "warm_cpu_seconds": 0.142
+        },
+        "Q02": {
+         "status": "published",
+         "cold_ms": 244.0,
+         "warm_ms": 228.0,
+         "cold_gets": 122,
+         "warm_gets": 61,
+         "cold_bytes": 5905669,
+         "warm_bytes": 999424,
+         "cold_cpu_seconds": 0.16,
+         "warm_cpu_seconds": 0.158
+        },
+        "Q03": {
+         "status": "published",
+         "cold_ms": 977.0,
+         "warm_ms": 498.0,
+         "cold_gets": 305,
+         "warm_gets": 244,
+         "cold_bytes": 137300397,
+         "warm_bytes": 132394152,
+         "cold_cpu_seconds": 0.631,
+         "warm_cpu_seconds": 0.574
+        },
+        "Q04": {
+         "status": "published",
+         "cold_ms": 1679.0,
+         "warm_ms": 781.0,
+         "cold_gets": 542,
+         "warm_gets": 481,
+         "cold_bytes": 256640802,
+         "warm_bytes": 251734557,
+         "cold_cpu_seconds": 1.049,
+         "warm_cpu_seconds": 1.002
+        },
+        "Q05": {
+         "status": "published",
+         "cold_ms": 2039.0,
+         "warm_ms": 1138.0,
+         "cold_gets": 824,
+         "warm_gets": 763,
+         "cold_bytes": 395834915,
+         "warm_bytes": 390928670,
+         "cold_cpu_seconds": 1.495,
+         "warm_cpu_seconds": 1.431
+        },
+        "Q06": {
+         "status": "published",
+         "cold_ms": 531.0,
+         "warm_ms": 393.0,
+         "cold_gets": 285,
+         "warm_gets": 226,
+         "cold_bytes": 123645108,
+         "warm_bytes": 119199050,
+         "cold_cpu_seconds": 0.559,
+         "warm_cpu_seconds": 0.53
+        },
+        "Q07": {
+         "status": "published",
+         "cold_ms": 1106.0,
+         "warm_ms": 618.0,
+         "cold_gets": 430,
+         "warm_gets": 367,
+         "cold_bytes": 159926599,
+         "warm_bytes": 155015791,
+         "cold_cpu_seconds": 0.764,
+         "warm_cpu_seconds": 0.714
+        },
+        "Q08": {
+         "status": "published",
+         "cold_ms": 1653.0,
+         "warm_ms": 1017.0,
+         "cold_gets": 751,
+         "warm_gets": 690,
+         "cold_bytes": 125203363,
+         "warm_bytes": 120297118,
+         "cold_cpu_seconds": 1.059,
+         "warm_cpu_seconds": 1.03
+        },
+        "Q09": {
+         "status": "published",
+         "cold_ms": 1258.0,
+         "warm_ms": 944.0,
+         "cold_gets": 536,
+         "warm_gets": 475,
+         "cold_bytes": 254527106,
+         "warm_bytes": 249620861,
+         "cold_cpu_seconds": 5.139,
+         "warm_cpu_seconds": 5.05
+        },
+        "Q10": {
+         "status": "published",
+         "cold_ms": 2983.0,
+         "warm_ms": 2217.0,
+         "cold_gets": 1113,
+         "warm_gets": 925,
+         "cold_bytes": 936606734,
+         "warm_bytes": 931017255,
+         "cold_cpu_seconds": 3.795,
+         "warm_cpu_seconds": 3.614
+        },
+        "Q11": {
+         "status": "published",
+         "cold_ms": 7049.0,
+         "warm_ms": 5844.0,
+         "cold_gets": 2663,
+         "warm_gets": 2479,
+         "cold_bytes": 2426244719,
+         "warm_bytes": 2420655516,
+         "cold_cpu_seconds": 10.118,
+         "warm_cpu_seconds": 10.326
+        },
+        "Q12": {
+         "status": "published",
+         "cold_ms": 4738.0,
+         "warm_ms": 3295.0,
+         "cold_gets": 1956,
+         "warm_gets": 1773,
+         "cold_bytes": 1399662733,
+         "warm_bytes": 1394073530,
+         "cold_cpu_seconds": 4.581,
+         "warm_cpu_seconds": 5.704
+        },
+        "Q14": {
+         "status": "published",
+         "cold_ms": 6357.0,
+         "warm_ms": 5808.0,
+         "cold_gets": 2784,
+         "warm_gets": 2601,
+         "cold_bytes": 2492889475,
+         "warm_bytes": 2487300272,
+         "cold_cpu_seconds": 11.241,
+         "warm_cpu_seconds": 11.399
+        },
+        "Q15": {
+         "status": "published",
+         "cold_ms": 6145.0,
+         "warm_ms": 5572.0,
+         "cold_gets": 2784,
+         "warm_gets": 2601,
+         "cold_bytes": 2487953634,
+         "warm_bytes": 2482371401,
+         "cold_cpu_seconds": 11.128,
+         "warm_cpu_seconds": 11.439
+        },
+        "Q16": {
+         "status": "published",
+         "cold_ms": 547.0,
+         "warm_ms": 346.0,
+         "cold_gets": 244,
+         "warm_gets": 183,
+         "cold_bytes": 74775050,
+         "warm_bytes": 69868805,
+         "cold_cpu_seconds": 0.459,
+         "warm_cpu_seconds": 0.42
+        },
+        "Q17": {
+         "status": "published",
+         "cold_ms": 921.0,
+         "warm_ms": 737.0,
+         "cold_gets": 427,
+         "warm_gets": 366,
+         "cold_bytes": 130184594,
+         "warm_bytes": 125278349,
+         "cold_cpu_seconds": 0.741,
+         "warm_cpu_seconds": 0.699
+        },
+        "Q18": {
+         "status": "published",
+         "cold_ms": 1508.0,
+         "warm_ms": 993.0,
+         "cold_gets": 584,
+         "warm_gets": 522,
+         "cold_bytes": 267316842,
+         "warm_bytes": 259987651,
+         "cold_cpu_seconds": 2.32,
+         "warm_cpu_seconds": 2.391
+        },
+        "Q19": {
+         "status": "published",
+         "cold_ms": 568.0,
+         "warm_ms": 486.0,
+         "cold_gets": 244,
+         "warm_gets": 183,
+         "cold_bytes": 254081546,
+         "warm_bytes": 249175301,
+         "cold_cpu_seconds": 1.699,
+         "warm_cpu_seconds": 1.65
+        },
+        "Q20": {
+         "status": "published",
+         "cold_ms": 1169.0,
+         "warm_ms": 990.0,
+         "cold_gets": 580,
+         "warm_gets": 527,
+         "cold_bytes": 265158094,
+         "warm_bytes": 262651511,
+         "cold_cpu_seconds": 2.28,
+         "warm_cpu_seconds": 2.37
+        },
+        "Q21": {
+         "status": "published",
+         "cold_ms": 387.0,
+         "warm_ms": 337.0,
+         "cold_gets": 244,
+         "warm_gets": 183,
+         "cold_bytes": 74775050,
+         "warm_bytes": 69868805,
+         "cold_cpu_seconds": 0.457,
+         "warm_cpu_seconds": 0.426
+        },
+        "Q25": {
+         "status": "published",
+         "cold_ms": 1360.0,
+         "warm_ms": 1121.0,
+         "cold_gets": 582,
+         "warm_gets": 521,
+         "cold_bytes": 267536668,
+         "warm_bytes": 260349057,
+         "cold_cpu_seconds": 2.332,
+         "warm_cpu_seconds": 2.362
+        },
+        "Q26": {
+         "status": "published",
+         "cold_ms": 9261.0,
+         "warm_ms": 8824.0,
+         "cold_gets": 7318,
+         "warm_gets": 7196,
+         "cold_bytes": 7508222884,
+         "warm_bytes": 7507531843,
+         "cold_cpu_seconds": 125.345,
+         "warm_cpu_seconds": 125.182
+        },
+        "Q27": {
+         "status": "published",
+         "cold_ms": 7543.0,
+         "warm_ms": 7210.0,
+         "cold_gets": 7318,
+         "warm_gets": 7196,
+         "cold_bytes": 7508204816,
+         "warm_bytes": 7507515171,
+         "cold_cpu_seconds": 88.637,
+         "warm_cpu_seconds": 87.826
+        },
+        "Q28": {
+         "status": "published",
+         "cold_ms": 1137.0,
+         "warm_ms": 578.0,
+         "cold_gets": 305,
+         "warm_gets": 245,
+         "cold_bytes": 131456353,
+         "warm_bytes": 126550108,
+         "cold_cpu_seconds": 1.641,
+         "warm_cpu_seconds": 1.616
+        },
+        "Q29": {
+         "status": "published",
+         "cold_ms": 1060.0,
+         "warm_ms": 724.0,
+         "cold_gets": 414,
+         "warm_gets": 353,
+         "cold_bytes": 188855326,
+         "warm_bytes": 183949081,
+         "cold_cpu_seconds": 2.472,
+         "warm_cpu_seconds": 2.461
+        },
+        "Q30": {
+         "status": "published",
+         "cold_ms": 2153.0,
+         "warm_ms": 1282.0,
+         "cold_gets": 1135,
+         "warm_gets": 954,
+         "cold_bytes": 1548026055,
+         "warm_bytes": 1540877981,
+         "cold_cpu_seconds": 9.116,
+         "warm_cpu_seconds": 9.098
+        },
+        "Q31": {
+         "status": "published",
+         "cold_ms": 1130.0,
+         "warm_ms": 893.0,
+         "cold_gets": 1296,
+         "warm_gets": 979,
+         "cold_bytes": 563689068,
+         "warm_bytes": 557774861,
+         "cold_cpu_seconds": 6.043,
+         "warm_cpu_seconds": 5.769
+        },
+        "Q32": {
+         "status": "published",
+         "cold_ms": 3008.0,
+         "warm_ms": 2298.0,
+         "cold_gets": 1704,
+         "warm_gets": 1521,
+         "cold_bytes": 1641010729,
+         "warm_bytes": 1635221014,
+         "cold_cpu_seconds": 9.405,
+         "warm_cpu_seconds": 9.237
+        },
+        "Q54": {
+         "status": "published",
+         "cold_ms": 605.0,
+         "warm_ms": 512.0,
+         "cold_gets": 607,
+         "warm_gets": 424,
+         "cold_bytes": 303960425,
+         "warm_bytes": 298882723,
+         "cold_cpu_seconds": 3.808,
+         "warm_cpu_seconds": 3.636
+        },
+        "Q55": {
+         "status": "published",
+         "cold_ms": 658.0,
+         "warm_ms": 289.0,
+         "cold_gets": 500,
+         "warm_gets": 317,
+         "cold_bytes": 244853145,
+         "warm_bytes": 239775443,
+         "cold_cpu_seconds": 2.241,
+         "warm_cpu_seconds": 2.135
+        },
+        "Q56": {
+         "status": "published",
+         "cold_ms": 835.0,
+         "warm_ms": 475.0,
+         "cold_gets": 624,
+         "warm_gets": 440,
+         "cold_bytes": 313335177,
+         "warm_bytes": 308257475,
+         "cold_cpu_seconds": 2.91,
+         "warm_cpu_seconds": 2.786
+        },
+        "Q57": {
+         "status": "published",
+         "cold_ms": 850.0,
+         "warm_ms": 653.0,
+         "cold_gets": 546,
+         "warm_gets": 361,
+         "cold_bytes": 277870027,
+         "warm_bytes": 272419770,
+         "cold_cpu_seconds": 6.68,
+         "warm_cpu_seconds": 6.541
+        },
+        "Q58": {
+         "status": "published",
+         "cold_ms": 1011.0,
+         "warm_ms": 569.0,
+         "cold_gets": 561,
+         "warm_gets": 378,
+         "cold_bytes": 286648577,
+         "warm_bytes": 281198320,
+         "cold_cpu_seconds": 4.313,
+         "warm_cpu_seconds": 4.211
+        },
+        "Q60": {
+         "status": "published",
+         "cold_ms": 915.0,
+         "warm_ms": 639.0,
+         "cold_gets": 544,
+         "warm_gets": 361,
+         "cold_bytes": 277870027,
+         "warm_bytes": 272419770,
+         "cold_cpu_seconds": 6.705,
+         "warm_cpu_seconds": 6.559
+        },
+        "Q61": {
+         "status": "published",
+         "cold_ms": 1566.0,
+         "warm_ms": 1253.0,
+         "cold_gets": 334,
+         "warm_gets": 211,
+         "cold_bytes": 1922529072,
+         "warm_bytes": 1917292626,
+         "cold_cpu_seconds": 9.76,
+         "warm_cpu_seconds": 9.922
+        },
+        "Q62": {
+         "status": "published",
+         "cold_ms": 1363.0,
+         "warm_ms": 993.0,
+         "cold_gets": 499,
+         "warm_gets": 377,
+         "cold_bytes": 1081023175,
+         "warm_bytes": 1075786729,
+         "cold_cpu_seconds": 7.034,
+         "warm_cpu_seconds": 7.049
+        },
+        "Q63": {
+         "status": "published",
+         "cold_ms": 7078.0,
+         "warm_ms": 5955.0,
+         "cold_gets": 2845,
+         "warm_gets": 2599,
+         "cold_bytes": 3122877528,
+         "warm_bytes": 3116951306,
+         "cold_cpu_seconds": 15.186,
+         "warm_cpu_seconds": 14.32
+        },
+        "Q64": {
+         "status": "published",
+         "cold_ms": 2169.0,
+         "warm_ms": 1590.0,
+         "cold_gets": 565,
+         "warm_gets": 442,
+         "cold_bytes": 2045656968,
+         "warm_bytes": 2040420522,
+         "cold_cpu_seconds": 11.624,
+         "warm_cpu_seconds": 11.758
+        },
+        "Q65": {
+         "status": "published",
+         "cold_ms": 1313.0,
+         "warm_ms": 1253.0,
+         "cold_gets": 333,
+         "warm_gets": 212,
+         "cold_bytes": 1922529072,
+         "warm_bytes": 1917292626,
+         "cold_cpu_seconds": 9.726,
+         "warm_cpu_seconds": 9.461
+        },
+        "Q66": {
+         "status": "published",
+         "cold_ms": 619.0,
+         "warm_ms": 381.0,
+         "cold_gets": 874,
+         "warm_gets": 508,
+         "cold_bytes": 129487630,
+         "warm_bytes": 123734001,
+         "cold_cpu_seconds": 2.819,
+         "warm_cpu_seconds": 2.631
+        },
+        "Q67": {
+         "status": "published",
+         "cold_ms": 994.0,
+         "warm_ms": 810.0,
+         "cold_gets": 861,
+         "warm_gets": 556,
+         "cold_bytes": 459940650,
+         "warm_bytes": 454318936,
+         "cold_cpu_seconds": 9.941,
+         "warm_cpu_seconds": 9.854
+        },
+        "Q68": {
+         "status": "published",
+         "cold_ms": 1509.0,
+         "warm_ms": 951.0,
+         "cold_gets": 936,
+         "warm_gets": 627,
+         "cold_bytes": 88105940,
+         "warm_bytes": 82172944,
+         "cold_cpu_seconds": 0.974,
+         "warm_cpu_seconds": 0.745
+        },
+        "Q69": {
+         "status": "published",
+         "cold_ms": 1812.0,
+         "warm_ms": 1223.0,
+         "cold_gets": 1084,
+         "warm_gets": 805,
+         "cold_bytes": 719894314,
+         "warm_bytes": 697703931,
+         "cold_cpu_seconds": 2.44,
+         "warm_cpu_seconds": 2.191
+        },
+        "Q70": {
+         "status": "published",
+         "cold_ms": 1146.0,
+         "warm_ms": 789.0,
+         "cold_gets": 716,
+         "warm_gets": 541,
+         "cold_bytes": 642679965,
+         "warm_bytes": 644609676,
+         "cold_cpu_seconds": 1.928,
+         "warm_cpu_seconds": 1.789
+        },
+        "Q71": {
+         "status": "published",
+         "cold_ms": 5840.0,
+         "warm_ms": 4575.0,
+         "cold_gets": 2190,
+         "warm_gets": 1881,
+         "cold_bytes": 1797974911,
+         "warm_bytes": 1791495616,
+         "cold_cpu_seconds": 7.828,
+         "warm_cpu_seconds": 7.915
+        },
+        "Q72": {
+         "status": "published",
+         "cold_ms": 1373.0,
+         "warm_ms": 765.0,
+         "cold_gets": 802,
+         "warm_gets": 493,
+         "cold_bytes": 47351566,
+         "warm_bytes": 41418570,
+         "cold_cpu_seconds": 0.731,
+         "warm_cpu_seconds": 0.529
+        },
+        "Q73": {
+         "status": "published",
+         "cold_ms": 703.0,
+         "warm_ms": 359.0,
+         "cold_gets": 622,
+         "warm_gets": 374,
+         "cold_bytes": 3052008,
+         "warm_bytes": 2025257,
+         "cold_cpu_seconds": 0.449,
+         "warm_cpu_seconds": 0.285
+        },
+        "Q74": {
+         "status": "published",
+         "cold_ms": 1226.0,
+         "warm_ms": 772.0,
+         "cold_gets": 641,
+         "warm_gets": 448,
+         "cold_bytes": 338645014,
+         "warm_bytes": 329347318,
+         "cold_cpu_seconds": 1.406,
+         "warm_cpu_seconds": 1.292
+        },
+        "Q75": {
+         "status": "published",
+         "cold_ms": 1675.0,
+         "warm_ms": 1103.0,
+         "cold_gets": 839,
+         "warm_gets": 647,
+         "cold_bytes": 562266931,
+         "warm_bytes": 553220666,
+         "cold_cpu_seconds": 1.903,
+         "warm_cpu_seconds": 1.759
+        },
+        "Q76": {
+         "status": "published",
+         "cold_ms": 839.0,
+         "warm_ms": 419.0,
+         "cold_gets": 957,
+         "warm_gets": 542,
+         "cold_bytes": 156240147,
+         "warm_bytes": 153445512,
+         "cold_cpu_seconds": 1.129,
+         "warm_cpu_seconds": 0.941
+        },
+        "Q77": {
+         "status": "published",
+         "cold_ms": 1042.0,
+         "warm_ms": 547.0,
+         "cold_gets": 1099,
+         "warm_gets": 614,
+         "cold_bytes": 238800784,
+         "warm_bytes": 204440180,
+         "cold_cpu_seconds": 1.38,
+         "warm_cpu_seconds": 1.014
+        },
+        "Q78": {
+         "status": "published",
+         "cold_ms": 552.0,
+         "warm_ms": 319.0,
+         "cold_gets": 942,
+         "warm_gets": 562,
+         "cold_bytes": 226121280,
+         "warm_bytes": 202557963,
+         "cold_cpu_seconds": 1.362,
+         "warm_cpu_seconds": 0.964
+        },
+        "Q79": {
+         "status": "published",
+         "cold_ms": 4327.0,
+         "warm_ms": 3424.0,
+         "cold_gets": 2306,
+         "warm_gets": 1957,
+         "cold_bytes": 1620034716,
+         "warm_bytes": 1615280696,
+         "cold_cpu_seconds": 6.842,
+         "warm_cpu_seconds": 7.333
+        },
+        "Q80": {
+         "status": "published",
+         "cold_ms": 642.0,
+         "warm_ms": 307.0,
+         "cold_gets": 907,
+         "warm_gets": 486,
+         "cold_bytes": 147882627,
+         "warm_bytes": 142545547,
+         "cold_cpu_seconds": 1.063,
+         "warm_cpu_seconds": 0.909
+        },
+        "Q81": {
+         "status": "published",
+         "cold_ms": 670.0,
+         "warm_ms": 311.0,
+         "cold_gets": 923,
+         "warm_gets": 610,
+         "cold_bytes": 226450463,
+         "warm_bytes": 225004356,
+         "cold_cpu_seconds": 1.327,
+         "warm_cpu_seconds": 0.97
+        },
+        "Q82": {
+         "status": "published",
+         "cold_ms": 590.0,
+         "warm_ms": 328.0,
+         "cold_gets": 815,
+         "warm_gets": 572,
+         "cold_bytes": 150684411,
+         "warm_bytes": 181931328,
+         "cold_cpu_seconds": 1.531,
+         "warm_cpu_seconds": 1.169
+        },
+        "Q83": {
+         "status": "published",
+         "cold_ms": 829.0,
+         "warm_ms": 433.0,
+         "cold_gets": 1027,
+         "warm_gets": 694,
+         "cold_bytes": 279017766,
+         "warm_bytes": 272957962,
+         "cold_cpu_seconds": 1.382,
+         "warm_cpu_seconds": 1.127
+        }
+       },
+       "place": {
+        "cold": 3,
+        "warm": 4
+       }
+      }
+     },
+     "notes": [
+      "Load time includes building the indexed table and its merges. The publisher reports 61 parts. The S3 file count is unavailable.",
+      "GETs and read bytes from the engine query log in round one."
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 0.2840354664,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 1.3362581693828106,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    },
+    {
+     "engine": "opensearch",
+     "name": "OpenSearch",
+     "version": "3.8.0",
+     "date": "2026-11-19",
+     "origin": {
+      "kind": "published",
+      "publisher": "Datadog Hippodrome",
+      "url": "https://hippodrome.datadoghq.com/",
+      "revision": "1c980fe76da93132c3010d974e5746df7d276b10",
+      "files": [
+       {
+        "label": "Results",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/opensearch/results/opensearch_s3-16x1-leandesc-median3_otel_logs_1b.json",
+        "sha256": "540c9362adc56d62731cf8b268cc62c9239f9d76a34a7d810b8d8731d23c59c9"
+       },
+       {
+        "label": "Load",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/opensearch/results/load/otel_logs_1b.s3-16x1-leandesc-r1.json",
+        "sha256": "5a810bb9430e87372fabc613ae9ea823ca3dc17181294884a867343be547a5bd"
+       },
+       {
+        "label": "Round 1",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/opensearch-s3-1b/rounds/opensearch_s3-16x1-leandesc-r1_otel_logs_1b.json",
+        "sha256": "76d5b56947b39b15dc09fa7ec110d536db16ccfc7fda00e383dacc4e199fd2e0"
+       },
+       {
+        "label": "Round 2",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/opensearch-s3-1b/rounds/opensearch_s3-16x1-leandesc-r2_otel_logs_1b.json",
+        "sha256": "9a51f9482cd31b1f29dcb9d17e38de11ea219d46246db5893a60c6f609f7330f"
+       },
+       {
+        "label": "Round 3",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/extra/opensearch-s3-1b/rounds/opensearch_s3-16x1-leandesc-r3_otel_logs_1b.json",
+        "sha256": "813bd3b7cf907eb983db11b3022a7b5727423ea8b1bfb0d38866caf4a154ad61"
+       },
+       {
+        "label": "The run set's README",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/README.md",
+        "sha256": "7e680aa55b0fd1b5dabb9db1e340b95b56cfd794413fa3741fb7cce9f7f62863"
+       }
+      ]
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "region": "us-east-1"
+     },
+     "load": {
+      "per_s": 113029.19137108025,
+      "mib_per_s": 46.31866791930502,
+      "seconds": 8847.272,
+      "engine_cpu_seconds": 50340.159,
+      "until": "its shards were merged and their snapshot on S3 was mounted and counted"
+     },
+     "stored": {
+      "bytes": 85863516007,
+      "per_unit": 85.863516007,
+      "objects": {
+       "kind": "shards",
+       "count": 16
+      }
+     },
+     "sets": {
+      "queries": {
+       "rounds": 3,
+       "latency": {
+        "asked": 57,
+        "of": 57,
+        "cold_ms": 6089.469180508789,
+        "warm_ms": 265.58691048006085
+       },
+       "checked": null,
+       "reads": {
+        "cold_gets": 10596,
+        "cold_bytes": 88885690368,
+        "warm_gets": 0,
+        "warm_bytes": 0,
+        "questions": 57
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 4955.776,
+         "warm_ms": 246.675
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 7347.549,
+         "warm_ms": 1195.513
+        },
+        "recent": {
+         "asked": 16,
+         "of": 16,
+         "cold_ms": 7496.837,
+         "warm_ms": 89.024
+        }
+       },
+       "warm_from_local_disk": true,
+       "questions": {
+        "Q01": {
+         "status": "published",
+         "cold_ms": 1200.223,
+         "warm_ms": 8.967,
+         "cold_gets": 16,
+         "warm_gets": 0,
+         "cold_bytes": 134217728,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 0.856,
+         "warm_cpu_seconds": 0.079
+        },
+        "Q02": {
+         "status": "published",
+         "cold_ms": 1024.997,
+         "warm_ms": 9.578,
+         "cold_gets": 16,
+         "warm_gets": 0,
+         "cold_bytes": 134217728,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 0.881,
+         "warm_cpu_seconds": 0.072
+        },
+        "Q03": {
+         "status": "published",
+         "cold_ms": 3834.655,
+         "warm_ms": 407.581,
+         "cold_gets": 80,
+         "warm_gets": 0,
+         "cold_bytes": 671088640,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.221,
+         "warm_cpu_seconds": 1.745
+        },
+        "Q04": {
+         "status": "published",
+         "cold_ms": 6177.883,
+         "warm_ms": 668.941,
+         "cold_gets": 128,
+         "warm_gets": 0,
+         "cold_bytes": 1073741824,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 6.277,
+         "warm_cpu_seconds": 2.739
+        },
+        "Q05": {
+         "status": "published",
+         "cold_ms": 7307.784,
+         "warm_ms": 98.38,
+         "cold_gets": 160,
+         "warm_gets": 0,
+         "cold_bytes": 1342177280,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.11,
+         "warm_cpu_seconds": 0.461
+        },
+        "Q06": {
+         "status": "published",
+         "cold_ms": 3771.132,
+         "warm_ms": 510.202,
+         "cold_gets": 80,
+         "warm_gets": 0,
+         "cold_bytes": 671088640,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.444,
+         "warm_cpu_seconds": 2.091
+        },
+        "Q07": {
+         "status": "published",
+         "cold_ms": 5199.376,
+         "warm_ms": 138.471,
+         "cold_gets": 96,
+         "warm_gets": 0,
+         "cold_bytes": 805306368,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 3.27,
+         "warm_cpu_seconds": 0.618
+        },
+        "Q08": {
+         "status": "published",
+         "cold_ms": 7950.883,
+         "warm_ms": 47.885,
+         "cold_gets": 176,
+         "warm_gets": 0,
+         "cold_bytes": 1476395008,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.345,
+         "warm_cpu_seconds": 0.285
+        },
+        "Q09": {
+         "status": "published",
+         "cold_ms": 10348.671,
+         "warm_ms": 3270.845,
+         "cold_gets": 156,
+         "warm_gets": 0,
+         "cold_bytes": 1308622848,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 17.831,
+         "warm_cpu_seconds": 13.328
+        },
+        "Q10": {
+         "status": "published",
+         "cold_ms": 3378.469,
+         "warm_ms": 585.299,
+         "cold_gets": 64,
+         "warm_gets": 0,
+         "cold_bytes": 536870912,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.793,
+         "warm_cpu_seconds": 2.483
+        },
+        "Q11": {
+         "status": "published",
+         "cold_ms": 11115.173,
+         "warm_ms": 1754.19,
+         "cold_gets": 208,
+         "warm_gets": 0,
+         "cold_bytes": 1744830464,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 12.299,
+         "warm_cpu_seconds": 7.082
+        },
+        "Q12": {
+         "status": "published",
+         "cold_ms": 15197.852,
+         "warm_ms": 145.654,
+         "cold_gets": 352,
+         "warm_gets": 0,
+         "cold_bytes": 2952790016,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 6.901,
+         "warm_cpu_seconds": 0.675
+        },
+        "Q14": {
+         "status": "published",
+         "cold_ms": 11646.376,
+         "warm_ms": 1952.193,
+         "cold_gets": 240,
+         "warm_gets": 0,
+         "cold_bytes": 2013265920,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 13.212,
+         "warm_cpu_seconds": 7.928
+        },
+        "Q15": {
+         "status": "published",
+         "cold_ms": 12085.556,
+         "warm_ms": 1257.767,
+         "cold_gets": 240,
+         "warm_gets": 0,
+         "cold_bytes": 2013265920,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 10.283,
+         "warm_cpu_seconds": 5.138
+        },
+        "Q16": {
+         "status": "published",
+         "cold_ms": 2638.513,
+         "warm_ms": 186.567,
+         "cold_gets": 48,
+         "warm_gets": 0,
+         "cold_bytes": 402653184,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.465,
+         "warm_cpu_seconds": 0.814
+        },
+        "Q17": {
+         "status": "published",
+         "cold_ms": 1662.6,
+         "warm_ms": 122.914,
+         "cold_gets": 32,
+         "warm_gets": 0,
+         "cold_bytes": 268435456,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.029,
+         "warm_cpu_seconds": 0.65
+        },
+        "Q18": {
+         "status": "published",
+         "cold_ms": 2615.054,
+         "warm_ms": 52.751,
+         "cold_gets": 48,
+         "warm_gets": 0,
+         "cold_bytes": 402653184,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.323,
+         "warm_cpu_seconds": 0.341
+        },
+        "Q19": {
+         "status": "published",
+         "cold_ms": 4181.575,
+         "warm_ms": 159.157,
+         "cold_gets": 92,
+         "warm_gets": 0,
+         "cold_bytes": 771751936,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 3.256,
+         "warm_cpu_seconds": 0.684
+        },
+        "Q20": {
+         "status": "published",
+         "cold_ms": 2635.674,
+         "warm_ms": 50.582,
+         "cold_gets": 48,
+         "warm_gets": 0,
+         "cold_bytes": 402653184,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.338,
+         "warm_cpu_seconds": 0.313
+        },
+        "Q21": {
+         "status": "published",
+         "cold_ms": 2810.338,
+         "warm_ms": 185.387,
+         "cold_gets": 48,
+         "warm_gets": 0,
+         "cold_bytes": 402653184,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.463,
+         "warm_cpu_seconds": 0.785
+        },
+        "Q25": {
+         "status": "published",
+         "cold_ms": 2696.538,
+         "warm_ms": 52.088,
+         "cold_gets": 48,
+         "warm_gets": 0,
+         "cold_bytes": 402653184,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.204,
+         "warm_cpu_seconds": 0.322
+        },
+        "Q26": {
+         "status": "published",
+         "cold_ms": 28767.157,
+         "warm_ms": 1752.755,
+         "cold_gets": 815,
+         "warm_gets": 0,
+         "cold_bytes": 6836715520,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 21.986,
+         "warm_cpu_seconds": 7.133
+        },
+        "Q27": {
+         "status": "published",
+         "cold_ms": 27623.071,
+         "warm_ms": 3519.328,
+         "cold_gets": 672,
+         "warm_gets": 0,
+         "cold_bytes": 5637144576,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 28.338,
+         "warm_cpu_seconds": 14.329
+        },
+        "Q28": {
+         "status": "published",
+         "cold_ms": 5140.272,
+         "warm_ms": 1381.771,
+         "cold_gets": 92,
+         "warm_gets": 0,
+         "cold_bytes": 771751936,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 8.722,
+         "warm_cpu_seconds": 5.653
+        },
+        "Q29": {
+         "status": "published",
+         "cold_ms": 6526.248,
+         "warm_ms": 1993.704,
+         "cold_gets": 112,
+         "warm_gets": 0,
+         "cold_bytes": 939524096,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 11.481,
+         "warm_cpu_seconds": 8.122
+        },
+        "Q30": {
+         "status": "published",
+         "cold_ms": 1127.948,
+         "warm_ms": 12.722,
+         "cold_gets": 16,
+         "warm_gets": 0,
+         "cold_bytes": 134217728,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 0.926,
+         "warm_cpu_seconds": 0.09
+        },
+        "Q31": {
+         "status": "published",
+         "cold_ms": 4328.198,
+         "warm_ms": 962.967,
+         "cold_gets": 80,
+         "warm_gets": 0,
+         "cold_bytes": 671088640,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 6.351,
+         "warm_cpu_seconds": 3.964
+        },
+        "Q32": {
+         "status": "published",
+         "cold_ms": 8440.192,
+         "warm_ms": 52.054,
+         "cold_gets": 176,
+         "warm_gets": 0,
+         "cold_bytes": 1476395008,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.262,
+         "warm_cpu_seconds": 0.366
+        },
+        "Q54": {
+         "status": "published",
+         "cold_ms": 5865.382,
+         "warm_ms": 1086.658,
+         "cold_gets": 128,
+         "warm_gets": 0,
+         "cold_bytes": 1073741824,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 7.919,
+         "warm_cpu_seconds": 4.449
+        },
+        "Q55": {
+         "status": "published",
+         "cold_ms": 3813.342,
+         "warm_ms": 530.597,
+         "cold_gets": 77,
+         "warm_gets": 0,
+         "cold_bytes": 645922816,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.596,
+         "warm_cpu_seconds": 2.17
+        },
+        "Q56": {
+         "status": "published",
+         "cold_ms": 6024.841,
+         "warm_ms": 707.611,
+         "cold_gets": 128,
+         "warm_gets": 0,
+         "cold_bytes": 1073741824,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 6.664,
+         "warm_cpu_seconds": 2.91
+        },
+        "Q57": {
+         "status": "published",
+         "cold_ms": 5376.859,
+         "warm_ms": 1230.459,
+         "cold_gets": 112,
+         "warm_gets": 0,
+         "cold_bytes": 939524096,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 8.08,
+         "warm_cpu_seconds": 5.067
+        },
+        "Q58": {
+         "status": "published",
+         "cold_ms": 3505.201,
+         "warm_ms": 613.332,
+         "cold_gets": 64,
+         "warm_gets": 0,
+         "cold_bytes": 536870912,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.911,
+         "warm_cpu_seconds": 2.501
+        },
+        "Q60": {
+         "status": "published",
+         "cold_ms": 5632.626,
+         "warm_ms": 1219.028,
+         "cold_gets": 112,
+         "warm_gets": 0,
+         "cold_bytes": 939524096,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 7.918,
+         "warm_cpu_seconds": 5.013
+        },
+        "Q61": {
+         "status": "published",
+         "cold_ms": 10887.104,
+         "warm_ms": 1032.881,
+         "cold_gets": 272,
+         "warm_gets": 0,
+         "cold_bytes": 2281701376,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 9.539,
+         "warm_cpu_seconds": 4.195
+        },
+        "Q62": {
+         "status": "published",
+         "cold_ms": 9141.175,
+         "warm_ms": 1276.438,
+         "cold_gets": 208,
+         "warm_gets": 0,
+         "cold_bytes": 1744830464,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 10.149,
+         "warm_cpu_seconds": 5.172
+        },
+        "Q63": {
+         "status": "published",
+         "cold_ms": 14557.216,
+         "warm_ms": 2023.211,
+         "cold_gets": 288,
+         "warm_gets": 0,
+         "cold_bytes": 2415919104,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 15.155,
+         "warm_cpu_seconds": 8.278
+        },
+        "Q64": {
+         "status": "published",
+         "cold_ms": 14512.875,
+         "warm_ms": 2063.42,
+         "cold_gets": 336,
+         "warm_gets": 0,
+         "cold_bytes": 2818572288,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 15.054,
+         "warm_cpu_seconds": 8.347
+        },
+        "Q65": {
+         "status": "published",
+         "cold_ms": 10451.456,
+         "warm_ms": 1021.546,
+         "cold_gets": 272,
+         "warm_gets": 0,
+         "cold_bytes": 2281701376,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 9.596,
+         "warm_cpu_seconds": 4.142
+        },
+        "Q66": {
+         "status": "published",
+         "cold_ms": 7112.503,
+         "warm_ms": 2166.831,
+         "cold_gets": 125,
+         "warm_gets": 0,
+         "cold_bytes": 1048576000,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 12.061,
+         "warm_cpu_seconds": 8.768
+        },
+        "Q67": {
+         "status": "published",
+         "cold_ms": 8135.917,
+         "warm_ms": 2228.518,
+         "cold_gets": 160,
+         "warm_gets": 0,
+         "cold_bytes": 1342177280,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 13.065,
+         "warm_cpu_seconds": 9.058
+        },
+        "Q68": {
+         "status": "published",
+         "cold_ms": 6587.233,
+         "warm_ms": 38.953,
+         "cold_gets": 240,
+         "warm_gets": 0,
+         "cold_bytes": 2013265920,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 5.843,
+         "warm_cpu_seconds": 0.605
+        },
+        "Q69": {
+         "status": "published",
+         "cold_ms": 15754.245,
+         "warm_ms": 222.525,
+         "cold_gets": 499,
+         "warm_gets": 0,
+         "cold_bytes": 4185915392,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 11.398,
+         "warm_cpu_seconds": 1.213
+        },
+        "Q70": {
+         "status": "published",
+         "cold_ms": 13515.093,
+         "warm_ms": 254.94,
+         "cold_gets": 435,
+         "warm_gets": 0,
+         "cold_bytes": 3649044480,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 10.099,
+         "warm_cpu_seconds": 1.608
+        },
+        "Q71": {
+         "status": "published",
+         "cold_ms": 12667.82,
+         "warm_ms": 46.382,
+         "cold_gets": 371,
+         "warm_gets": 0,
+         "cold_bytes": 3112173568,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 7.941,
+         "warm_cpu_seconds": 0.65
+        },
+        "Q72": {
+         "status": "published",
+         "cold_ms": 6687.376,
+         "warm_ms": 35.614,
+         "cold_gets": 209,
+         "warm_gets": 0,
+         "cold_bytes": 1753219072,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 5.037,
+         "warm_cpu_seconds": 0.524
+        },
+        "Q73": {
+         "status": "published",
+         "cold_ms": 4393.85,
+         "warm_ms": 38.766,
+         "cold_gets": 116,
+         "warm_gets": 0,
+         "cold_bytes": 973078528,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 3.174,
+         "warm_cpu_seconds": 0.648
+        },
+        "Q74": {
+         "status": "published",
+         "cold_ms": 7494.209,
+         "warm_ms": 39.281,
+         "cold_gets": 270,
+         "warm_gets": 0,
+         "cold_bytes": 2264924160,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 6.027,
+         "warm_cpu_seconds": 0.516
+        },
+        "Q75": {
+         "status": "published",
+         "cold_ms": 14326.303,
+         "warm_ms": 333.29,
+         "cold_gets": 490,
+         "warm_gets": 0,
+         "cold_bytes": 4110417920,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 11.859,
+         "warm_cpu_seconds": 1.989
+        },
+        "Q76": {
+         "status": "published",
+         "cold_ms": 5307.417,
+         "warm_ms": 151.339,
+         "cold_gets": 105,
+         "warm_gets": 0,
+         "cold_bytes": 880803840,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 4.308,
+         "warm_cpu_seconds": 0.954
+        },
+        "Q77": {
+         "status": "published",
+         "cold_ms": 10636.516,
+         "warm_ms": 1113.378,
+         "cold_gets": 233,
+         "warm_gets": 0,
+         "cold_bytes": 1954545664,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 10.493,
+         "warm_cpu_seconds": 4.634
+        },
+        "Q78": {
+         "status": "published",
+         "cold_ms": 5253.354,
+         "warm_ms": 32.742,
+         "cold_gets": 250,
+         "warm_gets": 0,
+         "cold_bytes": 2097152000,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 5.402,
+         "warm_cpu_seconds": 0.459
+        },
+        "Q79": {
+         "status": "published",
+         "cold_ms": 12040.033,
+         "warm_ms": 84.4,
+         "cold_gets": 249,
+         "warm_gets": 0,
+         "cold_bytes": 2088763392,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 5.831,
+         "warm_cpu_seconds": 0.659
+        },
+        "Q80": {
+         "status": "published",
+         "cold_ms": 5193.829,
+         "warm_ms": 76.554,
+         "cold_gets": 88,
+         "warm_gets": 0,
+         "cold_bytes": 738197504,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.779,
+         "warm_cpu_seconds": 0.677
+        },
+        "Q81": {
+         "status": "published",
+         "cold_ms": 2696.47,
+         "warm_ms": 71.919,
+         "cold_gets": 38,
+         "warm_gets": 0,
+         "cold_bytes": 318767104,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 1.937,
+         "warm_cpu_seconds": 0.479
+        },
+        "Q82": {
+         "status": "published",
+         "cold_ms": 4333.913,
+         "warm_ms": 68.984,
+         "cold_gets": 57,
+         "warm_gets": 0,
+         "cold_bytes": 478150656,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 2.145,
+         "warm_cpu_seconds": 0.42
+        },
+        "Q83": {
+         "status": "published",
+         "cold_ms": 8195.144,
+         "warm_ms": 47.5,
+         "cold_gets": 325,
+         "warm_gets": 0,
+         "cold_bytes": 2726297600,
+         "warm_bytes": 0,
+         "cold_cpu_seconds": 7.778,
+         "warm_cpu_seconds": 0.588
+        }
+       },
+       "place": {
+        "cold": 4,
+        "warm": 2
+       }
+      }
+     },
+     "notes": [
+      "The engine built a local index and exported a searchable snapshot to S3. The publisher reports 16 shards. The S3 file count is unavailable.",
+      "Median of three rounds. The snapshot repository counts GETs. Reported bytes measure file-cache growth in whole 8 MiB blocks.",
+      "Datadog Hippodrome says in its run set's README: “OpenSearch's hot tries read its local file cache (0 S3 GETs), not S3: only its cold try is comparable with the other columns.”"
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 2.2672609045333334,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 1.8392325082430616,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    },
+    {
+     "engine": "duckdb",
+     "name": "DuckDB",
+     "version": "2.0.0 (threads=16, memory_limit=48GB, external_file_cache=false, metadata_cache=true, sorted_by=ServiceName, Timestamp)",
+     "date": "2026-11-01",
+     "origin": {
+      "kind": "published",
+      "publisher": "Datadog Hippodrome",
+      "url": "https://hippodrome.datadoghq.com/",
+      "revision": "1c980fe76da93132c3010d974e5746df7d276b10",
+      "files": [
+       {
+        "label": "Results",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/duckdb-parquet/results/duckdb-parquet_d1b-s3-sorted_otel_logs_1b.json",
+        "sha256": "2d6667d5c3342a74aa59e83ea43b46ed0c3570cb01d8bf6c93c3eb17b978e63d"
+       },
+       {
+        "label": "Load",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/duckdb-parquet/results/load/otel_logs_1b.d1b-s3-sorted.json",
+        "sha256": "494c80f810c3600821c483c7b992a8c0359695d1db7c9e8174f2f106cf31beed"
+       },
+       {
+        "label": "Round 1",
+        "url": "https://raw.githubusercontent.com/quickwit-oss/searchbench/1c980fe76da93132c3010d974e5746df7d276b10/runs/hippo-20261105/duckdb-parquet/results/duckdb-parquet_d1b-s3-sorted_otel_logs_1b.json",
+        "sha256": "2d6667d5c3342a74aa59e83ea43b46ed0c3570cb01d8bf6c93c3eb17b978e63d"
+       }
+      ]
+     },
+     "machine": {
+      "instance": "m8gd.4xlarge",
+      "region": "us-east-1"
+     },
+     "load": {
+      "per_s": 688313.6728004592,
+      "mib_per_s": 282.0667125724385,
+      "seconds": 1452.826,
+      "engine_cpu_seconds": 10056.715,
+      "until": "its one sorted Parquet file was on S3"
+     },
+     "stored": {
+      "bytes": 26563676013,
+      "per_unit": 26.563676013,
+      "objects": {
+       "kind": "Parquet file",
+       "count": 1
+      }
+     },
+     "sets": {
+      "queries": {
+       "rounds": 1,
+       "latency": {
+        "asked": 57,
+        "of": 57,
+        "cold_ms": 7768.68693841268,
+        "warm_ms": 6683.290823375618
+       },
+       "checked": null,
+       "reads": {
+        "cold_gets": 401572,
+        "cold_bytes": 357432790127,
+        "warm_gets": 401009,
+        "warm_bytes": 356289331813,
+        "questions": 57
+       },
+       "families": {
+        "count": {
+         "asked": 28,
+         "of": 28,
+         "cold_ms": 12683.534,
+         "warm_ms": 11913.553
+        },
+        "group_by": {
+         "asked": 13,
+         "of": 13,
+         "cold_ms": 12245.0,
+         "warm_ms": 11757.108
+        },
+        "recent": {
+         "asked": 16,
+         "of": 16,
+         "cold_ms": 2276.284,
+         "warm_ms": 1535.807
+        }
+       },
+       "warm_from_local_disk": false,
+       "questions": {
+        "Q01": {
+         "status": "published",
+         "cold_ms": 15907.400943,
+         "warm_ms": 11267.969468,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 150.92,
+         "warm_cpu_seconds": 148.97
+        },
+        "Q02": {
+         "status": "published",
+         "cold_ms": 10621.558302,
+         "warm_ms": 8861.191893,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 131.26,
+         "warm_cpu_seconds": 133.35
+        },
+        "Q03": {
+         "status": "published",
+         "cold_ms": 11489.303079,
+         "warm_ms": 10999.204685,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 169.42,
+         "warm_cpu_seconds": 169.37
+        },
+        "Q04": {
+         "status": "published",
+         "cold_ms": 14031.168587,
+         "warm_ms": 13462.985518,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 210.95,
+         "warm_cpu_seconds": 211.22
+        },
+        "Q05": {
+         "status": "published",
+         "cold_ms": 10262.380795,
+         "warm_ms": 9550.324429,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 150.45,
+         "warm_cpu_seconds": 147.93
+        },
+        "Q06": {
+         "status": "published",
+         "cold_ms": 14771.823387,
+         "warm_ms": 14241.199017,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 225.57,
+         "warm_cpu_seconds": 225.84
+        },
+        "Q07": {
+         "status": "published",
+         "cold_ms": 25005.607656,
+         "warm_ms": 24273.668009,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 387.07,
+         "warm_cpu_seconds": 386.43
+        },
+        "Q08": {
+         "status": "published",
+         "cold_ms": 24492.809946,
+         "warm_ms": 23985.773665,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 382.19,
+         "warm_cpu_seconds": 381.67
+        },
+        "Q09": {
+         "status": "published",
+         "cold_ms": 34937.889655,
+         "warm_ms": 34404.967328,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 548.49,
+         "warm_cpu_seconds": 547.93
+        },
+        "Q10": {
+         "status": "published",
+         "cold_ms": 10572.058864,
+         "warm_ms": 10015.837873,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 157.92,
+         "warm_cpu_seconds": 156.1
+        },
+        "Q11": {
+         "status": "published",
+         "cold_ms": 13126.616067,
+         "warm_ms": 12602.997243,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 197.59,
+         "warm_cpu_seconds": 197.06
+        },
+        "Q12": {
+         "status": "published",
+         "cold_ms": 9358.713638,
+         "warm_ms": 8787.291719,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 139.79,
+         "warm_cpu_seconds": 138.17
+        },
+        "Q14": {
+         "status": "published",
+         "cold_ms": 18545.515677,
+         "warm_ms": 18036.55051,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 286.07,
+         "warm_cpu_seconds": 285.98
+        },
+        "Q15": {
+         "status": "published",
+         "cold_ms": 12124.305393,
+         "warm_ms": 11706.098795,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 182.1,
+         "warm_cpu_seconds": 180.97
+        },
+        "Q16": {
+         "status": "published",
+         "cold_ms": 9618.736423,
+         "warm_ms": 9235.731873,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 143.37,
+         "warm_cpu_seconds": 144.19
+        },
+        "Q17": {
+         "status": "published",
+         "cold_ms": 10793.51188,
+         "warm_ms": 10289.177862,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 161.59,
+         "warm_cpu_seconds": 161.29
+        },
+        "Q18": {
+         "status": "published",
+         "cold_ms": 9789.621224,
+         "warm_ms": 9487.270819,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 146.17,
+         "warm_cpu_seconds": 147.57
+        },
+        "Q19": {
+         "status": "published",
+         "cold_ms": 11985.32228,
+         "warm_ms": 11493.544625,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 180.95,
+         "warm_cpu_seconds": 179.34
+        },
+        "Q20": {
+         "status": "published",
+         "cold_ms": 9867.240958,
+         "warm_ms": 9869.516353,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 147.13,
+         "warm_cpu_seconds": 147.71
+        },
+        "Q21": {
+         "status": "published",
+         "cold_ms": 9900.399412,
+         "warm_ms": 9243.345759,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 146.09,
+         "warm_cpu_seconds": 143.59
+        },
+        "Q25": {
+         "status": "published",
+         "cold_ms": 9861.957142,
+         "warm_ms": 9378.682597,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 146.29,
+         "warm_cpu_seconds": 147.28
+        },
+        "Q26": {
+         "status": "published",
+         "cold_ms": 12355.078935,
+         "warm_ms": 11130.40493,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 174.66,
+         "warm_cpu_seconds": 173.13
+        },
+        "Q27": {
+         "status": "published",
+         "cold_ms": 9143.963722,
+         "warm_ms": 8625.831708,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 135.09,
+         "warm_cpu_seconds": 134.02
+        },
+        "Q28": {
+         "status": "published",
+         "cold_ms": 13522.50974,
+         "warm_ms": 13027.315742,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 204.9,
+         "warm_cpu_seconds": 204.56
+        },
+        "Q29": {
+         "status": "published",
+         "cold_ms": 18541.537406,
+         "warm_ms": 18194.289663,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 287.4,
+         "warm_cpu_seconds": 288.8
+        },
+        "Q30": {
+         "status": "published",
+         "cold_ms": 10206.593576,
+         "warm_ms": 9553.870057,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 152.38,
+         "warm_cpu_seconds": 150.03
+        },
+        "Q31": {
+         "status": "published",
+         "cold_ms": 3661.30874,
+         "warm_ms": 3101.342438,
+         "cold_gets": 2394,
+         "warm_gets": 2383,
+         "cold_bytes": 1167123257,
+         "warm_bytes": 1147567222,
+         "cold_cpu_seconds": 47.69,
+         "warm_cpu_seconds": 47.15
+        },
+        "Q32": {
+         "status": "published",
+         "cold_ms": 24258.5972,
+         "warm_ms": 23873.384747,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6067283020,
+         "warm_bytes": 6047726985,
+         "cold_cpu_seconds": 380.6,
+         "warm_cpu_seconds": 379.88
+        },
+        "Q54": {
+         "status": "published",
+         "cold_ms": 14827.794693,
+         "warm_ms": 14423.749085,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6248979509,
+         "warm_bytes": 6229423474,
+         "cold_cpu_seconds": 228.35,
+         "warm_cpu_seconds": 228.65
+        },
+        "Q55": {
+         "status": "published",
+         "cold_ms": 9872.603418,
+         "warm_ms": 9514.233864,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6248979509,
+         "warm_bytes": 6229423474,
+         "cold_cpu_seconds": 148.14,
+         "warm_cpu_seconds": 146.9
+        },
+        "Q56": {
+         "status": "published",
+         "cold_ms": 11568.432787,
+         "warm_ms": 11014.210743,
+         "cold_gets": 9104,
+         "warm_gets": 9093,
+         "cold_bytes": 6248979509,
+         "warm_bytes": 6229423474,
+         "cold_cpu_seconds": 173.75,
+         "warm_cpu_seconds": 172.2
+        },
+        "Q57": {
+         "status": "published",
+         "cold_ms": 15263.540216,
+         "warm_ms": 14777.493138,
+         "cold_gets": 9169,
+         "warm_gets": 9158,
+         "cold_bytes": 9705404627,
+         "warm_bytes": 9685848592,
+         "cold_cpu_seconds": 234.37,
+         "warm_cpu_seconds": 233.11
+        },
+        "Q58": {
+         "status": "published",
+         "cold_ms": 10089.164715,
+         "warm_ms": 10507.670064,
+         "cold_gets": 9169,
+         "warm_gets": 9158,
+         "cold_bytes": 9705404627,
+         "warm_bytes": 9685848592,
+         "cold_cpu_seconds": 149.31,
+         "warm_cpu_seconds": 151.28
+        },
+        "Q60": {
+         "status": "published",
+         "cold_ms": 15399.291642,
+         "warm_ms": 14746.01212,
+         "cold_gets": 9169,
+         "warm_gets": 9158,
+         "cold_bytes": 9705404627,
+         "warm_bytes": 9685848592,
+         "cold_cpu_seconds": 233.94,
+         "warm_cpu_seconds": 234.43
+        },
+        "Q61": {
+         "status": "published",
+         "cold_ms": 12152.468591,
+         "warm_ms": 11673.62604,
+         "cold_gets": 9928,
+         "warm_gets": 9917,
+         "cold_bytes": 14950563996,
+         "warm_bytes": 14880110834,
+         "cold_cpu_seconds": 179.59,
+         "warm_cpu_seconds": 180.15
+        },
+        "Q62": {
+         "status": "published",
+         "cold_ms": 13318.81106,
+         "warm_ms": 12711.776859,
+         "cold_gets": 9928,
+         "warm_gets": 9917,
+         "cold_bytes": 14811326018,
+         "warm_bytes": 14883922358,
+         "cold_cpu_seconds": 199.79,
+         "warm_cpu_seconds": 197.25
+        },
+        "Q63": {
+         "status": "published",
+         "cold_ms": 15078.317667,
+         "warm_ms": 14232.747715,
+         "cold_gets": 9928,
+         "warm_gets": 9917,
+         "cold_bytes": 14933588229,
+         "warm_bytes": 14691834948,
+         "cold_cpu_seconds": 224.01,
+         "warm_cpu_seconds": 221.92
+        },
+        "Q64": {
+         "status": "published",
+         "cold_ms": 20879.007126,
+         "warm_ms": 20179.50768,
+         "cold_gets": 9928,
+         "warm_gets": 9917,
+         "cold_bytes": 14952452778,
+         "warm_bytes": 14932896743,
+         "cold_cpu_seconds": 324.56,
+         "warm_cpu_seconds": 323.2
+        },
+        "Q65": {
+         "status": "published",
+         "cold_ms": 11854.205299,
+         "warm_ms": 11423.800991,
+         "cold_gets": 9928,
+         "warm_gets": 9917,
+         "cold_bytes": 14909088511,
+         "warm_bytes": 14904616828,
+         "cold_cpu_seconds": 174.13,
+         "warm_cpu_seconds": 174.91
+        },
+        "Q66": {
+         "status": "published",
+         "cold_ms": 3734.214042,
+         "warm_ms": 3253.37159,
+         "cold_gets": 2458,
+         "warm_gets": 2447,
+         "cold_bytes": 1254054616,
+         "warm_bytes": 1234498581,
+         "cold_cpu_seconds": 49.57,
+         "warm_cpu_seconds": 49.07
+        },
+        "Q67": {
+         "status": "published",
+         "cold_ms": 15360.527079,
+         "warm_ms": 14961.115065,
+         "cold_gets": 9169,
+         "warm_gets": 9158,
+         "cold_bytes": 9887101116,
+         "warm_bytes": 9867545081,
+         "cold_cpu_seconds": 236.92,
+         "warm_cpu_seconds": 237.0
+        },
+        "Q68": {
+         "status": "published",
+         "cold_ms": 1310.124013,
+         "warm_ms": 806.584874,
+         "cold_gets": 459,
+         "warm_gets": 448,
+         "cold_bytes": 922801131,
+         "warm_bytes": 903245096,
+         "cold_cpu_seconds": 10.86,
+         "warm_cpu_seconds": 9.69
+        },
+        "Q69": {
+         "status": "published",
+         "cold_ms": 1928.26619,
+         "warm_ms": 1527.139817,
+         "cold_gets": 1008,
+         "warm_gets": 1002,
+         "cold_bytes": 1865768906,
+         "warm_bytes": 1843896756,
+         "cold_cpu_seconds": 9.9,
+         "warm_cpu_seconds": 9.82
+        },
+        "Q70": {
+         "status": "published",
+         "cold_ms": 5483.56997,
+         "warm_ms": 4923.264122,
+         "cold_gets": 4297,
+         "warm_gets": 4212,
+         "cold_bytes": 7769763016,
+         "warm_bytes": 7645736696,
+         "cold_cpu_seconds": 75.72,
+         "warm_cpu_seconds": 74.91
+        },
+        "Q71": {
+         "status": "published",
+         "cold_ms": 12530.042274,
+         "warm_ms": 12074.827952,
+         "cold_gets": 7439,
+         "warm_gets": 7428,
+         "cold_bytes": 10854867899,
+         "warm_bytes": 10835311864,
+         "cold_cpu_seconds": 188.69,
+         "warm_cpu_seconds": 187.98
+        },
+        "Q72": {
+         "status": "published",
+         "cold_ms": 1375.547305,
+         "warm_ms": 865.444421,
+         "cold_gets": 747,
+         "warm_gets": 736,
+         "cold_bytes": 1042618711,
+         "warm_bytes": 1023062676,
+         "cold_cpu_seconds": 11.95,
+         "warm_cpu_seconds": 11.31
+        },
+        "Q73": {
+         "status": "published",
+         "cold_ms": 4214.315746,
+         "warm_ms": 3711.26982,
+         "cold_gets": 3567,
+         "warm_gets": 3556,
+         "cold_bytes": 6402519389,
+         "warm_bytes": 6382963354,
+         "cold_cpu_seconds": 31.66,
+         "warm_cpu_seconds": 31.11
+        },
+        "Q74": {
+         "status": "published",
+         "cold_ms": 9095.871019,
+         "warm_ms": 8684.668518,
+         "cold_gets": 7439,
+         "warm_gets": 7428,
+         "cold_bytes": 10854867899,
+         "warm_bytes": 10835311864,
+         "cold_cpu_seconds": 134.8,
+         "warm_cpu_seconds": 134.16
+        },
+        "Q75": {
+         "status": "published",
+         "cold_ms": 716.003355,
+         "warm_ms": 299.231911,
+         "cold_gets": 159,
+         "warm_gets": 148,
+         "cold_bytes": 128660028,
+         "warm_bytes": 109103993,
+         "cold_cpu_seconds": 2.22,
+         "warm_cpu_seconds": 1.44
+        },
+        "Q76": {
+         "status": "published",
+         "cold_ms": 811.378725,
+         "warm_ms": 274.091334,
+         "cold_gets": 150,
+         "warm_gets": 129,
+         "cold_bytes": 295479165,
+         "warm_bytes": 255768425,
+         "cold_cpu_seconds": 1.76,
+         "warm_cpu_seconds": 0.99
+        },
+        "Q77": {
+         "status": "published",
+         "cold_ms": 997.754746,
+         "warm_ms": 627.667388,
+         "cold_gets": 209,
+         "warm_gets": 198,
+         "cold_bytes": 330726471,
+         "warm_bytes": 311170436,
+         "cold_cpu_seconds": 2.02,
+         "warm_cpu_seconds": 1.41
+        },
+        "Q78": {
+         "status": "published",
+         "cold_ms": 2764.541604,
+         "warm_ms": 3385.165926,
+         "cold_gets": 742,
+         "warm_gets": 874,
+         "cold_bytes": 1212875880,
+         "warm_bytes": 1457354277,
+         "cold_cpu_seconds": 11.52,
+         "warm_cpu_seconds": 13.22
+        },
+        "Q79": {
+         "status": "published",
+         "cold_ms": 6201.919115,
+         "warm_ms": 5773.35912,
+         "cold_gets": 5128,
+         "warm_gets": 5117,
+         "cold_bytes": 8181979846,
+         "warm_bytes": 8162423811,
+         "cold_cpu_seconds": 89.54,
+         "warm_cpu_seconds": 88.16
+        },
+        "Q80": {
+         "status": "published",
+         "cold_ms": 666.857642,
+         "warm_ms": 224.208377,
+         "cold_gets": 266,
+         "warm_gets": 255,
+         "cold_bytes": 181733190,
+         "warm_bytes": 162177155,
+         "cold_cpu_seconds": 1.4,
+         "warm_cpu_seconds": 0.7
+        },
+        "Q81": {
+         "status": "published",
+         "cold_ms": 555.127557,
+         "warm_ms": 160.039011,
+         "cold_gets": 141,
+         "warm_gets": 130,
+         "cold_bytes": 70864787,
+         "warm_bytes": 51308752,
+         "cold_cpu_seconds": 0.92,
+         "warm_cpu_seconds": 0.28
+        },
+        "Q82": {
+         "status": "published",
+         "cold_ms": 5933.40384,
+         "warm_ms": 6328.924975,
+         "cold_gets": 5128,
+         "warm_gets": 5117,
+         "cold_bytes": 8181979846,
+         "warm_bytes": 8162423811,
+         "cold_cpu_seconds": 85.05,
+         "warm_cpu_seconds": 86.19
+        },
+        "Q83": {
+         "status": "published",
+         "cold_ms": 2600.387393,
+         "warm_ms": 2052.864979,
+         "cold_gets": 405,
+         "warm_gets": 394,
+         "cold_bytes": 590191494,
+         "warm_bytes": 570635459,
+         "cold_cpu_seconds": 10.22,
+         "warm_cpu_seconds": 9.56
+        }
+       },
+       "place": {
+        "cold": 5,
+        "warm": 5
+       }
+      }
+     },
+     "notes": [
+      "Ingestion wrote a sorted Parquet copy. The engine ran in the loader process, whose CPU is counted as engine CPU.",
+      "HTTP log from the single round, including Parquet metadata reads."
+     ],
+     "cost": {
+      "load": {
+       "usd_per_billion": 0.3723108762666667,
+       "usd_per_hour": 0.92256,
+       "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
+       "why_not": null
+      },
+      "stored": {
+       "usd_per_month_per_billion": 0.5690050761206076,
+       "usd_per_gb_month": 0.023,
+       "price": "$0.023 per GB - first 50 TB / month of storage used",
+       "store": "Amazon S3 Standard",
+       "why_not": null
+      }
+     }
+    }
+   ],
+   "standing": {
+    "machine": "m8gd.4xlarge",
+    "machines": [
+     "m8gd.4xlarge"
+    ],
+    "rows": [
+     {
+      "engine": "siglake",
+      "record": 0,
+      "earlier": [],
+      "elsewhere": []
+     },
+     {
+      "engine": "quickwit-oss",
+      "record": 1,
+      "earlier": [],
+      "elsewhere": []
+     },
+     {
+      "engine": "datadog-byoc",
+      "record": 2,
+      "earlier": [],
+      "elsewhere": []
+     },
+     {
+      "engine": "clickhouse",
+      "record": 3,
+      "earlier": [],
+      "elsewhere": []
+     },
+     {
+      "engine": "opensearch",
+      "record": 4,
+      "earlier": [],
+      "elsewhere": []
+     },
+     {
+      "engine": "duckdb",
+      "record": 5,
+      "earlier": [],
+      "elsewhere": []
+     }
+    ]
+   },
+   "downloads": {
+    "records": {
+     "file": "data/hippodrome-1b-records.csv",
+     "bytes": 4378
+    },
+    "sets": {
+     "queries": {
+      "standings": {
+       "file": "data/hippodrome-1b-queries-standings.csv",
+       "bytes": 3804
+      },
+      "families": {
+       "file": "data/hippodrome-1b-queries-families.csv",
+       "bytes": 8824
+      },
+      "questions": {
+       "file": "data/hippodrome-1b-queries-questions.csv",
+       "bytes": 195016
+      }
+     }
+    }
+   }
+  }
+ ],
+ "sets": [
+  {
+   "id": "queries",
+   "label": "57 queries",
+   "unit": {
+    "one": "query",
+    "many": "queries"
+   },
+   "count": 57,
+   "families": [
+    {
+     "id": "count",
+     "label": "Counts",
+     "count": 28
+    },
+    {
+     "id": "group_by",
+     "label": "Group-bys",
+     "count": 13
+    },
+    {
+     "id": "recent",
+     "label": "Time-window fetches",
+     "count": 16
+    }
+   ],
+   "rule": "Before every query the engine is stopped, the machine's page cache is dropped and the engine is started. The query is then sent three times: the first is the cold one, and the warm figure is the lower of the other two, each taken as its median over the rounds. Each engine's rounds are in its row.",
+   "compared": "Of Siglake the first answer of each round is compared with a reference answer, the later ones are checked for errors only, and its table was counted. Of Quickwit one answer a round is compared with the same reference. The publisher's answers were not checked for this site, and the result files its figures are read from hold no count of checked ones. Its account of the runs says that 56 of OpenSearch's 57 answers are ClickHouse's in every round.",
+   "forms_note": null,
+   "forms": [
+    {
+     "id": "published",
+     "label": "As published"
+    },
+    {
+     "id": "siglake",
+     "label": "Siglake"
+    }
+   ],
+   "questions": [
+    {
+     "id": "Q01",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=term freq=hi",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error')"
+      }
+     }
+    },
+    {
+     "id": "Q02",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=term freq=lo",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'payment');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'payment')"
+      }
+     }
+    },
+    {
+     "id": "Q03",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=and freq=hi (AND, 2 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'order']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed order')"
+      }
+     }
+    },
+    {
+     "id": "Q04",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=and freq=hi (AND, 4 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'charge', 'card', 'cache']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed charge card cache')"
+      }
+     }
+    },
+    {
+     "id": "Q05",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=and freq=lo (AND, 8 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_all(Body, ['failed', 'send', 'order', 'confirmation', 'email', 'service', 'expected', 'post']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'failed send order confirmation email service expected post')"
+      }
+     }
+    },
+    {
+     "id": "Q06",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or freq=hi (OR, 2 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['error', 'failed']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_any(body, 'error failed')"
+      }
+     }
+    },
+    {
+     "id": "Q07",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or freq=hi (OR, 4 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion', 'post']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_any(body, 'connection request conversion post')"
+      }
+     }
+    },
+    {
+     "id": "Q08",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or freq=mid (OR, 8 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['payment', 'exception', 'refused', 'send', 'confirmation', 'email', 'expected', 'deadline']);"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_any(body, 'payment exception refused send confirmation email expected deadline')"
+      }
+     }
+    },
+    {
+     "id": "Q09",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or,minmatch freq=hi (>=2 of 4)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE (sb_all(Body, ['error', 'failed']) OR sb_all(Body, ['error', 'charge']) OR sb_all(Body, ['error', 'cache']) OR sb_all(Body, ['failed', 'charge']) OR sb_all(Body, ['failed', 'cache']) OR sb_all(Body, ['charge', 'cache']));"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE (word_terms(body, 'error failed') OR word_terms(body, 'error charge') OR word_terms(body, 'error cache') OR word_terms(body, 'failed charge') OR word_terms(body, 'failed cache') OR word_terms(body, 'charge cache'))"
+      }
+     }
+    },
+    {
+     "id": "Q10",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=phrase freq=mid (phrase, 2 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'place order');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'place order')"
+      }
+     }
+    },
+    {
+     "id": "Q11",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=phrase freq=mid (phrase, 4 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order')"
+      }
+     }
+    },
+    {
+     "id": "Q12",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=phrase freq=lo (phrase, 8 tokens)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'post to email service expected 200 got 500');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'post to email service expected 200 got 500')"
+      }
+     }
+    },
+    {
+     "id": "Q14",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=phrase,or freq=hi (phrase OR term)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') OR sb_term(Body, 'charge');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order') OR word_terms(body, 'charge')"
+      }
+     }
+    },
+    {
+     "id": "Q15",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=phrase,and freq=mid (phrase AND term)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND sb_term(Body, 'charge');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_phrase(body, 'failed to place order') AND word_terms(body, 'charge')"
+      }
+     }
+    },
+    {
+     "id": "Q16",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=regexp freq=hi (charg.*)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'charg');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'charg')"
+      }
+     }
+    },
+    {
+     "id": "Q17",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=regexp freq=hi (ord.*)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'ord');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'ord')"
+      }
+     }
+    },
+    {
+     "id": "Q18",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=regexp freq=mid (conn.*)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')"
+      }
+     }
+    },
+    {
+     "id": "Q19",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=regexp freq=hi (single-char wildcard mid: c.che -> cache)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_has(Body, 'che') AND sb_token_re(Body, '[cC]' || sb_alnum() || '[cC][hH][eE]');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_pattern(body, 'c?che')"
+      }
+     }
+    },
+    {
+     "id": "Q20",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=prefix freq=mid (conn)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')"
+      }
+     }
+    },
+    {
+     "id": "Q21",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=prefix freq=hi (charg)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'charg');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'charg')"
+      }
+     }
+    },
+    {
+     "id": "Q25",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=like freq=mid (prefix wildcard conn%)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_prefix(Body, 'conn');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_prefix(body, 'conn')"
+      }
+     }
+    },
+    {
+     "id": "Q26",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=like freq=hi (suffix wildcard %tion)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_suffix(Body, 'tion');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_pattern(body, '*tion')"
+      }
+     }
+    },
+    {
+     "id": "Q27",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=like freq=mid (middle wildcard %nnec%)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_infix(Body, 'nnec');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_pattern(body, '*nnec*')"
+      }
+     }
+    },
+    {
+     "id": "Q28",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=and,negation freq=hi (error but NOT cache)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error') AND NOT sb_term(Body, 'cache');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error') AND NOT word_terms(body, 'cache')"
+      }
+     }
+    },
+    {
+     "id": "Q29",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or,negation freq=hi (error/failed, excluding charge)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) AND NOT sb_term(Body, 'charge');"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_any(body, 'error failed') AND NOT word_terms(body, 'charge')"
+      }
+     }
+    },
+    {
+     "id": "Q30",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=term,window freq=hi (term + Timestamp BETWEEN 6h)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'"
+      }
+     }
+    },
+    {
+     "id": "Q31",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=and,window freq=hi (term + service + Timestamp BETWEEN 6h)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE ServiceName = 'frontend' AND sb_term(Body, 'failed') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE service_name = 'frontend' AND word_terms(body, 'failed') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'"
+      }
+     }
+    },
+    {
+     "id": "Q32",
+     "name": null,
+     "family": "count",
+     "description": "task=count filter=or,window freq=mid (8-token OR within a BETWEEN 6h window)",
+     "forms": {
+      "published": {
+       "text": "SELECT count() FROM otel_logs WHERE sb_any(Body, ['payment', 'exception', 'refused', 'send', 'confirmation', 'email', 'expected', 'deadline']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00';"
+      },
+      "siglake": {
+       "text": "SELECT count(*) FROM hippo WHERE word_any(body, 'payment exception refused send confirmation email expected deadline') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00'"
+      }
+     }
+    },
+    {
+     "id": "Q54",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=or freq=hi (key=SeverityText, ordered)",
+     "forms": {
+      "published": {
+       "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY SeverityText ORDER BY cnt DESC;"
+      },
+      "siglake": {
+       "text": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY severity_text ORDER BY cnt DESC"
+      }
+     }
+    },
+    {
+     "id": "Q55",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=term freq=hi (key=SeverityText, ordered)",
+     "forms": {
+      "published": {
+       "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'charge') GROUP BY SeverityText ORDER BY cnt DESC;"
+      },
+      "siglake": {
+       "text": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_terms(body, 'charge') GROUP BY severity_text ORDER BY cnt DESC"
+      }
+     }
+    },
+    {
+     "id": "Q56",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=and freq=hi (key=SeverityText, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE sb_all(Body, ['failed', 'order']) GROUP BY SeverityText;"
+      },
+      "siglake": {
+       "text": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE word_terms(body, 'failed order') GROUP BY severity_text"
+      }
+     }
+    },
+    {
+     "id": "Q57",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=or freq=hi (key=ScopeName, top 20 ordered)",
+     "forms": {
+      "published": {
+       "text": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20;"
+      },
+      "siglake": {
+       "text": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20"
+      }
+     }
+    },
+    {
+     "id": "Q58",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=regexp freq=hi (key=ScopeName)",
+     "forms": {
+      "published": {
+       "text": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_prefix(Body, 'charg') GROUP BY ScopeName ORDER BY cnt DESC LIMIT 20;"
+      },
+      "siglake": {
+       "text": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_prefix(body, 'charg') GROUP BY scope_name ORDER BY cnt DESC LIMIT 20"
+      }
+     }
+    },
+    {
+     "id": "Q60",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=or freq=hi (key=ScopeName, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY ScopeName;"
+      },
+      "siglake": {
+       "text": "SELECT scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY scope_name"
+      }
+     }
+    },
+    {
+     "id": "Q61",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=term freq=hi (key=minute)",
+     "forms": {
+      "published": {
+       "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'error') GROUP BY minute ORDER BY minute;"
+      },
+      "siglake": {
+       "text": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'error') GROUP BY minute ORDER BY minute"
+      }
+     }
+    },
+    {
+     "id": "Q62",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=and freq=hi (key=minute)",
+     "forms": {
+      "published": {
+       "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_all(Body, ['failed', 'order']) GROUP BY minute ORDER BY minute;"
+      },
+      "siglake": {
+       "text": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'failed order') GROUP BY minute ORDER BY minute"
+      }
+     }
+    },
+    {
+     "id": "Q63",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=phrase freq=mid (key=minute)",
+     "forms": {
+      "published": {
+       "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') GROUP BY minute ORDER BY minute;"
+      },
+      "siglake": {
+       "text": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_phrase(body, 'failed to place order') GROUP BY minute ORDER BY minute"
+      }
+     }
+    },
+    {
+     "id": "Q64",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=or freq=hi (key=minute)",
+     "forms": {
+      "published": {
+       "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) GROUP BY minute ORDER BY minute;"
+      },
+      "siglake": {
+       "text": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed charge') GROUP BY minute ORDER BY minute"
+      }
+     }
+    },
+    {
+     "id": "Q65",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=term freq=hi (key=minute, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT make_timestamptz(epoch_ns(Timestamp) // 60000000000 * 60000000) AS minute, count() AS cnt FROM otel_logs WHERE sb_term(Body, 'error') GROUP BY minute;"
+      },
+      "siglake": {
+       "text": "SELECT date_trunc('minute', timestamp) AS minute, count(*) AS cnt FROM hippo WHERE word_terms(body, 'error') GROUP BY minute"
+      }
+     }
+    },
+    {
+     "id": "Q66",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=and freq=hi (key=SeverityText, Body term + indexed service)",
+     "forms": {
+      "published": {
+       "text": "SELECT SeverityText, count() AS cnt FROM otel_logs WHERE ServiceName = 'frontend' AND sb_term(Body, 'failed') GROUP BY SeverityText ORDER BY cnt DESC;"
+      },
+      "siglake": {
+       "text": "SELECT severity_text, count(*) AS cnt FROM hippo WHERE service_name = 'frontend' AND word_terms(body, 'failed') GROUP BY severity_text ORDER BY cnt DESC"
+      }
+     }
+    },
+    {
+     "id": "Q67",
+     "name": null,
+     "family": "group_by",
+     "description": "task=group_by filter=or freq=hi (two keys: SeverityText, ScopeName)",
+     "forms": {
+      "published": {
+       "text": "SELECT SeverityText, ScopeName, count() AS cnt FROM otel_logs WHERE sb_any(Body, ['error', 'failed']) GROUP BY SeverityText, ScopeName ORDER BY cnt DESC LIMIT 20;"
+      },
+      "siglake": {
+       "text": "SELECT severity_text, scope_name, count(*) AS cnt FROM hippo WHERE word_any(body, 'error failed') GROUP BY severity_text, scope_name ORDER BY cnt DESC LIMIT 20"
+      }
+     }
+    },
+    {
+     "id": "Q68",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=and,window freq=hi (recent failed-order logs from checkout)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'checkout' AND sb_all(Body, ['failed', 'order']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'checkout' AND word_terms(body, 'failed order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q69",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=or,window freq=hi (recent error/failed/charge, severity>=warn)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) AND SeverityNumber >= 13 AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'error failed charge') AND severity_number >= 13 AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q70",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=term,window freq=hi (recent error logs in a 6h window)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q71",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=phrase,window freq=mid (recent 'failed to place order')",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, 'failed to place order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q72",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=and,window freq=hi (recent payment charges)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'payment' AND sb_term(Body, 'charge') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'payment' AND word_terms(body, 'charge') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q73",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=window (pure time-series tail: recent cart logs, no text search)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'cart' AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'cart' AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q74",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=regexp,window freq=hi (recent charg* logs in a 6h window)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_prefix(Body, 'charg') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_prefix(body, 'charg') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q75",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=or,window freq=mid (recent connection/request/conversion logs)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY Timestamp DESC LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'connection request conversion') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' ORDER BY timestamp DESC LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q76",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=and,window freq=hi (checkout failed&order, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'checkout' AND sb_all(Body, ['failed', 'order']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'checkout' AND word_terms(body, 'failed order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q77",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=or,window freq=hi (error/failed/charge sev>=warn, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['error', 'failed', 'charge']) AND SeverityNumber >= 13 AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'error failed charge') AND severity_number >= 13 AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q78",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=term,window freq=hi (error 6h, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_term(Body, 'error') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_terms(body, 'error') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q79",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=phrase,window freq=mid (failed to place order 6h, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_phrase(Body, 'failed to place order') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_phrase(body, 'failed to place order') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q80",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=and,window freq=hi (payment charges, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'payment' AND sb_term(Body, 'charge') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'payment' AND word_terms(body, 'charge') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q81",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=window (cart tail, NO order by, no text search)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE ServiceName = 'cart' AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE service_name = 'cart' AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q82",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=regexp,window freq=hi (charg.* 6h, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_prefix(Body, 'charg') AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_prefix(body, 'charg') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 06:00:00' LIMIT 100"
+      }
+     }
+    },
+    {
+     "id": "Q83",
+     "name": null,
+     "family": "recent",
+     "description": "task=recent filter=or,window freq=mid (connection/request/conversion, NO order by)",
+     "forms": {
+      "published": {
+       "text": "SELECT Timestamp, ServiceName, SeverityText, Body FROM otel_logs WHERE sb_any(Body, ['connection', 'request', 'conversion']) AND Timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100;"
+      },
+      "siglake": {
+       "text": "SELECT timestamp, service_name, severity_text, body FROM hippo WHERE word_any(body, 'connection request conversion') AND timestamp BETWEEN '2025-09-23 00:00:00' AND '2025-09-23 00:30:00' LIMIT 100"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "sources_sha256": {
+  "lake-trials/site/data/runs.json": "ac0117d4edeea2f03cf3a67a1c9d646e6a7780875ab0d56349dd61a0d7e0b3d2",
+  "lake-trials/site/data/published-field.json": "87b313a527303dfc5ac5b6b10857f8c46579487a9097a7fe7a51344d50f8390f",
+  "lake-trials/site/data/hippodrome-1b-59ab783432c10860.json": "59ab783432c10860f931b1b0dfef6d51a36c6fd345a93b863aacd0a8a116ab9d",
+  "web/sources/engine-queries.json": "543601a2cac43e65d6270375ce6a9dd3d18454b6405818a4bf74fa82b498421d"
+ }
+}
