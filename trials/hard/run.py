@@ -61,8 +61,8 @@ def one(engine, name, truth):
             status, detail = "passed", None
         else:
             status, detail = "wrong_answer", {"got": rows[:30], "expected": truth["answers"][name][:30]}
-    except (socket.timeout, TimeoutError):
-        elapsed, extra, status, detail = time.perf_counter() - begin, {}, "timeout", None
+    except (socket.timeout, TimeoutError) as late:
+        elapsed, extra, status, detail = time.perf_counter() - begin, {}, "timeout", str(late)[:800] or None
     except engines.Refused as refusal:
         elapsed, extra, status, detail = time.perf_counter() - begin, {}, "refused", str(refusal)[:800]
     except OSError as error:

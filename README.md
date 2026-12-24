@@ -74,14 +74,14 @@ billion rows had 7.15 TB of temporary files. The corpora are not in this
 repository: the scripts make them or fetch them from public sources, and the
 manifests here say whether the bytes are the same.
 
-Some runs cannot be taken again from this repository alone:
+Siglake's log runs cannot be taken again from this repository alone. They were
+driven by scripts of its own repository: the `.environment.txt` files beside the
+samples name them, at the tag `v1.0.1` of https://github.com/siglake/siglake.
 
-- **Siglake's log runs** were driven by scripts of its own repository. The
-  `.environment.txt` files beside the samples name them, at the tag `v1.0.1` of
-  https://github.com/siglake/siglake.
-- **Quickwit's runs on the hard log corpus** were driven by scripts that are not
-  here yet: [`trials/README.md`](trials/README.md#quickwit) says what they did.
-  Its Hippodrome run is `trials/hippodrome/run.sh quickwit`, which is here.
+Quickwit's records on the hard log corpus, at a billion and at ten billion rows,
+were made by an earlier form of the scripts in `trials/hard/`. The form here has
+been run at ten million rows only:
+[`trials/README.md`](trials/README.md#quickwit) says so in full.
 
 `lake-trials/scripts/import-trials.py`, which writes the Lake Trials page's data
 files, reads Limnion's own run records. They are not here; what it writes is. So

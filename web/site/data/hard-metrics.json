@@ -486,7 +486,7 @@
       "m10, the series ever seen in the whole span, had no answer. Each time it was asked the reader gave it up, after 0.5 to 24.9 seconds: HTTP 507, kind `memory`; its words are in the question's `details`. 1.0.0's record has the same outcome for it.",
       "m11 was not answered in the one asking before the timed run, in which a single reader is asked the eighteen questions in their order: HTTP 507, kind `memory`, after 1.4 seconds; the reply's words are under the question's `asked_once_before`. In the rounds, where each question has a reader of its own, every one of its 18 answers was the truth's.",
       "The commands are the test's README's, which are 1.0.0's names for the programs: `siglake serve` and `siglake-query serve`. 1.0.1 takes them still; its own pages name the same programs `siglake ingest` and `siglake query`.",
-      "The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it finds the table at rest, where 1.0.0's returned at the commit. Here it returned 179.8 seconds after its start and said the table settled, 7 merges having ended while it waited (`load.loader_wait`). `committed_seconds` and the rates are by the clock of 1.0.0's record, and the server was then left up by the same waits (`load.settled`).",
+      "The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it finds the table at rest, where 1.0.0's returned at the commit. Here the table was at rest from 179.8 seconds after the loader's first request, when the last merge was in it; the loader returned once that rest had lasted 15 seconds, 194.8 seconds after its first request, 45.8 of them waited after the commit, and said the table settled, 7 merges having ended while it waited (`load.loader_wait`). `committed_seconds` and the rates are by the clock of 1.0.0's record, and the server was then left up by the same waits (`load.settled`).",
       "The requests are the corpus's own files as they were kept when 1.0.0's record was taken, each held to the size and the SHA-256 the manifest gives it before it was sent; the corpus was not made again. The questions were asked by questions.py as the repository had it on the day (its SHA-256 is in the environment file): each question's SQL, and DuckDB's for the truth, is letter for letter the one in 1.0.0's record.",
       "The sender, the server and the reader ran on the one machine: the sender and the server together, the reader alone.",
       "Programs: https://github.com/siglake/siglake/releases/download/v1.0.1/siglake-1.0.1-linux-arm64.tar.gz",
@@ -3950,7 +3950,7 @@
       "m11 was not answered in the one asking before the timed run, in which a single reader is asked the eighteen questions in their order: HTTP 507, kind `memory`, after 2.3 seconds; the reply's words are under the question's `asked_once_before`. In the rounds, where each question has a reader of its own, every one of its 18 answers was the truth's.",
       "38 requests were sent a second time: each had gone out as the server was ending the connection it was on and was not acknowledged, so the loader sent it once more on another. None failed, and the table holds each point once: its live rows are the corpus's points.",
       "The commands are the test's README's, which are 1.0.0's names for the programs: `siglake serve` and `siglake-query serve`. 1.0.1 takes them still; its own pages name the same programs `siglake ingest` and `siglake query`.",
-      "The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it finds the table at rest, where 1.0.0's returned at the commit. Here it returned 2,104.3 seconds after its start and said the table settled, 88 merges having ended while it waited (`load.loader_wait`). `committed_seconds` and the rates are by the clock of 1.0.0's record, and the server was then left up by the same waits (`load.settled`).",
+      "The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it finds the table at rest, where 1.0.0's returned at the commit. Here the table was at rest from 2,104.3 seconds after the loader's first request, when the last merge was in it; the loader returned once that rest had lasted 15 seconds, 2,119.4 seconds after its first request, 516.9 of them waited after the commit, and said the table settled, 88 merges having ended while it waited (`load.loader_wait`). `committed_seconds` and the rates are by the clock of 1.0.0's record, and the server was then left up by the same waits (`load.settled`).",
       "The requests are the corpus's own files as they were kept when 1.0.0's record was taken, each held to the size and the SHA-256 the manifest gives it before it was sent; the corpus was not made again. The questions were asked by questions.py as the repository had it on the day (its SHA-256 is in the environment file): each question's SQL, and DuckDB's for the truth, is letter for letter the one in 1.0.0's record.",
       "The sender, the server and the reader ran on the one machine: the sender and the server together, the reader alone.",
       "Programs: https://github.com/siglake/siglake/releases/download/v1.0.1/siglake-1.0.1-linux-arm64.tar.gz",
@@ -4962,7 +4962,7 @@
   "web/sources/hard-metrics-questions.json": "eceb9a8e08520322f4deeb81b32aa74ca01583210dfc524b1422823843fb9969",
   "trials/hard-metrics/sample/manifest.json": "a16617a269f0cfb597045f1ba905516604e08b3a467d9fbd23f67dc12b9eadf9",
   "web/sources/hard-metrics-corpus.json": "2861e277c2d79b423f0abaa1497665452eb9d87bd918f89721724af9eae09c98",
-  "trials/hard-metrics/records/hard-metrics-10b-siglake.1.0.1.json": "6662191487007020eeeb80d075b6697fc19522dcc758a17cd60d868588105de9",
+  "trials/hard-metrics/records/hard-metrics-10b-siglake.1.0.1.json": "63cf1f835a6f4e629596e4bb961e9e40b0fd57e5baf003e783ad5af4e467594b",
   "trials/hard-metrics/records/hard-metrics-10b-siglake.json": "3e67531ec7392624bc6b12fa28741b60b93961b4e6750c2fb01ee0b993c51838",
   "trials/hard-metrics/records/hard-metrics-1b-clickhouse-batch-10000.json": "f9a0df985efa9a3ec02d0cacaced46b96561714a3b3476ed30c2a1b9a8370fa3",
   "trials/hard-metrics/records/hard-metrics-1b-clickhouse-batch-100000.json": "c3b1a753e3c54fe08595cb0a6f79bc181ccd664d757809bf2cde772e75d0c430",
@@ -4970,7 +4970,7 @@
   "trials/hard-metrics/records/hard-metrics-1b-duckdb-data-cache.json": "cde64f44c3b976d90d0a38c497503c2e7f0cc8a4407d864ad3a0e69d2328a504",
   "trials/hard-metrics/records/hard-metrics-1b-duckdb.json": "4b73f6ebca67375ddbac2ef57d01af8e6266ca59d1889ba15e30f359ec07e633",
   "trials/hard-metrics/records/hard-metrics-1b-mimir.json": "5ce6e9271d0800f96854bdde72e26644499b774879194490d500e376e53cf602",
-  "trials/hard-metrics/records/hard-metrics-1b-siglake.1.0.1.json": "c9ffc2271e258a10b862453037f98e9fb8c1fc2dc6009471b390fd403ed286a7",
+  "trials/hard-metrics/records/hard-metrics-1b-siglake.1.0.1.json": "a670b0f61ff9e67864b2fdfe8ce5a03afab76a22f71cb8184134e8975b62580e",
   "trials/hard-metrics/records/hard-metrics-1b-siglake.json": "57863fbdd20c66fb15ad4bdbdf05c261d68d4319b9bcc73ad3e30edb7cd7fa53"
  }
 }

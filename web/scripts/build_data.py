@@ -381,12 +381,17 @@ def trial_record(source, per_unit_bytes, units):
     if source.get("marks"):
         record["marked"] = [marked(mark) for mark in source["marks"]]
         for mark in source["marks"]:
-            if not mark["load_ranked"]:
+            if mark["kind"] == "load_machine_changed":
                 # The table was made on another machine than the one its questions were asked on: said beside the load's rate, and not
                 # beside what is stored, which is bytes whichever machine wrote them.
                 machine = mark["stated"]["load_machine"]
                 record["load"].update(ranked=False, machine={"instance": machine, "memory_gib": mark["stated"]["load_machine_memory_gib"]})
                 record["marks"] = {"load": "Not ranked: made on %s" % machine}
+            elif mark["kind"] == "load_disk_added":
+                # The same of a table made on the test's machine with a disk added to it, which the machine's price does not hold.
+                record["load"].update(ranked=False, added_disk=mark["stated"]["added_disk"])
+                record["marks"] = {"load": "Not ranked: made with %s" % mark["stated"]["added_disk"]}
+        require(any(not mark["load_ranked"] for mark in source["marks"]) == (record["load"].get("ranked") is False), "%s: this program does not know the mark that takes its load out of the ranks" % name)
     return record
 
 
@@ -1523,6 +1528,8 @@ def cost_of(record, units, prices):
         load["why_not"] = "its load did not complete"
     elif not number(record["load"].get("seconds")) or not units:
         load["why_not"] = "the record has no time for its load"
+    elif record["load"].get("added_disk"):
+        load["why_not"] = "its load used %s, whose price is not in the machine's" % record["load"]["added_disk"]
     else:
         load.update(usd_per_hour=machine["usd_per_hour"], price=machine["description"],
                     usd_per_billion=record["load"]["seconds"] / 3600 * machine["usd_per_hour"] * BILLION / units)

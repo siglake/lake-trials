@@ -275,12 +275,16 @@ MACHINE = {
     "rule_not_kept": "the table was made on a machine with more memory than the test's", "load_machine": "big.large", "load_machine_memory_gib": 256,
     "load_settings_changed": ["memory_limit 192GB (published: 48GB)", "upload limit 800GB"], "asked_on": "test.large", "earlier_attempt": ATTEMPT,
 }
+DISK = {
+    "rule_not_kept": "the test's machine has its own disk and no other", "added_disk": "an added volume of 4 TB", "while_asked": "nothing of it was read while the questions were asked",
+    "means": "the time is of a load that had the volume", "why": "the merge does not fit the machine's own disk",
+}
 COUNT = {"rows_sent": ROWS, "rows_counted": ROWS - 3, "counted_how": "asked for in 12 pieces that share no row", "explained": False, "why": "the three rows were not looked for."}
 APART = {
     "apart_from": "its adapter's", "settings": {"Memory": {"there": "no limit", "here": "5 GiB"}, "MADEUP_WAIT": {"there": "360", "here": "900"}},
     "means": "the figures are of these settings", "why": "the adapter gives up after its wait",
 }
-MARKS = {"settings_apart": APART, "settings_changed": SETTINGS, "own_configuration": OWN, "adapter_wait_not_kept": WAIT, "load_machine_changed": MACHINE, "count_not_equal": COUNT}
+MARKS = {"settings_apart": APART, "settings_changed": SETTINGS, "own_configuration": OWN, "adapter_wait_not_kept": WAIT, "load_machine_changed": MACHINE, "load_disk_added": DISK, "count_not_equal": COUNT}
 
 
 def attempt_files(name=ATTEMPT, **changes):
@@ -305,7 +309,7 @@ class AMarkedRecord(unittest.TestCase):
             with self.subTest(kind=kind):
                 made = marked_block(**{kind: held})
                 mark, = made["marks"]
-                self.assertEqual((mark["kind"], mark["stated"], mark["load_ranked"]), (kind, held, kind != "load_machine_changed"))
+                self.assertEqual((mark["kind"], mark["stated"], mark["load_ranked"]), (kind, held, kind not in ("load_machine_changed", "load_disk_added")))
                 # It is one record, of its engine's own name, with its figures.
                 self.assertEqual((made["id"], made["label"], made["load"]["seconds"], made["latency"]["questions"]), ("madeup", "Madeup", 1000.0, 3))
                 self.assertEqual(mark["text"], mark["line"][0].upper() + mark["line"][1:] + ". " + " ".join([*mark["differs"], *([mark["means"]] if kind == "settings_apart" else []), mark["reading"]]))
@@ -345,6 +349,19 @@ class AMarkedRecord(unittest.TestCase):
         # The load's time and rates and no more: what it stored is ranked, and no word of the mark says otherwise.
         self.assertEqual(mark["line"], "its table was made on a larger machine than the test's, so its load is not ranked")
         self.assertIn("Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every engine's is", mark["reading"])
+
+    def test_a_load_with_a_disk_added_is_not_ranked_and_no_other_mark_of_the_record_says_it_is(self):
+        mark, = marked_block(load_disk_added=DISK)["marks"]
+        self.assertEqual((mark["load_ranked"], mark["load_machine"]), (False, "one test.large with an added volume of 4 TB"))
+        self.assertEqual(mark["line"], "its table was made with a disk added to the test's machine, so its load is not ranked")
+        self.assertEqual(mark["differs"], ["The test's machine has its own disk and no other.", "The load ran on one test.large with an added volume of 4 TB.", "Nothing of it was read while the questions were asked."])
+        self.assertIn("Its load time and its rates are shown and not ranked", mark["reading"])
+        three = marked_block(settings_apart=APART, adapter_wait_not_kept=WAIT, load_disk_added=DISK, count_not_equal=COUNT)["marks"]
+        self.assertEqual([(mark["kind"], mark["load_ranked"], "load_machine" in mark) for mark in three],
+                         [("settings_apart", False, False), ("adapter_wait_not_kept", False, False), ("load_disk_added", False, True), ("count_not_equal", False, False)])
+        for mark in three:
+            self.assertNotIn("Its load, its stored size and its questions are ranked", mark["reading"])
+            self.assertEqual("and its load is not, as another of its marks says" in mark["reading"], mark["kind"] != "load_disk_added")
 
     def test_a_count_that_is_not_equal_is_said_with_both_numbers_and_why_or_that_it_is_not_explained(self):
         mark, = marked_block(count_not_equal=COUNT)["marks"]
@@ -416,7 +433,7 @@ class AMarkedRecord(unittest.TestCase):
                 marked_block(**{kind: {**MARKS[kind], **change}})
 
     def test_marks_that_contradict_are_refused(self):
-        for other in ("settings_changed", "adapter_wait_not_kept"):
+        for other in ("settings_changed", "adapter_wait_not_kept", "load_disk_added"):
             with self.assertRaisesRegex(ValueError, "contradict each other"):
                 marked_block(load_machine_changed=MACHINE, **{other: MARKS[other]})
         # Changed settings and a wait that was not kept say different things of one record, and both are shown.

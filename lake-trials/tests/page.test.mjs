@@ -479,14 +479,14 @@ test("the load of a table made on another machine is in no ranking and no ratio,
   assert.doesNotMatch(words(lane), /×/);
   assert.equal(all(lane, hasClass("bar")).length, 0);
   assert.equal(all(lane, hasClass("rank"))[0].getAttribute("aria-label"), "Not ranked");
-  assert.match(byId("race-rule").textContent, /^An engine whose table was made on another machine than the test's has its load shown without a rank, and nothing is compared with it\./);
+  assert.match(byId("race-rule").textContent, /^An engine whose table was made on other hardware than the test's has its load shown without a rank, and nothing is compared with it\./);
   renderIngest(view(built));
   const rows = (id) => byId(id).nodes.map(words);
   assert.deepEqual(rows("ingest-results").map((text) => text.match(/^(\S+) ([A-Z][a-z]+)/).slice(1).join(" ")), ["1 Lambda", "2 Siglake", "3 Alpha", "4 Omicron", "– Delta", "– Zeta"]);
   assert.match(rows("ingest-results")[4], /^– Delta\* Lake Trials run 100,000,000 76,294 10 s – not ranked$/);
   assert.match(rows("ingest-results")[1], /2\.00×$/);
   assert.match(words(byId("ingest-note")), /The time shown is not the end of all merging\. Merges of older files were still going on: 2 were at work on 9,000 rows, and merges and folds of 13,000 more rows were due\. The server went on for 25 s more, its own wait for the table to go quiet included, on 7 merges of older files, 3 folds that put 11,000 late rows into their days, and 5 other merges\. The table was at rest 2m 05s after the first request, which is .*\. The engine CPU shown is to that moment\./);
-  assert.match(words(byId("ingest-note")), /Delta\*: timed until every row could be searched, 10 s in.* The load ran on one big\.large with 256 GiB of memory, not on the test's machine, so it is not ranked\./);
+  assert.match(words(byId("ingest-note")), /Delta\*: timed until every row could be searched, 10 s in.* The load ran on one big\.large with 256 GiB of memory, other hardware than the test's, so it is not ranked\./);
   // Delta's time is less than the first's, so what the ratios are to is said to be the fastest of the ranked.
   assert.match(words(byId("ingest-head")), /vs fastest ranked$/);
   // With every other engine hidden there is still no place and no ratio.
@@ -508,7 +508,7 @@ test("what a table made on another machine stores is ranked as every engine's is
   assert.match(seen[1], /^2 Siglake 1\.0 1\.0 2\.00× 1 GB/);
   // Only the engine without a table is under the ranked ones, and no word there or beside them says that a table is not ranked.
   assert.deepEqual(lanes("race-rest").map((text) => text.split(" ")[1]), ["Zeta"]);
-  assert.doesNotMatch(byId("race-rule").textContent + seen.join(" "), /another machine|not ranked/);
+  assert.doesNotMatch(byId("race-rule").textContent + seen.join(" "), /other hardware|another machine|not ranked/);
   renderStorage(view(built));
   const rows = byId("storage-results").nodes.map(words);
   assert.match(words(byId("storage-head")), /vs smallest$/);

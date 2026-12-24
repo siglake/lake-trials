@@ -20,7 +20,9 @@ sets it up, is listed in UNSUPPORTED with what was observed. It is not asked in
 some nearby form.
 
 Loki is not set up by SearchBench's adapter: it is set up by hard/loki.sh as its
-own documentation describes (hard/loki/loki.yaml) and asked in LogQL.
+own documentation describes (hard/loki/loki.yaml) and asked in LogQL. Quickwit is
+set up by hard/quickwit.py from its adapter's files and asked through its
+Elasticsearch-compatible API.
 
     python3 ops.py                 # prints every operation for every engine
 """
@@ -29,10 +31,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bench", "hippodrome_stress"))
+from scale_query_adapters import elastic  # noqa: E402
 from scale_query_contract import BASE, COUNTS, DAY, MAX_SERVICES, MAX_TENANTS, QUERIES  # noqa: E402
 
 IDS = {name: f"H{i + 1:02d}" for i, name in enumerate(QUERIES)}
-ENGINES = ("clickhouse", "duckdb", "opensearch", "loki")
+ENGINES = ("clickhouse", "duckdb", "opensearch", "loki", "quickwit")
 
 # engine -> operation -> why it is not asked. Filled from what the smoke showed.
 UNSUPPORTED = {
@@ -234,10 +237,33 @@ def loki(name):
     raise KeyError(name)
 
 
+# ------------------------------------------------------------------ Quickwit
+# The index of SearchBench's datadog-byoc/config/index_config.json: Body analysed
+# by the default tokenizer (runs of letters and digits, lowercased) with
+# positions, ServiceName, SeverityText and ScopeName fast fields. The requests
+# and the reading of the answers are bench/hippodrome_stress/scale_query_adapters.py's
+# (elastic), which engines.py calls; they are only shown here.
+
+def quickwit(name):
+    """The requests of an operation as [path, body]. The second request of latest_25 asks for every
+    row at or after the time of the 25th, which the first one's reply gives."""
+    sent = []
+
+    def post(path, body):
+        sent.append([path, body])
+        last = {"_source": {"Timestamp": "the Timestamp of the 25th newest row", "SpanId": ""}}
+        return {"hits": {"total": {"value": 0, "relation": "eq"}, "hits": [last] if len(sent) == 1 else []},
+                "aggregations": {"v": {"buckets": [], "sum_other_doc_count": 0}}}
+
+    elastic(name, post)
+    return sent
+
+
 def operation(engine, name):
     if name in UNSUPPORTED.get(engine, {}):
         return None
-    return {"clickhouse": clickhouse, "duckdb": duckdb, "opensearch": opensearch, "loki": loki}[engine](name)
+    return {"clickhouse": clickhouse, "duckdb": duckdb, "opensearch": opensearch, "loki": loki,
+            "quickwit": quickwit}[engine](name)
 
 
 if __name__ == "__main__":

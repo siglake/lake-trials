@@ -30,7 +30,7 @@ and the page says that it is a run of Lake Trials' and not the publisher's.
 An engine has one record at a size. Where that record was made with something
 other than the test's published rule or the engine's earlier settings, it says
 so under a key of its own, a mark: settings_apart, settings_changed, own_configuration,
-adapter_wait_not_kept or load_machine_changed. So does a record whose engine does not count every row it
+adapter_wait_not_kept, load_machine_changed or load_disk_added. So does a record whose engine does not count every row it
 was sent: count_not_equal. The page shows the record's figures with the mark, and the
 importer writes the mark's words from the record. The record of an earlier
 attempt that did not complete is kept beside it under a name that begins with
@@ -188,6 +188,8 @@ RECORD_KEYS = {"source", "protocol", "engine", "machine", "region", "rows", "loa
 #                          adapter's remaining steps were run by hand once it had ended. The record is ranked.
 #   load_machine_changed   the table was made on another machine than the test's, and asked on the test's own with the
 #                          published settings. The load's time and rates are shown and not ranked; the stored size is ranked.
+#   load_disk_added        the table was made on the test's machine with a disk added to it. The load's time and rates are shown
+#                          and not ranked, by the same rule; the stored size and the questions are ranked.
 #   count_not_equal        the engine took every row and its own count of them is another number. The figures are shown
 #                          and ranked, and the record says that it failed this check, and why or that it is not explained.
 MARKS = {
@@ -197,6 +199,7 @@ MARKS = {
     "adapter_wait_not_kept": ("wait_seconds", "wait_ended_utc", "merge_seconds", "steps_by_hand", "means", "why"),
     "load_machine_changed": ("rule_not_kept", "load_machine", "load_machine_memory_gib", "load_settings_changed",
                              "asked_on", "earlier_attempt"),
+    "load_disk_added": ("rule_not_kept", "added_disk", "while_asked", "means", "why"),
     "count_not_equal": ("rows_sent", "rows_counted", "counted_how", "explained", "why"),
 }
 # The record of an attempt that did not complete, beside its engine's record and outside the names of the tests' records.
@@ -546,10 +549,14 @@ def marks_of(key, record, operations, files):
     them, how to read the figures ("reading") and whether the load's time and rates stand in a
     ranking ("load_ranked"). The stored size always does: it is bytes, whichever machine wrote them.
     """
-    marks = []
-    for mark, held in marks_stated(key, record).items():
+    marks, stated = [], marks_stated(key, record)
+    # A load that one mark takes out of the ranks is not said to be in them by another.
+    unranked = [mark for mark in stated if mark in ("load_machine_changed", "load_disk_added")]
+    stands = ("Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. "
+              if unranked else "Its load, its stored size and its questions are ranked by the rule of every engine here. ")
+    for mark, held in stated.items():
         words = lambda name: text_of(key, mark, name, held[name])
-        block = {"kind": mark, "load_ranked": mark != "load_machine_changed"}
+        block = {"kind": mark, "load_ranked": not unranked}
         if mark == "settings_apart":
             settings = held["settings"]
             require(isinstance(settings, dict) and settings, f"{key}: its mark {mark} names no setting")
@@ -561,8 +568,7 @@ def marks_of(key, record, operations, files):
                 "line": f"{COUNTS.get(len(settings), len(settings))} setting{'s differ' if len(settings) > 1 else ' differs'} from {words('apart_from')}",
                 "differs": [f"{name}: there {values['there']}, here {values['here']}." for name, values in settings.items()],
                 "why": sentence(words("why")), "means": sentence(words("means")),
-                "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. "
-                           "They are figures of the settings as they were here."})
+                "reading": stands + "They are figures of the settings as they were here."})
         elif mark == "settings_changed":
             settings = held["settings"]
             require(isinstance(settings, dict) and settings, f"{key}: its mark {mark} names no setting")
@@ -581,8 +587,7 @@ def marks_of(key, record, operations, files):
                 "differs": [f"{name}: earlier {values['earlier']}, now {values['now']}." for name, values in settings.items()]
                            + ["Its records with the earlier settings: " + ", ".join(f"{name} of {day}" for name, day in before.items()) + "."],
                 "why": sentence(words("why")), "means": sentence(words("means")),
-                "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. "
-                           "They are figures of the settings as they are now."})
+                "reading": stands + "They are figures of the settings as they are now."})
         elif mark == "own_configuration":
             differences = lines_of(key, mark, "the differences", held["differences"])
             require(differences, f"{key}: its mark {mark} names no difference from the published configuration")
@@ -590,8 +595,7 @@ def marks_of(key, record, operations, files):
                 "line": "its configuration is Lake Trials' own, and the published one was not used",
                 "differs": [sentence(words("published_adapter")), "; ".join(differences).rstrip(".") + "."],
                 "why": sentence(words("why")), "means": sentence(words("means")),
-                "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. "
-                           "They are figures of this configuration and say nothing of the published one."})
+                "reading": stands + "They are figures of this configuration and say nothing of the published one."})
         elif mark == "adapter_wait_not_kept":
             wait, merge = number(held["wait_seconds"], "the adapter's wait"), number(held["merge_seconds"], "the merge's seconds")
             steps = lines_of(key, mark, "the steps run by hand", held["steps_by_hand"])
@@ -607,8 +611,7 @@ def marks_of(key, record, operations, files):
                             f"and the merge took {duration(merge)}.",
                             "Run by hand once the merge had ended, as the adapter has them: " + "; ".join(steps).rstrip(".") + "."],
                 "why": sentence(words("why")), "means": sentence(words("means")),
-                "reading": "Its load, its stored size and its questions are ranked by the rule of every engine here. "
-                           "Its load time is the whole of the load, with the merge to its real end and the steps run by hand."})
+                "reading": stands + "Its load time is the whole of the load, with the merge to its real end and the steps run by hand."})
         elif mark == "count_not_equal":
             sent, counted = (number(held[name], name.replace("_", " "), integral=True) for name in ("rows_sent", "rows_counted"))
             require(sent == record["rows"], f"{key}: its mark {mark} is of {sent:,} rows sent, and its record is of {record['rows']:,}")
@@ -619,8 +622,15 @@ def marks_of(key, record, operations, files):
                 "line": f"it failed the check of its row count, {apart} the {sent:,} it was sent" + ("" if held["explained"] else ", which is not explained"),
                 "differs": [f"It was sent {sent:,} rows and accepted every one, and its own count of them is {counted:,}.", sentence(words("counted_how"))],
                 "why": ("" if held["explained"] else "Not explained. ") + sentence(words("why")),
-                "reading": "Its load, its stored size and its questions are shown and ranked by the rule of every engine here. "
-                           "They are figures of a table that does not count every row it was sent."})
+                "reading": stands.replace("are ranked", "are shown and ranked") + "They are figures of a table that does not count every row it was sent."})
+        elif mark == "load_disk_added":
+            block.update({
+                "line": "its table was made with a disk added to the test's machine, so its load is not ranked",
+                "differs": [sentence(words("rule_not_kept")), f"The load ran on one {record['machine']} with {words('added_disk')}.", sentence(words("while_asked"))],
+                "why": sentence(words("why")), "means": sentence(words("means")),
+                "reading": "Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every "
+                           "engine's is: it is a count of bytes and not a time. Its questions are ranked by the rule of every engine here.",
+                "load_machine": f"one {record['machine']} with {words('added_disk')}"})
         else:
             changed = lines_of(key, mark, "the settings changed for the load", held["load_settings_changed"])
             require(all(re.fullmatch(r"[a-z0-9]+\.[a-z0-9-]+", str(held[name])) for name in ("load_machine", "asked_on")),

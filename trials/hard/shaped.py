@@ -53,15 +53,13 @@ answers are kept and `judge` compares them when there is a truth; with --field
 `judge` sets a second truth beside the first.
 
 Engines. quickwit: the forms of SearchBench's Quickwit adapter
-(datadog-byoc/queries.dsl) with the hard corpus's literals. `show` and
-`answers` need a running Quickwit and nothing else. Its `timed` took the stop,
-start, readiness and counters from the runner Quickwit's sixteen were asked by,
-which is not in this tree (trials/README.md), so `timed --engine quickwit`
-stops and says so.
+(datadog-byoc/queries.dsl) with the hard corpus's literals. `answers` needs a
+running Quickwit and nothing else; `timed` stops, starts and accounts for the
+container --container names by hard/engines.py, as for the sixteen.
 clickhouse, duckdb, opensearch: the tables their SearchBench adapters set up
 (env.sh, load.sh), asked in the forms of the adapters' query files and
-stopped, started and accounted for by hard/engines.py as for the sixteen
-(shaped_trial.sh runs them). loki: Grafana Loki as hard/loki.sh sets it up,
+stopped, started and accounted for by hard/engines.py as for the sixteen.
+shaped_trial.sh runs all four. loki: Grafana Loki as hard/loki.sh sets it up,
 asked in LogQL (the class Loki below says how each shape is written). Where a
 grouping has no LIMIT every group is asked
 for, and an answer is refused unless the engine says none was left out. A
@@ -379,11 +377,23 @@ class Quickwit:
     def settle(self, block):
         pass
 
-    # The timed run's stop, drop, start and readiness, and its read counters, were those of the
-    # runner Quickwit's sixteen were asked by. That runner is not in this tree.
+    # The timed run's stop, drop, start and readiness, and its read counters: the sixteen's own.
     def attach(self, container):
-        raise SystemExit("quickwit: `timed` stopped, started and read the counters of the searcher through the runner "
-                         "Quickwit's sixteen were asked by, which is not in this tree (trials/README.md)")
+        sys.path.insert(0, HERE)
+        import engines
+        self.inner = engines.Quickwit(container)
+
+    def reset(self):
+        return _reset(self.inner)
+
+    def counters(self):
+        return self.inner.counters()
+
+    def cpu(self):
+        return _Meter(self.inner.cpu)
+
+    def describe(self):
+        return self.inner.describe()
 
 
 # ------------------------------------------------ engines set up by their adapters
@@ -458,6 +468,15 @@ class _Meter:
         return {"cpu_seconds": None if prior is None or now is None else (now - prior) / 1e6}
 
 
+def _reset(engine):
+    """The hard corpus's rule: the process stopped, the page cache dropped, started and ready."""
+    engine.stop()
+    subprocess.run(["sudo", "sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"], check=True)
+    began = time.monotonic()
+    engine.start()
+    return {"startup_ms": (time.monotonic() - began) * 1000}
+
+
 class _Adapted:
     def __init__(self):
         sys.path.insert(0, HERE)
@@ -468,12 +487,7 @@ class _Adapted:
         self.inner.start()
 
     def reset(self):
-        """The hard corpus's rule: the process stopped, the page cache dropped, started and ready."""
-        self.inner.stop()
-        subprocess.run(["sudo", "sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"], check=True)
-        began = time.monotonic()
-        self.inner.start()
-        return {"startup_ms": (time.monotonic() - began) * 1000}
+        return _reset(self.inner)
 
     def counters(self):
         return {}

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Load the corpus into one engine exactly as its SearchBench adapter loads
-# Hippodrome (./install, ./start, ./load), and write what the load took.
+# Hippodrome (./install, ./start, ./load), and write what the load took. For
+# Quickwit the three steps are quickwit.py's, which says why.
 #
 #   ENGINE=... LABEL=... CORPUS=... BUCKET=... SEARCHBENCH_DIR=... load.sh
 #
@@ -10,7 +11,7 @@
 #                    search it (the table on S3)
 #   settled_seconds  until the engine had nothing left to do to the table, the
 #                    quiet wait that proves it included
-#   quiet_seconds    that wait (the adapter's, ClickHouse only)
+#   quiet_seconds    that wait (ClickHouse, the adapter's; Quickwit, QW_QUIET_SECONDS)
 #   input_bytes      the Parquet files given, as stored (ZSTD inside)
 #   s3               what lies under the run's prefix afterwards, listed
 # The page cache is dropped before the load, as the published loads did.
@@ -28,18 +29,23 @@ source "$HERE/env.sh"
 if [[ "$ENGINE" == duckdb && -n "${DUCKDB_LOAD_MEMORY_LIMIT:-}" ]]; then
     export DUCKDB_MEMORY_LIMIT="$DUCKDB_LOAD_MEMORY_LIMIT"
 fi
-case "$ENGINE" in clickhouse) dir=clickhouse ;; duckdb) dir=duckdb-parquet ;; opensearch) dir=opensearch ;; esac
-cd "$SEARCHBENCH_DIR/$dir"
+step() { "./$1"; }
+case "$ENGINE" in
+    clickhouse) cd "$SEARCHBENCH_DIR/clickhouse" ;;
+    duckdb)     cd "$SEARCHBENCH_DIR/duckdb-parquet" ;;
+    opensearch) cd "$SEARCHBENCH_DIR/opensearch" ;;
+    quickwit)   step() { "$ENGINE_PYTHON" -B "$HERE/quickwit.py" "$1"; } ;;
+esac
 input_bytes=$(cat "$CORPUS"/part_*.parquet | wc -c)
 files=$(ls "$CORPUS"/part_*.parquet | wc -l)
-env | grep -E '^(SEARCHBENCH_|CH_|CLICKHOUSE_|DUCKDB_|OS_|AWS_REGION|TRIAL_)' | sort > "$TRIAL_DIR/environment.txt"
+env | grep -E '^(SEARCHBENCH_|CH_|CLICKHOUSE_|DUCKDB_|OS_|QW_|AWS_REGION|TRIAL_)' | sort > "$TRIAL_DIR/environment.txt"
 stamp() { while IFS= read -r line; do printf '%s %s\n' "$(date +%s.%N)" "$line"; done; }
-./install 2>&1 | stamp > "$TRIAL_DIR/install.log"
-./start 2>&1 | stamp > "$TRIAL_DIR/start.log"
+step install 2>&1 | stamp > "$TRIAL_DIR/install.log"
+step start 2>&1 | stamp > "$TRIAL_DIR/start.log"
 sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'
 t0=$(date +%s.%N)
 set +e
-./load 2>&1 | stamp > "$TRIAL_DIR/load.log"
+step load 2>&1 | stamp > "$TRIAL_DIR/load.log"
 rc=${PIPESTATUS[0]}
 set -e
 t1=$(date +%s.%N)
@@ -68,6 +74,10 @@ if engine == "clickhouse":
 elif engine == "duckdb":
     out["visible_seconds"] = out["settled_seconds"] = wall  # one sorted file written to S3, then bound
     out["quiet_seconds"] = 0
+elif engine == "quickwit":
+    out["visible_seconds"] = at("[load] searchable")       # a count of the index gave every row
+    out["quiet_seconds"] = int(os.environ["QW_QUIET_SECONDS"])
+    out["settled_seconds"] = at("[load] settled")          # no merge ran and no split changed for the quiet wait
 else:
     out["phases"] = {"ingest_until": at("[load] force merge to") or at("[load] layout"),
                      "force_merge_until": at("[load] layout"), "snapshot_started": at("[load] snapshot ->"),

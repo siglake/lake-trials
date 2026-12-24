@@ -2,8 +2,8 @@
  "files_sha256": {
   "bench/hippodrome_stress/scale_query_adapters.py": "cf31af19fb86fa5e3388746e84b3c4db8b37b7a506198151e56d60dd87ff1776",
   "bench/hippodrome_stress/scale_query_contract.py": "6f35b5692dbcde3e8f8fc654a805036383a7ff7aa4666c7535f84e5481b0b75b",
-  "trials/hard/ops.py": "2ae2fa7d1db9a45e46773cc15880ff9897ce1eb5f8f6c84d1b3608a3cacb45c4",
-  "trials/hard/shaped.py": "41b7097c5a28cfe4e1a8f9d0aec8d012ae72511f6e4cf3ad847e347d8b4e4382",
+  "trials/hard/ops.py": "65c17993d591d2b203793f899353f5aeef0cbd08a321ae80d44b47c227fd7cc6",
+  "trials/hard/shaped.py": "5e4079c07dc5809ef68f7126d1b1b01d77991bb832f7bf04277016feac6a930c",
   "trials/hard/shaped/queries.json": "945a7ccfb38802e7efa740090a26660a5b78f6b3504e5c6e06aef005d0eaf2a9"
  },
  "sets": {

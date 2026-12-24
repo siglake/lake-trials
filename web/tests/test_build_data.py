@@ -395,6 +395,18 @@ class RecordsWithAMark(unittest.TestCase):
         self.assertEqual(self.records["loki"]["marked"][0]["line"], "two settings differ from its first configuration")
         self.assertNotIn("marked", self.records["clickhouse"])
 
+    def test_a_load_with_a_disk_added_is_not_ranked_and_has_no_price(self):
+        disk = {"rule_not_kept": "a made-up rule", "added_disk": "an added volume of 4 TB", "while_asked": "a made-up sentence", "means": "a made-up one", "why": "a made-up reason"}
+        give = lambda record: record.update(adapter_wait_not_kept=ADAPTER_WAIT_NOT_KEPT, load_disk_added=disk)
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as empty:
+            files = build_data.built(DEFINITIONS, {"lake-trials": LAKE_TRIALS, "trial-records": a_records_tree(root, hard__1b__opensearch=give, shaped__1b__opensearch=give), "agent-traces": empty, "hard-metrics": empty})
+        record = next(record for record in json.loads(files["hard-logs.json"])["sizes"][0]["records"] if record["engine"] == "opensearch")
+        self.assertEqual((record["load"]["ranked"], record["load"]["added_disk"], record["marks"]["load"]), (False, "an added volume of 4 TB", "Not ranked: made with an added volume of 4 TB"))
+        self.assertEqual((record["cost"]["load"]["usd_per_billion"], record["cost"]["load"]["why_not"]), (None, "its load used an added volume of 4 TB, whose price is not in the machine's"))
+        self.assertIsNotNone(record["cost"]["stored"]["usd_per_month_per_billion"])
+        self.assertEqual([mark["load_ranked"] for mark in record["marked"]], [False, False])
+        self.assertEqual(record["machine"], self.records["opensearch"]["machine"])
+
     def test_the_earlier_attempt_is_a_path_of_the_tree_with_how_it_ended(self):
         for engine, path, units, words in (("loki", "trials/records/attempt-10b-loki-made-up.json", 10000000000, "context deadline exceeded"),
                                            ("duckdb", "trials/records/attempt-1b-duckdb-made-up.json", 1000000000, "Its temporary files were on an EBS gp3 volume")):

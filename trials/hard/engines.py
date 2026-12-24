@@ -21,6 +21,7 @@ DuckDB the worker's reading of its HTTP log.)
 """
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -31,6 +32,7 @@ import urllib.request
 import uuid
 
 import ops
+from scale_query_adapters import elastic   # ops.py put its directory on the path
 
 SB = os.environ.get("SEARCHBENCH_DIR", "")
 
@@ -54,6 +56,14 @@ def _http(url, body, deadline, headers=None):
             return response.read()
     except urllib.error.HTTPError as error:
         raise Refused(f"HTTP {error.code}: {error.read()[:600].decode(errors='replace')}") from None
+
+
+def docker(*args, timeout=300):
+    done = subprocess.run(["docker", *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, timeout=timeout)
+    if done.returncode:
+        raise RuntimeError(f"docker {' '.join(args)} failed ({done.returncode}): {done.stdout[-2000:]}")
+    return done.stdout
 
 
 def _container_cpu(container):
@@ -324,22 +334,15 @@ class Loki:
         # The host's path of tsdb_shipper.cache_location. Unset, nothing is emptied.
         self.index_cache = os.environ.get("LOKI_INDEX_CACHE")
 
-    def _docker(self, *args, timeout=300):
-        done = subprocess.run(["docker", *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True, timeout=timeout)
-        if done.returncode:
-            raise RuntimeError(f"docker {' '.join(args)} failed ({done.returncode}): {done.stdout[-2000:]}")
-        return done.stdout
-
     def stop(self):
-        self._docker("stop", "-t", "180", self.container)
+        docker("stop", "-t", "180", self.container)
 
     def _empty_index_cache(self):
         if not self.index_cache:
             return
         if os.path.basename(os.path.normpath(self.index_cache)) != "tsdb-cache":
             raise RuntimeError(f"LOKI_INDEX_CACHE is not a tsdb-cache directory: {self.index_cache}")
-        if self._docker("inspect", "-f", "{{.State.Running}}", self.container).strip() != "false":
+        if docker("inspect", "-f", "{{.State.Running}}", self.container).strip() != "false":
             return   # a running Loki has these files open: they are emptied only while it is down
         for entry in os.scandir(self.index_cache):
             if entry.is_dir(follow_symlinks=False):
@@ -349,7 +352,7 @@ class Loki:
 
     def start(self):
         self._empty_index_cache()
-        self._docker("start", self.container)
+        docker("start", self.container)
         until = time.monotonic() + 600
         while time.monotonic() < until:
             try:
@@ -419,5 +422,138 @@ class Loki:
         return out
 
 
+class Quickwit:
+    """Open-source Quickwit 0.9.3 as hard/quickwit.py set it up and loaded it: a
+    searcher and a metastore in one container, the index on S3, the searcher's
+    caches of fast fields, partial requests and predicates off. stop and start
+    are the container's. Ready is the node's own word and no search: /health/readyz
+    answers, the cluster lists this start of the node as a ready searcher, and
+    its log says that this start was added to the pool of searchers. (A search
+    before the first request would leave that request less to read.) A request
+    goes to the Elasticsearch-compatible API, in the forms of
+    bench/hippodrome_stress/scale_query_adapters.py (elastic), which also reads
+    the answers. GETs and bytes are the differences of the node's own counters,
+    read before and after the request and outside its time."""
+    name = "quickwit"
+    url = "http://127.0.0.1:7280"
+    COUNTERS = {"quickwit_storage_object_storage_gets_total": "gets",
+                "quickwit_storage_object_storage_download_num_bytes": "bytes"}
+
+    def __init__(self, container=None):
+        self.container = container or os.environ.get("QW_CONTAINER", "trials-qw")
+
+    def get(self, path, deadline=60):
+        with urllib.request.urlopen(self.url + path, timeout=deadline) as response:
+            return response.read().decode()
+
+    def post(self, path, body, deadline):
+        return json.loads(_http(self.url + path, json.dumps(body).encode(), deadline, {"Content-Type": "application/json"}))
+
+    def stop(self):
+        docker("stop", "-t", "60", self.container)
+
+    @staticmethod
+    def ready_searcher(cluster):
+        """(node, start) of the ready searcher the cluster lists, or None."""
+        ready = {(n["node_id"], n["generation_id"]) for n in cluster["ready_nodes"]}
+        for state in cluster["chitchat_state_snapshot"]["node_states"]:
+            node = (state["chitchat_id"]["node_id"], state["chitchat_id"]["generation_id"])
+            said = state.get("key_values", {})
+            if (node in ready and said.get("readiness", {}).get("value") == "READY"
+                    and "searcher" in said.get("enabled_services", {}).get("value", "").split(",")):
+                return node
+        return None
+
+    @staticmethod
+    def in_searcher_pool(node, log):
+        plain = re.sub(r"\x1b\[[0-9;]*m", "", log)
+        this_start = re.compile(r"\bgeneration_id=" + str(int(node[1])) + r"\b")
+        return any(f"adding node `{node[0]}` to searcher pool" in line and this_start.search(line)
+                   for line in plain.splitlines())
+
+    def start(self):
+        docker("start", self.container)
+        since = docker("inspect", "-f", "{{.State.StartedAt}}", self.container).strip()
+        until = time.monotonic() + 150
+        while time.monotonic() < until:
+            try:
+                self.get("/health/readyz", 10)
+                node = self.ready_searcher(json.loads(self.get("/api/v1/cluster", 10)))
+                if node and self.in_searcher_pool(node, docker("logs", "--since", since, self.container)):
+                    return
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.4)
+        raise RuntimeError("Quickwit was not ready within 150 s")
+
+    def counters(self):
+        out = {}
+        for line in self.get("/metrics").splitlines():
+            key = self.COUNTERS.get(line.partition("{")[0].partition(" ")[0])
+            if key:
+                out[key] = out.get(key, 0) + int(float(line.rsplit(" ", 1)[1]))
+        return out
+
+    def merges_running(self):
+        return sum(float(line.rsplit(" ", 1)[1]) for line in self.get("/metrics").splitlines()
+                   if line.startswith("quickwit_indexing_ongoing_merge_operations"))
+
+    def published_splits(self):
+        listed = json.loads(self.get("/api/v1/indexes/otel_logs/splits?split_states=Published&limit=1000000"))
+        if listed["size"] != len(listed["splits"]) or any(s["split_state"] != "Published" for s in listed["splits"]):
+            raise RuntimeError("the listing of the published splits is not whole")
+        return listed
+
+    def ask(self, name, deadline):
+        until, spent = time.perf_counter() + deadline, []
+
+        def post(path, body):
+            data = json.dumps(body).encode()
+            remaining = until - time.perf_counter()
+            if remaining <= 0:
+                raise TimeoutError("the operation's time is over")
+            sent = time.perf_counter()
+            try:
+                raw = _http(self.url + path, data, remaining, {"Content-Type": "application/json"})
+            except Refused as said:
+                if str(said).startswith(("HTTP 408", "HTTP 504")):   # out of time by a limit of Quickwit's own
+                    raise TimeoutError(str(said)) from None
+                raise
+            spent.append(time.perf_counter() - sent)   # latest_25 takes two requests, and both are counted
+            return json.loads(raw)
+
+        before = self.counters()
+        try:
+            rows = elastic(name, post)
+        except ValueError as said:   # a partial or approximate answer, or one that is not JSON
+            raise Refused(str(said)[:800]) from None
+        after = self.counters()
+        return rows, {"read_seconds": sum(spent), "calls": len(spent),
+                      **{key: after[key] - before.get(key, 0) for key in after}}
+
+    def account(self, query_ids):
+        return {}
+
+    def cpu(self):
+        return _container_cpu(self.container)
+
+    def describe(self):
+        build = json.loads(self.get("/api/v1/version"))["build"]
+        image, pulled, memory = docker("inspect", "-f", "{{.Image}} {{.Config.Image}} {{.HostConfig.Memory}}", self.container).split()
+        config = json.loads(self.get("/api/v1/indexes/otel_logs"))["index_config"]
+        indexing = config["indexing_settings"]
+        stamp = next(f for f in config["doc_mapping"]["field_mappings"] if f["name"] == "Timestamp")
+        listed = self.published_splits()["splits"]
+        return {"version": build["version"], "commit": build["commit_hash"], "image": image, "image_pulled": pulled,
+                "memory_limit": int(memory), "licence": "Apache-2.0",
+                "units": {"count": len(listed), "unit": "splits"},
+                "live_bytes": sum(s["footer_offsets"]["end"] for s in listed),
+                "settings": {**config["ingest_settings"], "split_num_docs_target": indexing["split_num_docs_target"],
+                             "merge_policy": indexing["merge_policy"]["type"],
+                             "commit_timeout_secs": indexing["commit_timeout_secs"],
+                             "timestamp_fast_precision": stamp["fast_precision"]}}
+
+
 def engine(name):
-    return {"clickhouse": ClickHouse, "duckdb": DuckDB, "opensearch": OpenSearch, "loki": Loki}[name]()
+    return {"clickhouse": ClickHouse, "duckdb": DuckDB, "opensearch": OpenSearch, "loki": Loki,
+            "quickwit": Quickwit}[name]()

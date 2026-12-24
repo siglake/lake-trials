@@ -20,9 +20,10 @@ or the engine's earlier settings is still that one record, and says so in one
 more top-level key, its mark: `settings_changed` (settings that differ from
 the engine's first configuration), `own_configuration` (a configuration of
 this tree's where a published one exists), `adapter_wait_not_kept` (a load that
-outlasted its adapter's wait, its last steps run by hand) or
+outlasted its adapter's wait, its last steps run by hand),
 `load_machine_changed` (a table made on another machine than the one its
-questions were asked on). A record whose engine took every row and does not
+questions were asked on) or `load_disk_added` (a table made on the test's
+machine with a disk added to it). A record whose engine took every row and does not
 count every row has the mark `count_not_equal`. The fields of each are in
 [`lake-trials/README.md`](../../lake-trials/README.md#import-the-three-tests).
 
@@ -93,9 +94,10 @@ ClickHouse, DuckDB and OpenSearch: `trial.sh <engine> <label> <dir> timed` on
 a node of its own. The adapter's `./install`, `./start` and `./load` with the
 settings of its published Hippodrome run, then every operation asked once and
 compared, then the timed run. Quickwit: the official release image of
-open-source Quickwit 0.9.3 (Apache-2.0), loaded and timed by scripts that are
-not in this tree; [the tree's README](../README.md#quickwit) says what they
-did, and its record's notes and `.environment.txt` what it ran with.
+open-source Quickwit 0.9.3 (Apache-2.0), loaded and timed by an earlier form
+of the scripts in this tree; [the tree's README](../README.md#quickwit) says
+what they do and at what size the present form has been run, and the record's
+notes and `.environment.txt` say what it ran with.
 
 The timed run is the hard corpus's rule for all: for each operation the
 engine is stopped, the page cache dropped and the engine started, then one
@@ -149,8 +151,8 @@ What the rows mean for each engine:
 - DuckDB. The adapter's load is one sorted copy of the 100 files into one
   Parquet file on S3 (`ServiceName, Timestamp`, row groups of 122,880). The
   rows can be asked for when the file is complete, so the two times are one.
-  Seen while the first of its two loads ran and in no record: the sort's
-  scratch files grew to about 688 GB of the node's disk.
+  The sort's temporary files were read by hand while the first of its two
+  loads ran: about 688 GiB (739 GB) of the node's disk at the last reading.
 - OpenSearch. The adapter's loader sends the rows through the bulk API, the
   16 shards are merged to one segment each, a snapshot is written to S3 and
   mounted as a searchable snapshot. The rows can be asked for from S3 only

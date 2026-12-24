@@ -247,7 +247,7 @@ const markedName = (run) => run.label + (run.marks?.length ? "*" : "");
  * without a figure for them all keeps those under `part` and has none to be ranked by.
  * In a set of questions no record of it holds, it is pending: it keeps its load and its table, and no more.
  * `marks` are what its record says it was made with that is not the test's rule or the engine's earlier settings.
- * By one kind of them the table was made on another machine: the time and the rates of such a load are kept under
+ * By two kinds of them the table was made on other hardware, another machine or the test's with a disk added: the time and the rates of such a load are kept under
  * `apart`, for the same reason as `part`, and nothing can rank them or set another engine's against them. What it
  * stored is bytes, whichever machine wrote them, and is ranked with the others'.
  */

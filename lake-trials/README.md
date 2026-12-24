@@ -74,6 +74,7 @@ A record states its mark in one more top-level key, and the importer knows six:
 | `own_configuration` | `published_adapter` (the published configuration that was not used), `differences` (a list, each with what it is here and there), `why`, `means` | yes |
 | `adapter_wait_not_kept` | `wait_seconds`, `wait_ended_utc`, `merge_seconds`, `steps_by_hand` (a list), `means`, `why` | yes |
 | `load_machine_changed` | `rule_not_kept`, `load_machine`, `load_machine_memory_gib`, `load_settings_changed` (a list, which may be empty), `asked_on`, `earlier_attempt` | no |
+| `load_disk_added` | `rule_not_kept`, `added_disk` (a few words, as they follow “with”), `while_asked` (what the questions had of it), `means`, `why` | no |
 | `count_not_equal` | `rows_sent`, `rows_counted` (the engine’s own count of every row, as found), `counted_how`, `explained` (true or false), `why` (or, where it is not explained, what is known) | yes |
 
 Siglake’s own record is in no such file. The importer reads its server’s settings from `<test>-siglake.environment.txt` and gives it the mark `settings_apart` where one is not the release’s default.

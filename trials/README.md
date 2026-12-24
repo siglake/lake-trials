@@ -2,15 +2,15 @@
 
 This directory holds what it takes to take the Lake Trials figures again for
 ClickHouse, DuckDB over Parquet and OpenSearch, and on the hard corpus for
-open-source Grafana Loki, and the records of those four and of open-source
-Quickwit. An outside reader with an AWS account, one bucket and one machine of
-the class named below should get from here to a record file without asking
-anyone.
+open-source Quickwit and open-source Grafana Loki, and the records of those
+five. An outside reader with an AWS account, one bucket and one machine of the
+class named below should get from here to a record file without asking anyone.
 
 Quickwit's records are here with the settings it ran with, and on the hard
-corpus with every request it was sent. The scripts that loaded and timed it
-there are not here yet: [Quickwit](#quickwit) says what they did. Its
-Hippodrome run is `hippodrome/run.sh quickwit`, below.
+corpus with every request it was sent. Those of the hard corpus were made by an
+earlier form of its scripts than the one here, which has been run at ten
+million rows only: [Quickwit](#quickwit) says so in full. Its Hippodrome run is
+`hippodrome/run.sh quickwit`, below.
 
 Limnion makes Siglake, one of the engines measured, and wrote the hard
 corpus. Siglake was developed against that corpus and against Hippodrome's
@@ -91,6 +91,7 @@ hard/ops.py              the sixteen operations in each engine's own language
 hard/engines.py          stop, start and ask for each engine
 hard/env.sh              each engine's settings, those of its published Hippodrome run
 hard/load.sh             the adapter's own load, timed
+hard/quickwit.py         for Quickwit, what load.sh runs in place of the adapter's scripts
 hard/run.py              the answers check and the timed run
 hard/record.py           a timed run as a record
 hard/trial.sh            all of the above for one engine and one table
@@ -123,10 +124,10 @@ and states no terms for the data. None of it is copied here. `fetch.sh` clones i
 | `0005-quickwit-adapter-open-source-release` | that adapter's node configuration for S3 without its `docs_clustering` section, a setting Quickwit 0.9.3 does not have, and the engine's name in the result files from `QW_ENGINE_NAME` | only when named |
 
 The first three change where a table may live and nothing about the table.
-The fourth changes what is stored: Quickwit's records were taken with it, and
-`latest_25` is made of microseconds. No script of this tree uses the fourth; it
-is here because Quickwit's records name it. The fifth is needed to run
-open-source Quickwit on Hippodrome (`hippodrome/run.sh quickwit`).
+The fourth changes what is stored: Quickwit's records on the hard corpus were
+taken with it, because `latest_25` is made of microseconds, and
+`hard/quickwit.py` applies it to a checkout of its own. The fifth is needed to
+run open-source Quickwit on Hippodrome (`hippodrome/run.sh quickwit`).
 
 ## A node
 
@@ -211,6 +212,7 @@ Then one command an engine and a table:
 bash trials/hard/trial.sh clickhouse <label> /data/corpus/hard1b timed
 bash trials/hard/trial.sh duckdb     <label> /data/corpus/hard1b timed
 bash trials/hard/trial.sh opensearch <label> /data/corpus/hard1b timed
+bash trials/hard/trial.sh quickwit   <label> /data/corpus/hard1b timed
 ```
 
 `fetch_corpus.sh` copies a made corpus to a bucket and back, for a second
@@ -246,37 +248,63 @@ searched from S3. It does not say the engines did the same work.
 ### Quickwit
 
 Open-source Quickwit 0.9.3 (Apache-2.0), the official release image
-`quickwit/quickwit:0.9.3` by digest, was run on the hard corpus at a billion
-and at ten billion rows, and its records are in `records/`. The scripts that
-loaded it and timed it are not in this tree: they drive a harness of loading
-and timing that this repository does not hold yet, so Quickwit's figures
-cannot be taken again from here with one command. The `source` line of its
-records names those scripts as they were. What they did:
+`quickwit/quickwit:0.9.3` by digest. SearchBench's adapter for it,
+`datadog-byoc`, is the one the published run of Datadog BYOC was made with, a
+fork of Quickwit; the published run set has no column for Quickwit itself.
+`hard/quickwit.py` takes the loader and the index and node configurations from
+that adapter, and `hard/env.sh` the settings from that run's script
+(`runs/hippo-20261105/extra/datadog-byoc-c30/run.sh`): 48 ingest shards of at
+most 20mb a second, splits of ten million documents, stable-log merges, a
+commit every 30 s, no document validation, an ingest queue of up to 80 GiB on
+disk, and a loader of 16 threads that sends 2,000 documents a request. Beside
+the version, this differs from that run:
 
-* SearchBench's Quickwit adapter (its `datadog-byoc` directory) with patches
-  0003 and 0004: its Rust loader, its index configuration, and its node
-  configuration `config/quickwit_s3.yaml` without the `docs_clustering`
-  section, which 0.9.3 has no setting for, so fresh splits are not reordered.
-  Nor has it one for building splits in memory, which the adapter's published
-  run of Datadog BYOC had on: here they are built on disk.
-* The index: 48 ingest shards, splits of ten million documents, stable-log
-  merges, a commit every 30 s, no document validation, a shard throughput
-  limit of 20mb, timestamps to the microsecond; the container's memory limit
-  56 GiB.
-* The load: the corpus's Parquet files sent in arrival order through the
-  ingest API by the adapter's loader, 16 threads, batches of 2,000. It is
-  counted until a count of the index gives every row ("searchable") and until
-  merges have been quiet for 180 s ("settled").
-* The timed run: a fresh searcher and metastore, then the sixteen by the hard
-  corpus's rule through the Elasticsearch-compatible API, and the shaped
-  questions the same way.
+* Documents are not clustered. The node configuration's `docs_clustering`
+  section is a key 0.9.3 does not know and refuses to start with, so it is
+  left out.
+* Splits are built on the machine's disk. The published run built them in
+  memory (`QW_ENABLE_IN_MEMORY_INDEXING`), which 0.9.3 has no setting for:
+  that bears on the time of the load.
+* The adapter's other variables that 0.9.3 does not read are not set:
+  `QW_DISABLE_DOCS_CLUSTERING`, `QW_DISABLE_TELEMETRY` and
+  `CP_ENABLE_REVERSE_CONNECTION`. The records' runs still set the first two
+  and `QW_ENABLE_IN_MEMORY_INDEXING`, to no effect, as their notes say.
+* Timestamps are kept to the microsecond (patch 0004) and not to the
+  millisecond, because `latest_25` is made of microseconds.
+* The container has a memory limit of 56 GiB and listens on the machine's own
+  address alone. The adapter sets no limit and listens on every address.
+* A restarted node is ready by its own word: `/health/readyz`, the cluster's
+  list of ready searchers and the line of its log that says so. The adapter's
+  `./check` also asks the index a search, after which the first request no
+  longer reads the metastore's file on that index: one GET less.
+* The corpus's files are sent one after another, in arrival order, each by a
+  loader of its own. The adapter gives all of its files to one loader; the
+  published run had one file.
 
-Each of its records has an `.environment.txt` with the image, the container's
-environment, the node configuration and the index as they ran, and notes that
-say what its clock held. What it was sent is in the tree:
-`bench/hippodrome_stress/scale_query_adapters.py` (`elastic`) makes the
-requests of the sixteen, and `python3 trials/hard/shaped.py show --engine
-quickwit` prints the forty-one.
+The load is counted until a count of the index gives every row ("searchable")
+and until no merge has run and no split has changed for 180 s ("settled").
+Then, as in the adapter, a fresh node with the searcher and the metastore
+alone takes the loading one's place and answers the questions, through the
+Elasticsearch-compatible API. The loader is built in the official image of
+Rust, so the machine needs Docker and nothing of Rust.
+
+```bash
+bash trials/hard/trial.sh        quickwit <label> /data/corpus/hard10m timed      # the load, then the sixteen: record.json
+bash trials/hard/shaped_trial.sh quickwit <label> /data/corpus/hard10m answers    # the forty-one, each once
+bash trials/hard/shaped_trial.sh quickwit <label> /data/corpus/hard10m timed
+bash trials/hard/shaped_trial.sh quickwit <label> /data/corpus/hard10m record --words "letters and digits of any script"
+```
+
+**The records in `records/` were not made by the scripts in this form.** Those
+at a billion and at ten billion rows are of 18 December 2026, by an earlier
+form of them, which each record's `source` line names as it was then. The
+settings, the requests and the rule were the same, and each record's
+`.environment.txt` has the image, the container's environment, the node
+configuration and the index as they ran. The form here was run on 24 December
+2026 and at ten million rows only: every answer was equal to the reference's,
+in all 288 requests of the sixteen and all 738 of the forty-one. It has loaded
+neither a billion rows nor ten. Four loads made that day at this size, alike
+in every setting, ended with 1, 7, 1 and 1 splits.
 
 ### Loki
 
@@ -440,7 +468,7 @@ python3 trials/hard/shaped.py show --engine quickwit            # what is sent
 python3 trials/hard/shaped.py truth /data/corpus/hard10m/data /data/shaped10m
 python3 trials/hard/shaped.py answers --engine quickwit --truth /data/shaped10m/truth.json --out /data/shaped10m/quickwit   # of a running Quickwit
 
-# ClickHouse, DuckDB or OpenSearch, on the table trial.sh loaded under the same label
+# ClickHouse, DuckDB, OpenSearch or Quickwit, on the table trial.sh loaded under the same label
 bash trials/hard/shaped_trial.sh clickhouse <label> /data/corpus/hard1b answers   # each question once, beside both truths
 bash trials/hard/shaped_trial.sh clickhouse <label> /data/corpus/hard1b timed     # by the hard corpus's rule
 bash trials/hard/shaped_trial.sh clickhouse <label> /data/corpus/hard1b record --words "..."

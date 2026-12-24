@@ -2,7 +2,7 @@
 #
 #   ENGINE=clickhouse LABEL=cmpc1b CORPUS=/data/corpus/hard1b/parts source env.sh
 #
-# ENGINE   clickhouse | duckdb | opensearch
+# ENGINE   clickhouse | duckdb | opensearch | quickwit
 # LABEL    names the run: local state under $RUNS/$LABEL, objects under
 #          s3://$BUCKET/$S3_ROOT/$LABEL/
 # CORPUS   the directory of part_NNN.parquet files to load
@@ -12,7 +12,11 @@
 #
 # The settings are those of the run set hippo-20261105 (SearchBench
 # runs/hippo-20261105: m8gd.4xlarge, the table on S3), read from its recorded
-# environments. Only the bucket, the region and the paths are ours.
+# environments. Only the bucket, the region and the paths are ours. The run set
+# has no column for Quickwit itself: its settings here are those of the published
+# run of Datadog BYOC, a fork of Quickwit, by the same adapter
+# (extra/datadog-byoc-c30/run.sh there), with a memory limit; quickwit.py says
+# what else differs.
 : "${ENGINE:?}" "${LABEL:?}" "${CORPUS:?}" "${BUCKET:?}" "${SEARCHBENCH_DIR:?}"
 export AWS_REGION="${AWS_REGION:-us-west-2}" AWS_DEFAULT_REGION="${AWS_REGION:-us-west-2}"
 S3_ROOT="${S3_ROOT:-runs}"; RUNS="${RUNS:-/data/runs}"
@@ -44,5 +48,18 @@ case "$ENGINE" in
     export OS_CONTAINER="trials-os-$LABEL" OS_DATA_DIR="$TRIAL_DIR/os-data"
     export SEARCHBENCH_PYTHON="${OS_PYTHON:-python3}"
     ;;
-  *) echo "ENGINE must be clickhouse, duckdb or opensearch" >&2; return 1 ;;
+  quickwit)
+    # The official release image of 0.9.3 by its index's digest, set up by quickwit.py and not by the adapter's own scripts.
+    export QW_IMAGE="quickwit/quickwit@sha256:7c3f5061ea7c00921205c295833f152871d057ec1a9e4c9b1d36131dacc420bd"
+    export QW_CONTAINER="trials-qw-$LABEL" QW_DATA_DIR="$TRIAL_DIR/qwdata" QW_S3_ROOT="${TRIAL_S3%/}" QW_MEMORY=56g
+    export QW_SHARD_THROUGHPUT_LIMIT=20mb QW_INGEST_QUEUE_DISK=80GiB
+    export QW_MIN_SHARDS=48 QW_SPLIT_NUM_DOCS=10000000 QW_MERGE_POLICY=stable_log QW_COMMIT_TIMEOUT_SECS=30 QW_QUIET_SECONDS=180
+    # A checkout of its own, which quickwit.py makes with the patch for microseconds; the loader is built in it, by the
+    # adapter's build.sh, in the official image of Rust 1.98.0 on Debian 11, whose C library is older than the node's.
+    export SEARCHBENCH_DIR="$TRIAL_DIR/searchbench"
+    export QW_CLIENT_BUILD=docker QW_RUST_IMAGE="rust@sha256:4730e387a220a08a365c77da3096544dde214f9d796c16284d4be45438cad4a9"
+    # The asker reads times with any number of decimals, which Python takes from 3.11 on.
+    export ENGINE_PYTHON="${ENGINE_PYTHON:-python3.12}"
+    ;;
+  *) echo "ENGINE must be clickhouse, duckdb, opensearch or quickwit" >&2; return 1 ;;
 esac

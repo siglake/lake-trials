@@ -211,10 +211,10 @@ export function renderMarks(id, entrants) {
 }
 /** An engine whose load the test does not rank, with that load's figures in their own places, to draw and not to compare. */
 const withApart = (entrant) => ({ ...entrant, whole: { ...entrant.whole, ...entrant.apart } });
-const loadMachine = (entrant) => entrant.marks.find((mark) => !mark.load_ranked).load_machine;
+const loadMachine = (entrant) => entrant.marks.find((mark) => mark.load_machine).load_machine;
 /** What a ratio of loads is to: the fastest of the ranked engines, where one stands under them whose table was made elsewhere. */
 const rankedFastest = (word, entrants) => word + (entrants.some((entrant) => entrant.apart) ? " ranked" : "");
-const apartRule = (entrants) => (entrants.some((entrant) => entrant.apart) ? "An engine whose table was made on another machine than the test's has its load shown without a rank, and nothing is compared with it." : "");
+const apartRule = (entrants) => (entrants.some((entrant) => entrant.apart) ? "An engine whose table was made on other hardware than the test's has its load shown without a rank, and nothing is compared with it." : "");
 
 /** The order of a comparison over a set's questions, in one sentence. It is shown wherever an engine without a rank is. */
 function orderRule(trial, measure) {
@@ -924,7 +924,7 @@ function loadNote(entrant) {
   else if (entrant.id === "loki") how = "it was sent " + load.input.what + ", every request once";
   const after = load.settled_seconds > load.seconds ? " Settled, the quiet wait included, at " + reading(load.settled_seconds, "s") + "." : "";
   return entrant.name + ": " + (how ? how + ". T" : "t") + "imed until " + load.until + ", " + reading(load.seconds, "s") + " in: " + reading(load.input.mib_per_s, "MiB/s") +
-    " of the Parquet files as stored." + after + (entrant.apart ? " The load ran on " + loadMachine(entrant) + ", not on the test's machine, so it is not ranked." : "");
+    " of the Parquet files as stored." + after + (entrant.apart ? " The load ran on " + loadMachine(entrant) + ", other hardware than the test's, so it is not ranked." : "");
 }
 
 /** When each published load is taken to have ended, and what of its recorded time is not in the time shown. */

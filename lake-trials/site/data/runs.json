@@ -19,7 +19,7 @@
       "questions": 16,
       "release": "1.0.1",
       "measured": "20 December, release 1.0.1",
-      "data": "data/hard-1b-377f4a33de3c99c7.json",
+      "data": "data/hard-1b-2027f29c0a4e89d1.json",
       "csv": "data/hard-1b-eeb4487bcd7edb21.csv",
       "sets": [
         {
@@ -43,7 +43,7 @@
       "questions": 16,
       "release": "1.0.1",
       "measured": "20 December, release 1.0.1",
-      "data": "data/hard-10b-e7c9eaf344b8977e.json",
+      "data": "data/hard-10b-3a5e8946b52aa01b.json",
       "csv": "data/hard-10b-2d483c77a14558a0.csv",
       "sets": [
         {

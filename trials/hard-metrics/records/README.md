@@ -315,11 +315,14 @@ programs: `siglake serve` and `siglake-query serve`. 1.0.1 takes them still;
 its own pages name the same programs `siglake ingest` and `siglake query`.
 
 The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it
-finds the table at rest, where 1.0.0's returned at the commit. Here it
-returned 179.8 seconds after its start and said the table settled, 7 merges
-having ended while it waited (`load.loader_wait`). `committed_seconds` and the
-rates are by the clock of 1.0.0's record, and the server was then left up by
-the same waits (`load.settled`).
+finds the table at rest, where 1.0.0's returned at the commit. Here the table
+was at rest from 179.8 seconds after the loader's first request, when the last
+merge was in it; the loader returned once that rest had lasted 15 seconds,
+194.8 seconds after its first request, 45.8 of them waited after the commit,
+and said the table settled, 7 merges having ended while it waited
+(`load.loader_wait`). `committed_seconds` and the rates are by the clock of
+1.0.0's record, and the server was then left up by the same waits
+(`load.settled`).
 
 The requests are the corpus's own files as they were kept when 1.0.0's record
 was taken, each held to the size and the SHA-256 the manifest gives it before
@@ -384,11 +387,14 @@ programs: `siglake serve` and `siglake-query serve`. 1.0.1 takes them still;
 its own pages name the same programs `siglake ingest` and `siglake query`.
 
 The loader's wait: with `--wait-merged` the loader of 1.0.1 returns when it
-finds the table at rest, where 1.0.0's returned at the commit. Here it
-returned 2,104.3 seconds after its start and said the table settled, 88 merges
-having ended while it waited (`load.loader_wait`). `committed_seconds` and the
-rates are by the clock of 1.0.0's record, and the server was then left up by
-the same waits (`load.settled`).
+finds the table at rest, where 1.0.0's returned at the commit. Here the table
+was at rest from 2,104.3 seconds after the loader's first request, when the
+last merge was in it; the loader returned once that rest had lasted 15
+seconds, 2,119.4 seconds after its first request, 516.9 of them waited after
+the commit, and said the table settled, 88 merges having ended while it waited
+(`load.loader_wait`). `committed_seconds` and the rates are by the clock of
+1.0.0's record, and the server was then left up by the same waits
+(`load.settled`).
 
 The requests are the corpus's own files as they were kept when 1.0.0's record
 was taken, each held to the size and the SHA-256 the manifest gives it before
