@@ -336,11 +336,11 @@ class AMarkedRecord(unittest.TestCase):
                                            "Madeup: here 1.0, in the adapter 0.9; Memory: here 5 GiB, in the adapter no limit."])
         self.assertIn("say nothing of the published one", mark["reading"])
 
-    def test_a_wait_that_was_not_kept_says_how_long_it_was_and_what_was_run_by_hand(self):
+    def test_a_wait_that_was_not_kept_says_how_long_it_was_and_what_was_run_after_it(self):
         mark, = marked_block(adapter_wait_not_kept=WAIT)["marks"]
-        self.assertEqual(mark["line"], "its load's merge took longer than the 0.1 hours its adapter waits, and its last steps were run by hand")
+        self.assertEqual(mark["line"], "its load's merge took longer than the 0.1 hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them")
         self.assertEqual(mark["differs"], ["Its adapter waits 360 s (0.1 hours) for the merge of its load. The wait ended at 2026-01-02 03:04:05 UTC, and the merge took 900 s (0.2 hours).",
-                                           "Run by hand once the merge had ended, as the adapter has them: refresh the index; take the snapshot."])
+                                           "Run once the merge had ended by a script of ours, line by line as the adapter has them: refresh the index; take the snapshot."])
         self.assertIn("Its load time is the whole of the load", mark["reading"])
         self.assertNotIn("earlier_attempt", mark)
 
@@ -914,7 +914,8 @@ class TheTrackedFiles(unittest.TestCase):
                 held = json.loads(path.read_text())
                 kinds[name] = {held_by["id"]: [mark["kind"] for mark in held_by["marks"]] for held_by in [{**held["siglake"], "id": "siglake"}, *held["engines"]] if held_by.get("marks")}
         self.assertEqual({engine for engine, marks in kinds["hard-1b"].items() if "settings_apart" in marks}, {"quickwit-oss"})
-        self.assertEqual({engine for engine, marks in kinds["hard-10b"].items() if "settings_apart" in marks}, {"quickwit-oss", "clickhouse"})
+        self.assertEqual({engine for engine, marks in kinds["hard-10b"].items() if "settings_apart" in marks}, {"quickwit-oss", "clickhouse", "opensearch"})
+        self.assertEqual(kinds["hard-10b"]["opensearch"], ["settings_apart", "adapter_wait_not_kept", "load_disk_added"])
 
     def test_the_page_says_who_made_it_before_any_figure_is_explained(self):
         page, readme = (" ".join(path.read_text().split()) for path in (ROOT / "site/index.html", ROOT / "README.md"))

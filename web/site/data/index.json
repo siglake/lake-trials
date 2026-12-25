@@ -233,11 +233,12 @@
      "key": "2",
      "short": "10B",
      "label": "10 billion rows",
-     "records": 5,
+     "records": 6,
      "engines": [
       "clickhouse",
       "duckdb",
       "loki",
+      "opensearch",
       "quickwit-oss",
       "siglake"
      ]

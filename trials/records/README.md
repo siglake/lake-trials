@@ -20,7 +20,8 @@ or the engine's earlier settings is still that one record, and says so in one
 more top-level key, its mark: `settings_changed` (settings that differ from
 the engine's first configuration), `own_configuration` (a configuration of
 this tree's where a published one exists), `adapter_wait_not_kept` (a load that
-outlasted its adapter's wait, its last steps run by hand),
+outlasted its adapter's wait, its last steps run by a script of ours, line by
+line as the adapter has them),
 `load_machine_changed` (a table made on another machine than the one its
 questions were asked on) or `load_disk_added` (a table made on the test's
 machine with a disk added to it). A record whose engine took every row and does not
@@ -419,6 +420,7 @@ why.
 | `hard-1b-loki.loki.yaml` | Loki's configuration as the run's container read it, the bucket's name taken out. A comment in it says that 4 records in 100 come more than an hour late; it is more than a minute |
 | `hard-1b-loki.send-log.txt` | the sender's progress every 30 s and its last line, the replies by status |
 | `hard-1b-loki.load-watch.txt` | a line a minute of Loki during the load: memory, open streams, chunks |
+| `hard-1b-loki.rows-alike.jsonl` | from the corpus's own files, not from Loki: of the 409 rows at a billion that share service, nanosecond and text with one before them, the 21 pairs that the note on the ten billion's count rests on: the 18 whose rows are in different files, two whose rows are over a million rows apart in one, and the one pair outside the hot service. Each with its files, the rows before each in its file, and the seconds between them by the send logs of both loads |
 | `smoke-10m-loki.json`, `shaped-10m-loki.json` | the answers on the ten-million-row table (18 December), nothing timed |
 | `trial-loki-second-way.json` | the other documented way with late records, on ten and on fifty million rows |
 
@@ -618,7 +620,7 @@ The corpus is `corpus.sh <dir> 10000000000 10000000`: 1,000 files,
 (SHA-256 `97dd7750...c43a`; [`hard/CORPUS.md`](../hard/CORPUS.md) says how
 that file checks the corpus's bytes).
 
-Four engines have their records at this size here. A record
+Five engines have their records at this size here. A record
 `hard-10b-<engine>.json` is of the load and the sixteen operations, and one
 `shaped-10b-<engine>.json` of the shaped questions.
 
@@ -632,6 +634,17 @@ Four engines have their records at this size here. A record
   other thirty-three were over the rule's 60 s, and the record says of each
   how it ended and what it took when asked once with 600 s allowed (39 were
   answered then, each with the truth's answer).
+- OpenSearch, from 22 to 25 December: loaded and asked on one `m8gd.4xlarge`.
+  Its index lay on an added EBS volume while it was loaded and merged, so its
+  load is not ranked, which is one mark of its record. The merge of its
+  sixteen shards took 36.1 hours where its adapter waits 24, and the steps
+  after it were run by a script of ours, line by line as the adapter has
+  them, which is a second. `trial.sh` stopped after the untimed asking, where
+  historical_backfill passed the limit, and its last commands were run as it
+  has them, unchanged. One
+  limit of its adapter was raised, which is the third. Thirteen of the fifteen
+  operations it was asked have figures, and twenty-seven of the thirty-four
+  shaped questions it was asked have figures.
 - Loki, on 23 and 24 December: loaded and asked on one `m8gd.4xlarge`, with
   two settings that are not those of its records at a billion rows, which is
   one mark of its record; that its configuration is ours and not the adapter's
@@ -988,11 +1001,14 @@ no figure, and their lines are not here.
 The load's time and rate are at the end each test's notes name: on Hippodrome
 the table at rest, on the hard corpus the first moment at which every row was
 committed and no merge of rows just written was under way, with the table at
-rest beside it. The latencies are the means over the queries or the sixteen
-operations, and over the 41, cold, warm and fully cached. At a billion rows the
-hard corpus was asked in six rounds of three requests on 20 December, and in
-three of six on 24 December; the requests of a kind are 15 where they were 12
-for a warm figure, and 3 where they were 6 for a cold one.
+rest beside it. The latencies, cold, warm and fully cached, are geometric means
+over the 57 queries or the sixteen operations, and over the 41, of one figure a
+question: the median of its requests of that kind, and for a warm or fully
+cached figure of Hippodrome the lower of the medians of the second requests and
+of the third. At a billion rows the hard corpus was asked in six rounds of
+three requests on 20 December, and in three of six on 24 December; the requests
+of a kind are 15 where they were 12 for a warm figure, and 3 where they were 6
+for a cold one.
 
 No lower figure of 24 December is to be read as a gain of the defaults. Each
 record is of one load, and on the hard corpus at a billion rows a round had six
@@ -1007,8 +1023,6 @@ names above.
 
 ## Not run, or not over
 
-- At ten billion rows OpenSearch has no record yet: on 24 December 2026 its
-  run there was still merging its shards.
 - Loki's record at a billion rows is of one of the two ways its documentation
   gives for late records, and its record at ten billion of the other, which
   was also run on the billion (above). Each was run to its end once. Larger

@@ -263,13 +263,13 @@ class TheOtherEnginesOfTheHardLogTest(unittest.TestCase):
     def test_every_record_that_was_read_is_named_with_its_sha256(self):
         tracked = build_data.read_json(os.path.join(TRACKED, "hard-logs.json"))
         read = {name: digest for name, digest in tracked["sources_sha256"].items() if name.startswith("trials/records/")}
-        self.assertEqual(len(read), 30)
+        self.assertEqual(len(read), 33)
         for name, digest in read.items():
             self.assertEqual(digest, build_data.sha256_of(os.path.join(WEB, "..", name)), name)
         engines = {"clickhouse", "duckdb", "opensearch", "quickwit", "loki"}
         self.assertEqual({name for name in read if name.endswith(".json")},
                          {"trials/records/%s-1b-%s.json" % (kind, engine) for kind in ("hard", "shaped") for engine in engines}
-                         | {"trials/records/%s-10b-%s.json" % (kind, engine) for kind in ("hard", "shaped") for engine in ("quickwit", "clickhouse", "duckdb", "loki")}
+                         | {"trials/records/%s-10b-%s.json" % (kind, engine) for kind in ("hard", "shaped") for engine in engines}
                          # The earlier attempts that DuckDB's mark and Loki's name.
                          | {"trials/records/attempt-10b-duckdb-test-machine.json", "trials/records/attempt-10b-loki-time-sharding.json"})
 
@@ -307,7 +307,7 @@ class TheOtherEnginesOfTheHardLogTest(unittest.TestCase):
                 os.remove(os.path.join(tree, name))
             hard = hard_logs(tree)
         self.assertEqual([[record["engine"] for record in size["records"]] for size in hard["sizes"]],
-                         [["siglake", "quickwit-oss", "clickhouse", "duckdb", "loki"], ["siglake", "quickwit-oss", "clickhouse", "duckdb", "loki"]])
+                         [["siglake", "quickwit-oss", "clickhouse", "duckdb", "loki"], ["siglake", "quickwit-oss", "clickhouse", "opensearch", "duckdb", "loki"]])
 
     def test_an_engine_whose_load_did_not_complete_is_listed_with_how_it_ended_and_no_figure(self):
         # DuckDB at ten billion rows as it stood before its table was made on another machine: the attempts alone, as its record.
@@ -1529,7 +1529,7 @@ class TheTrackedFiles(unittest.TestCase):
     def test_every_engine_of_the_lake_trials_page_is_here_and_no_other(self):
         hard = json.loads(self.files["hard-logs.json"])
         self.assertEqual([[record["engine"] for record in size["records"]] for size in hard["sizes"]],
-                         [["siglake", "quickwit-oss", "clickhouse", "opensearch", "duckdb", "loki"], ["siglake", "quickwit-oss", "clickhouse", "duckdb", "loki"]])
+                         [["siglake", "quickwit-oss", "clickhouse", "opensearch", "duckdb", "loki"]] * 2)
         hippodrome = json.loads(self.files["hippodrome.json"])
         self.assertEqual([(record["engine"], record["origin"]["kind"]) for record in hippodrome["sizes"][0]["records"]],
                          [("siglake", "own"), ("quickwit-oss", "trial"), ("datadog-byoc", "published"), ("clickhouse", "published"), ("opensearch", "published"), ("duckdb", "published")])
@@ -1597,7 +1597,7 @@ class TheTrackedFiles(unittest.TestCase):
         # The records whose sums are over fewer questions than their set holds.
         self.assertEqual(partial, {("1b", "quickwit-oss", "queries"): (50, 57), ("1b", "opensearch", "operations"): (15, 16), ("1b", "opensearch", "shaped"): (34, 41), ("1b", "duckdb", "shaped"): (39, 41),
                                    ("1b", "loki", "operations"): (4, 16), ("1b", "loki", "shaped"): (14, 41),
-                                   ("10b", "quickwit-oss", "operations"): (15, 16), ("10b", "duckdb", "operations"): (4, 16), ("10b", "duckdb", "shaped"): (8, 41), ("10b", "loki", "shaped"): (6, 41), ("1b", "siglake", "questions"): (17, 18), ("10b", "siglake", "questions"): (17, 18),
+                                   ("10b", "quickwit-oss", "operations"): (15, 16), ("10b", "duckdb", "operations"): (4, 16), ("10b", "duckdb", "shaped"): (8, 41), ("10b", "loki", "shaped"): (6, 41), ("10b", "opensearch", "operations"): (13, 16), ("10b", "opensearch", "shaped"): (27, 41), ("1b", "siglake", "questions"): (17, 18), ("10b", "siglake", "questions"): (17, 18),
                                    ("1b", "siglake, 1.0.0", "questions"): (17, 18), ("10b", "siglake, 1.0.0", "questions"): (16, 18),
                                    ("1b", "clickhouse", "questions"): (16, 18), ("1b", "clickhouse, batch-10000", "questions"): (14, 18), ("1b", "clickhouse, local-disk", "questions"): (16, 18)})
         # The page takes the count from the data: its heading is not the set's label alone.

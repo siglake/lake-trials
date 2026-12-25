@@ -884,6 +884,431 @@
       ]
     },
     {
+      "id": "opensearch",
+      "label": "OpenSearch",
+      "engine": "OpenSearch 3.8.0",
+      "version": "3.8.0",
+      "collected": "2026-12-24",
+      "machine": "one m8gd.4xlarge",
+      "region": "us-west-2",
+      "adapter": {
+        "of": "SearchBench",
+        "commit": "1c980fe",
+        "settings_of": "its published Hippodrome run"
+      },
+      "setup": {
+        "shards": 16,
+        "store": {
+          "type": "remote_snapshot"
+        }
+      },
+      "marks": [
+        {
+          "kind": "settings_apart",
+          "load_ranked": false,
+          "line": "one setting differs from those of its run at a billion rows, which are its adapter's",
+          "differs": [
+            "OS_REMOTE_DATA_RATIO: there 5, the adapter's default, here 10."
+          ],
+          "why": "The snapshot is larger than the 1,000 GiB that the adapter's settings allow.",
+          "means": "OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size.",
+          "reading": "Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. They are figures of the settings as they were here.",
+          "text": "One setting differs from those of its run at a billion rows, which are its adapter's. OS_REMOTE_DATA_RATIO: there 5, the adapter's default, here 10. OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size. Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. They are figures of the settings as they were here.",
+          "stated": {
+            "apart_from": "those of its run at a billion rows, which are its adapter's",
+            "settings": {
+              "OS_REMOTE_DATA_RATIO": {
+                "there": "5, the adapter's default",
+                "here": "10"
+              }
+            },
+            "means": "OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size",
+            "why": "the snapshot is larger than the 1,000 GiB that the adapter's settings allow"
+          }
+        },
+        {
+          "kind": "adapter_wait_not_kept",
+          "load_ranked": false,
+          "line": "its load's merge took longer than the 24 hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them",
+          "differs": [
+            "Its adapter waits 86,400 s (24 hours) for the merge of its load. The wait ended at 2026-12-24 10:13:38 UTC, and the merge took 130,104 s (36.1 hours).",
+            "Run once the merge had ended by a script of ours, line by line as the adapter has them: refresh the index; count its rows (10,000,000,000); register the snapshot repository on S3 and take the snapshot; delete the local index; mount the snapshot as a searchable snapshot; wait until it is green and count its rows again (10,000,000,000)."
+          ],
+          "why": "A merged shard is 78 GB here, more than the machine's memory, where it is 8 GB at a billion rows. A shard's merge took 7,902 to 8,570 s here and 363 s there, and OpenSearch merges the sixteen one after another.",
+          "means": "The load is the adapter's own, step for step and in its order: no call was left out and none was changed. The script of ours that ran the steps after the merge has two stops the adapter does not have: it would have ended if a shard had more than one segment, or if the snapshot was not whole.",
+          "reading": "Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. Its load time is the whole of the load, with the merge to its real end and the steps run after it.",
+          "text": "Its load's merge took longer than the 24 hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them. Its adapter waits 86,400 s (24 hours) for the merge of its load. The wait ended at 2026-12-24 10:13:38 UTC, and the merge took 130,104 s (36.1 hours). Run once the merge had ended by a script of ours, line by line as the adapter has them: refresh the index; count its rows (10,000,000,000); register the snapshot repository on S3 and take the snapshot; delete the local index; mount the snapshot as a searchable snapshot; wait until it is green and count its rows again (10,000,000,000). Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. Its load time is the whole of the load, with the merge to its real end and the steps run after it.",
+          "stated": {
+            "wait_seconds": 86400,
+            "wait_ended_utc": "2026-12-24T10:13:38Z",
+            "merge_seconds": 130104,
+            "steps_by_hand": [
+              "refresh the index",
+              "count its rows (10,000,000,000)",
+              "register the snapshot repository on S3 and take the snapshot",
+              "delete the local index",
+              "mount the snapshot as a searchable snapshot",
+              "wait until it is green and count its rows again (10,000,000,000)"
+            ],
+            "means": "the load is the adapter's own, step for step and in its order: no call was left out and none was changed. The script of ours that ran the steps after the merge has two stops the adapter does not have: it would have ended if a shard had more than one segment, or if the snapshot was not whole",
+            "why": "a merged shard is 78 GB here, more than the machine's memory, where it is 8 GB at a billion rows. A shard's merge took 7,902 to 8,570 s here and 363 s there, and OpenSearch merges the sixteen one after another"
+          }
+        },
+        {
+          "kind": "load_disk_added",
+          "load_ranked": false,
+          "line": "its table was made with a disk added to the test's machine, so its load is not ranked",
+          "differs": [
+            "The test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge.",
+            "The load ran on one m8gd.4xlarge with an added EBS volume of 4,000 GiB.",
+            "The questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it."
+          ],
+          "why": "The index and its merge do not fit the machine's own disk beside the corpus.",
+          "means": "The load's time and rates are of a machine with that volume, and its price is in no figure here.",
+          "reading": "Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every engine's is: it is a count of bytes and not a time. Its questions are ranked by the rule of every engine here.",
+          "load_machine": "one m8gd.4xlarge with an added EBS volume of 4,000 GiB",
+          "text": "Its table was made with a disk added to the test's machine, so its load is not ranked. The test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge. The load ran on one m8gd.4xlarge with an added EBS volume of 4,000 GiB. The questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it. Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every engine's is: it is a count of bytes and not a time. Its questions are ranked by the rule of every engine here.",
+          "stated": {
+            "rule_not_kept": "the test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge",
+            "added_disk": "an added EBS volume of 4,000 GiB",
+            "while_asked": "the questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it",
+            "means": "the load's time and rates are of a machine with that volume, and its price is in no figure here",
+            "why": "the index and its merge do not fit the machine's own disk beside the corpus"
+          }
+        }
+      ],
+      "protocol": "Each query: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and five warm ones; three rounds. Medians of the 3 cold and of the 15 warm requests.",
+      "rounds": 3,
+      "load": {
+        "rows_per_s": 53199.293294403506,
+        "seconds": 187972.4218263626,
+        "settled_seconds": 187972.4218263626,
+        "quiet_seconds": 0,
+        "until": "its snapshot on S3 was mounted and answered",
+        "input": {
+          "what": "the corpus's Parquet files as stored (ZSTD inside), read from local disk",
+          "files": 1000,
+          "bytes": 446052896961,
+          "mib_per_s": 2.263040436768206
+        },
+        "phases": {
+          "ingest_until": 55220.012189388275,
+          "force_merge_until": 185353.99937224388,
+          "snapshot_started": 185357.60917448997,
+          "mounted_from_s3_until": 187972.4218263626
+        }
+      },
+      "stored": {
+        "bytes": 1243815667317,
+        "bytes_per_row": 124.3815667317,
+        "units": {
+          "kind": "segments",
+          "count": 16
+        },
+        "physical_bytes": 1243815557654,
+        "objects": 1413,
+        "after_queries": {
+          "bytes": 1243815557654,
+          "objects": 1413
+        }
+      },
+      "latency": {
+        "questions": 13,
+        "cold_ms": 3026.2543619576745,
+        "warm_ms": 57.57341348040584
+      },
+      "object_reads": {
+        "cold_gets": 4369,
+        "cold_bytes": 36649828352,
+        "warm_gets": 0,
+        "warm_bytes": 0,
+        "counted": "its repository statistics"
+      },
+      "warm_gets_none": true,
+      "warm_from_local_disk": true,
+      "checked": {
+        "requests": 234,
+        "equal": 234
+      },
+      "not_asked": [
+        {
+          "id": "H16",
+          "name": "latest_25",
+          "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond; SpanId is a stored field without doc values, so it cannot break ties either"
+        }
+      ],
+      "failed": [
+        {
+          "id": "H10",
+          "name": "historical_backfill",
+          "failed": "timeout",
+          "requests": 3,
+          "answers_equal": 0
+        },
+        {
+          "id": "H14",
+          "name": "distinct_tenants",
+          "failed": "timeout",
+          "requests": 3,
+          "answers_equal": 0
+        }
+      ],
+      "notes": [
+        "Sending: the adapter's loader (8 processes of 4 bulk workers) sent 10,000,000,000 documents in 55,201.8 s, 181,153 a second by its own line, ended 10:13:24 UTC on 23 December.",
+        "The merge to one segment a shard was asked for 10:13:41 UTC on 23 December and had ended 22:22:05 UTC on 24 December, 130,104 s (36.1 hours) later by a look every 30 s. OpenSearch merges the shards one after another: a shard took 7,902 to 8,570 s, and 363 s at a billion rows. Meanwhile the volume did a median of 1,032 operations a second and read 7 MiB/s, and the processors were 3% busy at the median (hard-10b-opensearch.load-watch.txt, a line every five minutes).",
+        "What differs from the billion's run: the index's directory lay on an added EBS gp3 volume of 4,000 GiB (16,000 IOPS, 1,000 MiB/s; 20,000 IOPS asked for at 10:13:45 UTC on 23 December, as the merge began, and in force from 11:19:32), because the index and its merge do not fit the machine's own disk beside the corpus. The file cache was on the machine's own disk, as at a billion rows, and the table that was asked is the snapshot on S3. OS_REMOTE_DATA_RATIO is 10 where the adapter's default is 5: OpenSearch refuses to mount a snapshot larger than its file cache (200 GiB) times that ratio, and 5 allows 1,000 GiB. It is a limit on what may be mounted.",
+        "Region: the settings file beside this record does not hold it. The run was made in us-west-2, its table on S3 in the same region.",
+        "The load's time is the whole of it: from the adapter's first line until the snapshot on S3 was mounted and counted, with the added volume, the adapter's wait and the steps after the merge inside it, which a script of ours ran line by line as the adapter has them.",
+        "Clock: cold_ms and warm_ms run from the sending of the search until its reply's body has been read whole, before the reply is decoded or compared; the node's counters are read outside it. cold_whole_ms and warm_whole_ms are the same requests timed around the adapter's whole call: a read of the node's statistics before the search and one after it, and the decoding of the reply. That held 14.2 ms at the median of the warm requests answered and 63.1 ms at the median of the cold ones.",
+        "Two of the fifteen operations asked have no figure. historical_backfill (H10) and distinct_tenants (H14) ran past the rule's 60 s on the cold request of each of the three rounds, where the asker ended them, and no warm request is asked after a cold one that fails: 3 requests each. Of the 240 requests 234 gave the oracle's answer and those 6 were ended. Before the timed run the fifteen were asked once, one after another without a restart between them, with the same limit: fourteen gave the oracle's answer, distinct_tenants among them in 34.2 s, and historical_backfill ran past the limit. latest_25 was not asked, for the reason given at it. `trial.sh` stops when an operation of that first asking is not the oracle's within the limit, and it stopped there, at historical_backfill (exit status 1). Its last commands, the timed run, the listing of the run's prefix on S3 and `record.py`, were then run by a script of ours as `trial.sh` has them, with the same arguments."
+      ],
+      "operations": [
+        {
+          "id": "H01",
+          "name": "all_rows",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 60.9,
+          "cold_p95_ms": 64.7,
+          "warm_ms": 6.6,
+          "warm_p95_ms": 7.3,
+          "cold_gets": 0,
+          "cold_bytes": 0,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.07,
+          "ready_seconds": 34.1
+        },
+        {
+          "id": "H02",
+          "name": "scattered_word",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1410.6,
+          "cold_p95_ms": 1442.4,
+          "warm_ms": 9.4,
+          "warm_p95_ms": 10.3,
+          "cold_gets": 32,
+          "cold_bytes": 268435456,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.066,
+          "ready_seconds": 34.9
+        },
+        {
+          "id": "H03",
+          "name": "clustered_word",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1450.9,
+          "cold_p95_ms": 1680.7,
+          "warm_ms": 9.3,
+          "warm_p95_ms": 10.3,
+          "cold_gets": 32,
+          "cold_bytes": 268435456,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.07,
+          "ready_seconds": 34.2
+        },
+        {
+          "id": "H04",
+          "name": "exact_phrase",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 5032.4,
+          "cold_p95_ms": 5319.8,
+          "warm_ms": 1758.1,
+          "warm_p95_ms": 1778.4,
+          "cold_gets": 96,
+          "cold_bytes": 805306368,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 7.197,
+          "ready_seconds": 35.3
+        },
+        {
+          "id": "H05",
+          "name": "hot_tenant_scattered",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 47645.8,
+          "cold_p95_ms": 54069.1,
+          "warm_ms": 49.6,
+          "warm_p95_ms": 51.5,
+          "cold_gets": 1824,
+          "cold_bytes": 15300820992,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.353,
+          "ready_seconds": 33.4
+        },
+        {
+          "id": "H06",
+          "name": "archived_hour",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1531.9,
+          "cold_p95_ms": 1575.9,
+          "warm_ms": 12.0,
+          "warm_p95_ms": 14.5,
+          "cold_gets": 48,
+          "cold_bytes": 402653184,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.097,
+          "ready_seconds": 33.5
+        },
+        {
+          "id": "H07",
+          "name": "recent_hour",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1601.1,
+          "cold_p95_ms": 1694.6,
+          "warm_ms": 11.9,
+          "warm_p95_ms": 13.0,
+          "cold_gets": 48,
+          "cold_bytes": 402653184,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.106,
+          "ready_seconds": 34.2
+        },
+        {
+          "id": "H08",
+          "name": "archived_tenant_day",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 29451.9,
+          "cold_p95_ms": 31012.4,
+          "warm_ms": 924.2,
+          "warm_p95_ms": 950.0,
+          "cold_gets": 993,
+          "cold_bytes": 8329887744,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 3.828,
+          "ready_seconds": 34.9
+        },
+        {
+          "id": "H09",
+          "name": "recent_tenant_day",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 28509.7,
+          "cold_p95_ms": 28703.4,
+          "warm_ms": 922.2,
+          "warm_p95_ms": 943.1,
+          "cold_gets": 960,
+          "cold_bytes": 8053063680,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 3.745,
+          "ready_seconds": 34.6
+        },
+        {
+          "id": "H10",
+          "name": "historical_backfill",
+          "asked": true,
+          "requests": 3,
+          "answers_equal": 0,
+          "failed": "timeout"
+        },
+        {
+          "id": "H11",
+          "name": "last_day_phrase",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 8290.6,
+          "cold_p95_ms": 8304.7,
+          "warm_ms": 1311.8,
+          "warm_p95_ms": 1355.6,
+          "cold_gets": 224,
+          "cold_bytes": 1879048192,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 5.391,
+          "ready_seconds": 34.1
+        },
+        {
+          "id": "H12",
+          "name": "long_document_tail",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1367.0,
+          "cold_p95_ms": 1459.9,
+          "warm_ms": 9.5,
+          "warm_p95_ms": 10.1,
+          "cold_gets": 32,
+          "cold_bytes": 268435456,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.067,
+          "ready_seconds": 34.3
+        },
+        {
+          "id": "H13",
+          "name": "absent_word",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 1268.6,
+          "cold_p95_ms": 1407.9,
+          "warm_ms": 9.3,
+          "warm_p95_ms": 10.5,
+          "cold_gets": 32,
+          "cold_bytes": 268435456,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.065,
+          "ready_seconds": 35.3
+        },
+        {
+          "id": "H14",
+          "name": "distinct_tenants",
+          "asked": true,
+          "requests": 3,
+          "answers_equal": 0,
+          "failed": "timeout"
+        },
+        {
+          "id": "H15",
+          "name": "top_services",
+          "asked": true,
+          "requests": 18,
+          "answers_equal": 18,
+          "cold_ms": 2017.8,
+          "cold_p95_ms": 2068.7,
+          "warm_ms": 107.6,
+          "warm_p95_ms": 152.4,
+          "cold_gets": 48,
+          "cold_bytes": 402653184,
+          "warm_gets": 0,
+          "warm_bytes": 0,
+          "warm_cpu_seconds": 0.394,
+          "ready_seconds": 34.2
+        },
+        {
+          "id": "H16",
+          "name": "latest_25",
+          "asked": false,
+          "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond; SpanId is a stored field without doc values, so it cannot break ties either"
+        }
+      ]
+    },
+    {
       "id": "duckdb",
       "label": "DuckDB",
       "engine": "DuckDB 2.0.0 over Parquet",
@@ -1391,7 +1816,7 @@
             "It was sent 10,000,000,000 rows and accepted every one, and its own count of them is 9,999,999,927.",
             "Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out."
           ],
-          "why": "Explained in part. Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold such pairs too, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full.",
+          "why": "Explained in part. Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold pairs too whose two rows lie in different files of the corpus, 1,807 in all, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full.",
           "reading": "Its load, its stored size and its questions are shown and ranked by the rule of every engine here. They are figures of a table that does not count every row it was sent.",
           "text": "It failed the check of its row count, 73 short of the 10,000,000,000 it was sent, which is explained in part. It was sent 10,000,000,000 rows and accepted every one, and its own count of them is 9,999,999,927. Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out. Its load, its stored size and its questions are shown and ranked by the rule of every engine here. They are figures of a table that does not count every row it was sent.",
           "stated": {
@@ -1399,7 +1824,7 @@
             "rows_counted": 9999999927,
             "counted_how": "Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out",
             "explained": "in part",
-            "why": "Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold such pairs too, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full"
+            "why": "Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold pairs too whose two rows lie in different files of the corpus, 1,807 in all, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full"
           }
         }
       ],
@@ -1566,7 +1991,7 @@
       "notes": [
         "Load: the payload file Siglake's own loads are sent (5,045,670 OTLP requests of at most 2,000 records each, zstd, 8,227,722,152,510 bytes of OTLP when unpacked), every request POSTed once to /otlp/v1/logs over 16 connections in the file's order (trials/hard/loki_send.py); every reply was 204 and Loki's count of discarded records is 0. Sending took 69,779 s. Records as old as these are not asked of the ingester's memory (querier.query_ingesters_within, 3h), so a row can be searched once its chunk is in S3: visible_seconds runs until the ingester held no chunk, after POST /flush at the end of the sending. settled_seconds runs on until the index files under the prefix had not changed for 1,200 s. input_bytes and mib_per_second are of the corpus's Parquet files, as in the other engines' records; the keys that begin with otlp_ are of what was sent.",
         "Stored: 4,775,776 chunks of 1,068,301,230,607 bytes and 90 index files of 2,180,556,232 bytes under the prefix, 17,497 streams.",
-        "Every row, each once, counted in pieces: asked once as one request with no limit on its time, as the billion's count was, the count of every row did not come. The kernel killed Loki at the container's memory limit of 56 GiB at 08:08:16 UTC on 24 December, 136 s after the request was sent. The hot service alone (3,599,950,550 rows) and fewer and fewer of its stream shards, down to one, were killed the same way (5 kills). Loki cuts a request over ninety days into weeks and asks the weeks at once, and here a chunk spans 549 hours on average, so most of a stream's chunks are wanted by several weeks at the same time. The rows were then counted by the same request over a set of services and a window of one or two weeks at a time, with the same container, settings and memory limit: 781 pieces, written down before the first was asked, each service (and each stream shard of the hot one) in exactly one set and each set over the ninety days in windows that share no row. Shapes were tried beforehand (7 requests, 1 of them killed: one shard of the hot service over four weeks); no piece of the run was killed. The pieces came to 9,999,999,927 rows in 18,287 s of asking; every one of the 17,409 services was counted. The rows sent and accepted are 10,000,000,000, so the count is 73 short: the hot service counts 3,599,950,481 rows where the oracle has 3,599,950,550, 69 fewer, and the other 4 are in other services. The oracle's other nineteen largest services have its counts. hard-10b-loki.count-pieces.jsonl.gz has a line for every piece: its services, its window, its rows and its time. The difference is explained in part. What was found first: the corpus's own files, read again for this, hold 10,000,000,000 rows, and by the borders of the pieces 11 of 592 windows are short: seven of the hot service by 11, 11, 7, 7, 17, 14 and 2 rows, two of the stable services and two of the rotating ones by one row each. The corpus holds 38,635 rows that share service, nanosecond and text with another row before them (38,595 in the hot service, 40 in the others), each with a SpanId of its own, so Loki counted nearly all of them. Of the 40, four are pairs whose two rows are in different files of the corpus and were sent 22 to 77 minutes apart, and these lie one in each of the four short windows outside the hot service; the other 36, sent within a tenth of a second of each other, were counted in full. In the hot service 1,807 such pairs are in different files, and by each stream shard's share of the rows about 62 of them would have both rows in one shard. That fits a pair counted once when its rows reach one stream far apart, and it was then asked of the table in twenty requests, all on 24 December (hard-10b-loki.rows-alike.jsonl has a line for each). Eighteen asked for the rows of the nanosecond of one pair each, and Loki returned both rows every time: of eight pairs sent close together, of the four in the short windows outside the hot service, of which one row each had been expected, and of six of the hot service whose rows are in different files, each pair in two stream shards. The two rows of one of the close pairs carry a log attribute named span_id, which Loki returns under that name in place of the record's own SpanId, the clash for which latest_25 was not asked; all the other rows came with the SpanId the corpus has. The nineteenth, a count of a close pair, was refused (400, Bad Request): its range was written [1ns]. The same form was asked afterwards of a table of ten million rows on the same Loki 3.7.11, which answered 'unknown unit \"ns\" in duration \"1ns\"', refused [1us] the same way and took [1ms]. The twentieth was the count of svc-stable-3012 over the millisecond that ends with one of the four pairs, at 11:21:55.288930 UTC on 16 December 2025 in the corpus's time. The corpus's files, read again for this, hold two rows of that service in it, the pair, and 1 was written down as the count expected at 22:33:07 UTC. It was sent at 22:33:32, Loki counted 1, and its statistics for the request say one duplicate, where those of the request for the rows say none. So for one row it is shown that Loki holds it and its count leaves it out; for the other three outside the hot service both rows of the pair were seen in the table; for the hot service's 69 it is inferred, and none of them was looked for by itself. What Loki's source does at v3.7.11 fits these last 72 as it fits the one, and is said of that version only. Merging samples for a count (pkg/iter/sample_iterator.go), it drops one that has the time and the hash of a sample another chunk of the stream has given, and drops none within a chunk; the hash (pkg/util/sample.go) is of the sample's labels and the line, and does not take in the metadata. For a count summed by service, as these all were, the sample's labels are the service alone: the grouping is handed to the step that reads the rows (pkg/logql/syntax/ast.go, lines 1616 to 1624), which keeps only the labels it names (pkg/logql/log/labels.go, lines 664 to 688). Merging rows (pkg/iter/entry_iterator.go), it drops one only when time, line and metadata are all the same. Others have seen the same: SearchBench's README for its Loki adapter (Loki 3.7.9) says that Loki 'deduplicates samples across chunks by line hash and ignores metadata', and that nine rows alike in time, labels and text, in separate chunks, were counted as one. At a thousand million rows the corpus holds 409 such rows, 18 of them pairs in different files, and Loki counted every row there, with its earlier settings and with this record's (trial-loki-second-way-1b.json). By the ten billion's shard shares fewer than one of the 18 (0.6) would be expected with both rows in one shard, so those counts speak neither for this reading nor against it.",
+        "Every row, each once, counted in pieces: asked once as one request with no limit on its time, as the billion's count was, the count of every row did not come. The kernel killed Loki at the container's memory limit of 56 GiB at 08:08:16 UTC on 24 December, 136 s after the request was sent. The hot service alone (3,599,950,550 rows) and fewer and fewer of its stream shards, down to one, were killed the same way (5 kills). Loki cuts a request over ninety days into weeks and asks the weeks at once, and here a chunk spans 549 hours on average, so most of a stream's chunks are wanted by several weeks at the same time. The rows were then counted by the same request over a set of services and a window of one or two weeks at a time, with the same container, settings and memory limit: 781 pieces, written down before the first was asked, each service (and each stream shard of the hot one) in exactly one set and each set over the ninety days in windows that share no row. Shapes were tried beforehand (7 requests, 1 of them killed: one shard of the hot service over four weeks); no piece of the run was killed. The pieces came to 9,999,999,927 rows in 18,287 s of asking; every one of the 17,409 services was counted. The rows sent and accepted are 10,000,000,000, so the count is 73 short: the hot service counts 3,599,950,481 rows where the oracle has 3,599,950,550, 69 fewer, and the other 4 are in other services. The oracle's other nineteen largest services have its counts. hard-10b-loki.count-pieces.jsonl.gz has a line for every piece: its services, its window, its rows and its time. The difference is explained in part. What was found first: the corpus's own files, read again for this, hold 10,000,000,000 rows, and by the borders of the pieces 11 of 592 windows are short: seven of the hot service by 11, 11, 7, 7, 17, 14 and 2 rows, two of the stable services and two of the rotating ones by one row each. The corpus holds 38,635 rows that share service, nanosecond and text with another row before them (38,595 in the hot service, 40 in the others), each with a SpanId of its own, so Loki counted nearly all of them. Of the 40, four are pairs whose two rows are in different files of the corpus and were sent 22 to 77 minutes apart, and these lie one in each of the four short windows outside the hot service; the other 36, sent within a tenth of a second of each other, were counted in full. In the hot service 1,807 such pairs are in different files, and by each stream shard's share of the rows about 62 of them would have both rows in one shard. That fits a pair counted once when its rows reach one stream far apart, and it was then asked of the table in twenty requests, all on 24 December (hard-10b-loki.rows-alike.jsonl has a line for each). Eighteen asked for the rows of the nanosecond of one pair each, and Loki returned both rows every time: of eight pairs sent close together, of the four in the short windows outside the hot service, of which one row each had been expected, and of six of the hot service whose rows are in different files, each pair in two stream shards. The two rows of one of the close pairs carry a log attribute named span_id, which Loki returns under that name in place of the record's own SpanId, the clash for which latest_25 was not asked; all the other rows came with the SpanId the corpus has. The nineteenth, a count of a close pair, was refused (400, Bad Request): its range was written [1ns]. The same form was asked afterwards of a table of ten million rows on the same Loki 3.7.11, which answered 'unknown unit \"ns\" in duration \"1ns\"', refused [1us] the same way and took [1ms]. The twentieth was the count of svc-stable-3012 over the millisecond that ends with one of the four pairs, at 11:21:55.288930 UTC on 16 December 2025 in the corpus's time. The corpus's files, read again for this, hold two rows of that service in it, the pair, and 1 was written down as the count expected at 22:33:07 UTC. It was sent at 22:33:32, Loki counted 1, and its statistics for the request say one duplicate, where those of the request for the rows say none. So for one row it is shown that Loki holds it and its count leaves it out; for the other three outside the hot service both rows of the pair were seen in the table; for the hot service's 69 it is inferred, and none of them was looked for by itself. What Loki's source does at v3.7.11 fits these last 72 as it fits the one, and is said of that version only. Merging samples for a count (pkg/iter/sample_iterator.go), it drops one that has the time and the hash of a sample another chunk of the stream has given, and drops none within a chunk; the hash (pkg/util/sample.go) is of the sample's labels and the line, and does not take in the metadata. For a count summed by service, as these all were, the sample's labels are the service alone: the grouping is handed to the step that reads the rows (pkg/logql/syntax/ast.go, lines 1616 to 1624), which keeps only the labels it names (pkg/logql/log/labels.go, lines 664 to 688). Merging rows (pkg/iter/entry_iterator.go), it drops one only when time, line and metadata are all the same. Others have seen the same: SearchBench's README for its Loki adapter (Loki 3.7.9) says that Loki 'deduplicates samples across chunks by line hash and ignores metadata', and that nine rows alike in time, labels and text, in separate chunks, were counted as one. At a thousand million rows the corpus holds 409 such rows, and Loki counted every row there, with its earlier settings and with this record's (trial-loki-second-way-1b.json). 18 of them are pairs in different files, all of the hot service; the one such row outside that service lies 701 rows from its like in one file (hard-1b-loki.rows-alike.jsonl). With this record's settings, if each row of a pair falls to a stream shard by itself, and the hot service's stream shards have the shares of its rows that they have in the ten billion's table in the pair's own window of the count, fewer than one of the 18 (0.6) would be expected with both rows in one shard, so that run's exact count speaks neither for this reading nor against it. With the earlier settings the shards' shares were not looked at, and nothing is said of it.",
         "Chunks: Loki's counter of chunks created reads 4,775,776, the number of chunk objects under the prefix; its counter of chunks stored reads 4,777,809, 2,033 more. Both are observed and the difference is not explained.",
         "Settings: these are not the settings of Loki's earlier records. LOKI_TIME_SHARDING is false (earlier true) and LOKI_MAX_CHUNK_AGE is 2400h (earlier 336h), the second of the two ways with late records that trials/README.md describes: no buckets of a week, one stream a service (the hot service's split by rate), and a record is taken up to 50 days behind its stream's newest. With the earlier settings the load at this size did not complete: it ended after 3,875,389,602 rows (attempt-10b-loki-time-sharding.json). Everything else of loki.yaml, the image, the memory, the connections, the payload and the machine is as it was. The two settings were checked before the load. On the ten-million-row table 15 of the 15 operations asked and 41 of the 41 shaped questions gave the reference answers. The first fifty million rows of this corpus were sent in 284.8 s and counted exactly: 50,000,000. They were run on the billion after this load, on 24 December: trial-loki-second-way-1b.json.",
         "Setup: Grafana Loki 3.7.11 (AGPL-3.0-only), the official image grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e (its arm64 image sha256:a9d83124c7e145c5829ba41899ae369a1d311f65a6eb01f4b4f5a6a09b9c24dc), one process (monolithic mode) in a container with 56 GiB of the machine's 61 and GOMEMLIMIT=50GiB, its chunks (snappy) and its TSDB index (schema v13) in S3 under the run's prefix. Loki's documentation gives monolithic mode 'up to approximately 20GB per day' (get-started/deployment-modes); by Loki's own count it was sent 7,026,715,682,837 bytes of lines and structured metadata, 78.1 GB for each of the corpus's ninety days, in one load of 19.4 hours. SearchBench's adapter for Loki was not used (own_configuration says what differs from it): the whole configuration is trials/hard/loki/loki.yaml, which says key by key what is not Loki's default and why. The file this run used is beside this record (hard-10b-loki.loki.yaml, the bucket's name taken out) and is the tree's with the two settings above filled in.",
@@ -2019,14 +2444,17 @@
       "hard-10b-duckdb.json": "f9fedd172943b18640bd9125dac30434ea3dd21bdd7ec04da60c7e97023a150b",
       "hard-10b-duckdb.environment.txt": "aebc51dffc890c4de7e8ccad80fe68dd4694bfdafccf790315117565f3e99c16",
       "attempt-10b-duckdb-test-machine.json": "83dd1bf72df4461cc20a0c398dd02d120342139e57e3b872b559c33f1453293f",
-      "hard-10b-loki.json": "74eb8a3eea5f7fe6015d1e69c8526c38278399d42ba491578263de59da6965af",
+      "hard-10b-loki.json": "b4aeadbb8d270601dafd05e4670e595b4178b8eaf0aa3491b9bc77d296426629",
       "hard-10b-loki.environment.txt": "9348dd81b0dd393217afcd1a74022ff8771e7b4efa1e07811e9844a1503a24a4",
       "attempt-10b-loki-time-sharding.json": "47777d9d0f23ed0ec28d7cc4b876f517099223292e5fc58f1656250b4fd63b63",
+      "hard-10b-opensearch.json": "0f9c32063dcb6a43c2c8a1e67beea4908f04de25d9705bbde6b2b38116505eeb",
+      "hard-10b-opensearch.environment.txt": "aac0121d2de2e210ae11abeb4bd6b649854ee3f2c0da0d9a509f391ee35b2c29",
       "hard-10b-quickwit.json": "1e2f1da9f2073335147f56accd8a0dff879b46a6968de1588d581a8576290d9a",
       "hard-10b-quickwit.environment.txt": "982878129df4f67308e36f356c0f7582da8b73fd323b07db3c5cccee4e01886e",
       "shaped-10b-clickhouse.json": "77c3047ae0607f12733b6f700bd50e601d617168e9911e23baa84104f6ab09af",
       "shaped-10b-duckdb.json": "f5242064dc040ac62061ec9842cf52dea3849be4076c039252cb366f8d5e9bd2",
-      "shaped-10b-loki.json": "7f9835ad9117aeaced698c553f8baa6b620f3e9fce395c84c44bc77a92634669",
+      "shaped-10b-loki.json": "849281ae192d80f5fcfa7284e13cfc9ab9597f3ec286f6ef9382a65305cb3ecb",
+      "shaped-10b-opensearch.json": "bde987203b3fce52125445f97f5adc60e1a3b905316b6116c681d1d07cf7a871",
       "shaped-10b-quickwit.json": "c47088cdb04b6a8f10c0f7b0314f616c65e7e5bbdcaef76c2f7f285afc7f5bb7",
       "siglake-notes.json": "4ac86b62edc593ef7d1b71c1adb5f7fc96295b300230794115c8f9f82474b6be"
     }
@@ -3694,6 +4122,794 @@
           ]
         },
         {
+          "id": "opensearch",
+          "label": "OpenSearch",
+          "engine": "OpenSearch 3.8.0",
+          "version": "3.8.0",
+          "collected": "2026-12-25",
+          "machine": "one m8gd.4xlarge",
+          "marks": [
+            {
+              "kind": "settings_apart",
+              "load_ranked": false,
+              "line": "one setting differs from those of its run at a billion rows, which are its adapter's",
+              "differs": [
+                "OS_REMOTE_DATA_RATIO: there 5, the adapter's default, here 10."
+              ],
+              "why": "The snapshot is larger than the 1,000 GiB that the adapter's settings allow.",
+              "means": "OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size.",
+              "reading": "Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. They are figures of the settings as they were here.",
+              "text": "One setting differs from those of its run at a billion rows, which are its adapter's. OS_REMOTE_DATA_RATIO: there 5, the adapter's default, here 10. OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size. Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. They are figures of the settings as they were here.",
+              "stated": {
+                "apart_from": "those of its run at a billion rows, which are its adapter's",
+                "settings": {
+                  "OS_REMOTE_DATA_RATIO": {
+                    "there": "5, the adapter's default",
+                    "here": "10"
+                  }
+                },
+                "means": "OpenSearch refuses to mount a snapshot larger than its file cache times this ratio, and by the adapter's 5 this table could not have been mounted. The ratio does not make the cache larger: it is 200 GiB, the adapter's default, at both sizes, and here it can hold a smaller share of a table ten times the size",
+                "why": "the snapshot is larger than the 1,000 GiB that the adapter's settings allow"
+              }
+            },
+            {
+              "kind": "adapter_wait_not_kept",
+              "load_ranked": false,
+              "line": "its load's merge took longer than the 24 hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them",
+              "differs": [
+                "Its adapter waits 86,400 s (24 hours) for the merge of its load. The wait ended at 2026-12-24 10:13:38 UTC, and the merge took 130,104 s (36.1 hours).",
+                "Run once the merge had ended by a script of ours, line by line as the adapter has them: refresh the index; count its rows (10,000,000,000); register the snapshot repository on S3 and take the snapshot; delete the local index; mount the snapshot as a searchable snapshot; wait until it is green and count its rows again (10,000,000,000)."
+              ],
+              "why": "A merged shard is 78 GB here, more than the machine's memory, where it is 8 GB at a billion rows. A shard's merge took 7,902 to 8,570 s here and 363 s there, and OpenSearch merges the sixteen one after another.",
+              "means": "The load is the adapter's own, step for step and in its order: no call was left out and none was changed. The script of ours that ran the steps after the merge has two stops the adapter does not have: it would have ended if a shard had more than one segment, or if the snapshot was not whole.",
+              "reading": "Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. Its load time is the whole of the load, with the merge to its real end and the steps run after it.",
+              "text": "Its load's merge took longer than the 24 hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them. Its adapter waits 86,400 s (24 hours) for the merge of its load. The wait ended at 2026-12-24 10:13:38 UTC, and the merge took 130,104 s (36.1 hours). Run once the merge had ended by a script of ours, line by line as the adapter has them: refresh the index; count its rows (10,000,000,000); register the snapshot repository on S3 and take the snapshot; delete the local index; mount the snapshot as a searchable snapshot; wait until it is green and count its rows again (10,000,000,000). Its stored size and its questions are ranked by the rule of every engine here, and its load is not, as another of its marks says. Its load time is the whole of the load, with the merge to its real end and the steps run after it.",
+              "stated": {
+                "wait_seconds": 86400,
+                "wait_ended_utc": "2026-12-24T10:13:38Z",
+                "merge_seconds": 130104,
+                "steps_by_hand": [
+                  "refresh the index",
+                  "count its rows (10,000,000,000)",
+                  "register the snapshot repository on S3 and take the snapshot",
+                  "delete the local index",
+                  "mount the snapshot as a searchable snapshot",
+                  "wait until it is green and count its rows again (10,000,000,000)"
+                ],
+                "means": "the load is the adapter's own, step for step and in its order: no call was left out and none was changed. The script of ours that ran the steps after the merge has two stops the adapter does not have: it would have ended if a shard had more than one segment, or if the snapshot was not whole",
+                "why": "a merged shard is 78 GB here, more than the machine's memory, where it is 8 GB at a billion rows. A shard's merge took 7,902 to 8,570 s here and 363 s there, and OpenSearch merges the sixteen one after another"
+              }
+            },
+            {
+              "kind": "load_disk_added",
+              "load_ranked": false,
+              "line": "its table was made with a disk added to the test's machine, so its load is not ranked",
+              "differs": [
+                "The test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge.",
+                "The load ran on one m8gd.4xlarge with an added EBS volume of 4,000 GiB.",
+                "The questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it."
+              ],
+              "why": "The index and its merge do not fit the machine's own disk beside the corpus.",
+              "means": "The load's time and rates are of a machine with that volume, and its price is in no figure here.",
+              "reading": "Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every engine's is: it is a count of bytes and not a time. Its questions are ranked by the rule of every engine here.",
+              "load_machine": "one m8gd.4xlarge with an added EBS volume of 4,000 GiB",
+              "text": "Its table was made with a disk added to the test's machine, so its load is not ranked. The test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge. The load ran on one m8gd.4xlarge with an added EBS volume of 4,000 GiB. The questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it. Its load time and its rates are shown and not ranked, and nothing is compared with them. Its stored size is ranked as every engine's is: it is a count of bytes and not a time. Its questions are ranked by the rule of every engine here.",
+              "stated": {
+                "rule_not_kept": "the test's machine has one disk for data, its own of 950 GB. The index's directory lay on an added EBS gp3 volume of 4,000 GiB with 1,000 MiB and 16,000 operations a second, 20,000 from about an hour into the merge",
+                "added_disk": "an added EBS volume of 4,000 GiB",
+                "while_asked": "the questions were asked of the snapshot on S3, after the index had been deleted from the volume. The table's blocks were read from S3 and kept in OpenSearch's file cache on the machine's own disk, as at a billion rows. The volume stayed attached. It held no row of the table: what lay on it after the forty-one, the last set asked, were the state files of the table's shards, 33 files of 7,731 bytes, and six small indices that OpenSearch keeps for itself, 0.5 MB (after the sixteen, the same files and five such indices, 0.45 MB). OpenSearch is started before each question of each round: every shard's state file carries the number of those starts, and the small indices' logs date from the last of them or later. Over the timed sixteen, 42 minutes, the kernel counted 71.1 MiB read from the volume and 126.8 MiB written to it, and 15.8 GiB read from the machine's own disk and 287.6 GiB written to it; over the timed forty-one, 127 minutes, the kernel counted 189.2 MiB read from the volume and 337.0 MiB written to it, and 36.6 GiB read from the machine's own disk and 721.3 GiB written to it",
+                "means": "the load's time and rates are of a machine with that volume, and its price is in no figure here",
+                "why": "the index and its merge do not fit the machine's own disk beside the corpus"
+              }
+            }
+          ],
+          "protocol": "Each question: the engine's process stopped, the host page cache dropped, the engine started and ready, then one cold request and 5 warm ones; 3 rounds. Medians of the cold and of the warm requests.",
+          "rounds": 3,
+          "same_table": true,
+          "reference": {
+            "sha256": "fe76b8e9c6ef4351f25e1c4f6459c9be6d43a279400f2ce7ca4722d25d8823cc",
+            "words": "letters and digits of any script (trials/hard/shaped/truth-10b.json.gz). OpenSearch's answers to G10, G11 and G22, whose counts are other numbers by ASCII words, are this truth's; answers_equal_to_other_truth counts its answers against the truth by ASCII words (truth-10b-ascii-words.json.gz), which those of the other 24 with figures equal too",
+            "same_as_siglake": true
+          },
+          "latency": {
+            "questions": 27,
+            "cold_ms": 8650.011476785907,
+            "warm_ms": 437.0804164083299
+          },
+          "families": {
+            "count": {
+              "questions": 21,
+              "of": 23,
+              "cold_ms": 7241.358440269408,
+              "warm_ms": 396.95519589555647
+            },
+            "group_by": {
+              "questions": 3,
+              "of": 8,
+              "cold_ms": 12637.337128641424,
+              "warm_ms": 710.2661321755322
+            },
+            "recent": {
+              "questions": 3,
+              "of": 10,
+              "cold_ms": 20547.276518516293,
+              "warm_ms": 527.7650055487495
+            }
+          },
+          "object_reads": {
+            "cold_gets": 9470,
+            "cold_bytes": 79440117760,
+            "warm_gets": 0,
+            "warm_bytes": 0,
+            "counted": "its repository statistics"
+          },
+          "warm_gets_none": true,
+          "warm_from_local_disk": true,
+          "checked": {
+            "requests": 486,
+            "equal": 486
+          },
+          "not_asked": [
+            {
+              "id": "G32",
+              "name": "latest rows with a common word, in the last tenth of the time",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G33",
+              "name": "latest rows with a middling word",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G34",
+              "name": "latest rows with a rare word",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G35",
+              "name": "latest rows with a phrase",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G36",
+              "name": "latest rows with words that begin alike",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G37",
+              "name": "latest rows with any of three words, in the last tenth of the time",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G38",
+              "name": "latest rows of one service, in the last tenth of the time",
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            }
+          ],
+          "failed": [
+            {
+              "id": "G12",
+              "name": "the commonest pair of words, as a phrase",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G17",
+              "name": "words that end like a middling word",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G26",
+              "name": "by scope: a common word, the twenty largest",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G27",
+              "name": "by minute: a common word",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G28",
+              "name": "by minute: a middling word",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G29",
+              "name": "by minute: a phrase",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            },
+            {
+              "id": "G30",
+              "name": "by severity and service: either of two common words",
+              "failed": "timeout",
+              "requests": 3,
+              "answers_equal": 0
+            }
+          ],
+          "notes": [
+            "Requests are SearchBench's Elasticsearch forms, as its Quickwit adapter's query file has them, with the hard corpus's literals and with the grouping by minute as OpenSearch's query file has it (shaped.py show --engine opensearch prints them). They are sent to _search with request_cache=false and allow_partial_search_results=false; an answer from fewer than all the shards is refused. Reads are the node's own counters, read before and after a request and outside both clocks.",
+            "G32 to G38 were not asked: they return the newest rows, and the index holds a row's time to the millisecond only (the reason is with each).",
+            "The table is the one hard-10b-opensearch.json's sixteen were asked of, asked these after them (load is its load).",
+            "Before the timed run the thirty-four were asked once, one after another without a restart between them, with a limit of 600 s: every answer was the truth's, 29 of them within 60 s and 5 in 64.8 to 120.1 s (G12, G17, G26, G27 and G29).",
+            "Two forms are as the billion's record tells them: G26 asks every shard for one more group than the column has values, and a range's ends are written to the millisecond.",
+            "The merge to one segment a shard was asked for 10:13:41 UTC on 23 December and had ended 22:22:05 UTC on 24 December, 130,104 s (36.1 hours) later by a look every 30 s. OpenSearch merges the shards one after another: a shard took 7,902 to 8,570 s, and 363 s at a billion rows. Meanwhile the volume did a median of 1,032 operations a second and read 7 MiB/s, and the processors were 3% busy at the median (hard-10b-opensearch.load-watch.txt, a line every five minutes).",
+            "What differs from the billion's run: the index's directory lay on an added EBS gp3 volume of 4,000 GiB (16,000 IOPS, 1,000 MiB/s; 20,000 IOPS asked for at 10:13:45 UTC on 23 December, as the merge began, and in force from 11:19:32), because the index and its merge do not fit the machine's own disk beside the corpus. The file cache was on the machine's own disk, as at a billion rows, and the table that was asked is the snapshot on S3. OS_REMOTE_DATA_RATIO is 10 where the adapter's default is 5: OpenSearch refuses to mount a snapshot larger than its file cache (200 GiB) times that ratio, and 5 allows 1,000 GiB. It is a limit on what may be mounted.",
+            "27 of the thirty-four have figures, each with 18 of 18 answers the truth's; the geometric means are over these. G12, G17, G26, G27, G28, G29 and G30 have none: the cold request ran past the rule's 60 s in each of the three rounds, where the asker ended it, and no warm request is asked after a cold one that fails, so 3 requests each. Of the 507 requests 486 gave the truth's answer and 21 were ended at the limit.",
+            "Beyond the request's clock, cold_ms and warm_ms hold the asker's decoding, shaping and comparing: 0.1 ms at the median of the requests answered; as the median over a question's requests, 90.1 ms for G25 and at most 0.8 ms for the others.",
+            "Clock: cold_request_ms and warm_request_ms run from the sending of a request until its reply's body has been read whole, before the reply is decoded or compared. cold_ms and warm_ms run on until the answer was decoded, put in the truth's shape and compared with it."
+          ],
+          "operations": [
+            {
+              "id": "G01",
+              "name": "a common word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 1377.1,
+              "cold_p95_ms": 1496.3,
+              "warm_ms": 9.6,
+              "warm_p95_ms": 10.3,
+              "cold_gets": 32,
+              "cold_bytes": 268435456,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.037,
+              "ready_seconds": 35.2
+            },
+            {
+              "id": "G02",
+              "name": "a middling word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 1350.1,
+              "cold_p95_ms": 1394.5,
+              "warm_ms": 9.7,
+              "warm_p95_ms": 10.4,
+              "cold_gets": 32,
+              "cold_bytes": 268435456,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.035,
+              "ready_seconds": 34.8
+            },
+            {
+              "id": "G03",
+              "name": "a rare word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 1172.0,
+              "cold_p95_ms": 1668.6,
+              "warm_ms": 9.5,
+              "warm_p95_ms": 10.5,
+              "cold_gets": 32,
+              "cold_bytes": 268435456,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.034,
+              "ready_seconds": 33.6
+            },
+            {
+              "id": "G04",
+              "name": "a word no row holds",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 1416.2,
+              "cold_p95_ms": 1628.4,
+              "warm_ms": 9.6,
+              "warm_p95_ms": 10.6,
+              "cold_gets": 31,
+              "cold_bytes": 260046848,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.034,
+              "ready_seconds": 37.6
+            },
+            {
+              "id": "G05",
+              "name": "two common words together",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 13982.7,
+              "cold_p95_ms": 17093.3,
+              "warm_ms": 3809.8,
+              "warm_p95_ms": 3815.1,
+              "cold_gets": 304,
+              "cold_bytes": 2550136832,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 15.294,
+              "ready_seconds": 36.3
+            },
+            {
+              "id": "G06",
+              "name": "a common and a middling word together",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 11028.3,
+              "cold_p95_ms": 11511.1,
+              "warm_ms": 3348.4,
+              "warm_p95_ms": 3404.0,
+              "cold_gets": 224,
+              "cold_bytes": 1879048192,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 13.706,
+              "ready_seconds": 34.8
+            },
+            {
+              "id": "G07",
+              "name": "two middling words together",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 5246.7,
+              "cold_p95_ms": 5932.3,
+              "warm_ms": 703.5,
+              "warm_p95_ms": 717.7,
+              "cold_gets": 112,
+              "cold_bytes": 939524096,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 2.892,
+              "ready_seconds": 35.5
+            },
+            {
+              "id": "G08",
+              "name": "a middling and a rare word together",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 4385.0,
+              "cold_p95_ms": 4387.5,
+              "warm_ms": 43.3,
+              "warm_p95_ms": 50.4,
+              "cold_gets": 96,
+              "cold_bytes": 805306368,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.179,
+              "ready_seconds": 36.0
+            },
+            {
+              "id": "G09",
+              "name": "either of two common words",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 14489.3,
+              "cold_p95_ms": 19676.4,
+              "warm_ms": 3792.1,
+              "warm_p95_ms": 3794.5,
+              "cold_gets": 304,
+              "cold_bytes": 2550136832,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 15.214,
+              "ready_seconds": 35.1
+            },
+            {
+              "id": "G10",
+              "name": "any of three middling words",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 6706.8,
+              "cold_p95_ms": 7092.8,
+              "warm_ms": 426.6,
+              "warm_p95_ms": 431.6,
+              "cold_gets": 152,
+              "cold_bytes": 1275068416,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 1.726,
+              "ready_seconds": 35.7
+            },
+            {
+              "id": "G11",
+              "name": "any of three rare words",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 4534.4,
+              "cold_p95_ms": 5062.0,
+              "warm_ms": 19.6,
+              "warm_p95_ms": 20.9,
+              "cold_gets": 112,
+              "cold_bytes": 939524096,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.091,
+              "ready_seconds": 35.0
+            },
+            {
+              "id": "G12",
+              "name": "the commonest pair of words, as a phrase",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G13",
+              "name": "a middling pair of words, as a phrase",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 6458.8,
+              "cold_p95_ms": 7491.9,
+              "warm_ms": 829.6,
+              "warm_p95_ms": 833.9,
+              "cold_gets": 141,
+              "cold_bytes": 1182793728,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 3.344,
+              "ready_seconds": 35.8
+            },
+            {
+              "id": "G14",
+              "name": "four words of one row, as a phrase",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 22524.6,
+              "cold_p95_ms": 25770.3,
+              "warm_ms": 2352.1,
+              "warm_p95_ms": 2369.9,
+              "cold_gets": 591,
+              "cold_bytes": 4957667328,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 9.489,
+              "ready_seconds": 35.7
+            },
+            {
+              "id": "G15",
+              "name": "words that begin like a common word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 18065.6,
+              "cold_p95_ms": 19480.8,
+              "warm_ms": 7581.6,
+              "warm_p95_ms": 7602.6,
+              "cold_gets": 320,
+              "cold_bytes": 2684354560,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 30.541,
+              "ready_seconds": 34.5
+            },
+            {
+              "id": "G16",
+              "name": "words that begin like a middling word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 4645.0,
+              "cold_p95_ms": 4968.4,
+              "warm_ms": 602.7,
+              "warm_p95_ms": 608.9,
+              "cold_gets": 112,
+              "cold_bytes": 939524096,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 2.426,
+              "ready_seconds": 34.9
+            },
+            {
+              "id": "G17",
+              "name": "words that end like a middling word",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G18",
+              "name": "a common word without another",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 34261.0,
+              "cold_p95_ms": 35444.2,
+              "warm_ms": 24068.3,
+              "warm_p95_ms": 24639.9,
+              "cold_gets": 304,
+              "cold_bytes": 2550136832,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 96.86,
+              "ready_seconds": 35.7
+            },
+            {
+              "id": "G19",
+              "name": "either of two words without a third",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 14335.8,
+              "cold_p95_ms": 14792.7,
+              "warm_ms": 4281.1,
+              "warm_p95_ms": 4328.3,
+              "cold_gets": 272,
+              "cold_bytes": 2281701376,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 17.235,
+              "ready_seconds": 35.8
+            },
+            {
+              "id": "G20",
+              "name": "a common word in the last tenth of the time",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 37991.9,
+              "cold_p95_ms": 42693.1,
+              "warm_ms": 2927.1,
+              "warm_p95_ms": 2958.0,
+              "cold_gets": 1157,
+              "cold_bytes": 9705619456,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 11.818,
+              "ready_seconds": 36.1
+            },
+            {
+              "id": "G21",
+              "name": "a middling word in a hundredth of the time",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 6947.3,
+              "cold_p95_ms": 7307.9,
+              "warm_ms": 254.2,
+              "warm_p95_ms": 275.7,
+              "cold_gets": 192,
+              "cold_bytes": 1610612736,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 1.066,
+              "ready_seconds": 37.7
+            },
+            {
+              "id": "G22",
+              "name": "any of three words in the last tenth of the time",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 41621.9,
+              "cold_p95_ms": 47970.3,
+              "warm_ms": 3212.9,
+              "warm_p95_ms": 3246.7,
+              "cold_gets": 1109,
+              "cold_bytes": 9302966272,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 13.008,
+              "ready_seconds": 37.7
+            },
+            {
+              "id": "G23",
+              "name": "a middling word in one service",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 3581.8,
+              "cold_p95_ms": 3837.8,
+              "warm_ms": 16.3,
+              "warm_p95_ms": 17.4,
+              "cold_gets": 80,
+              "cold_bytes": 671088640,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.088,
+              "ready_seconds": 36.4
+            },
+            {
+              "id": "G24",
+              "name": "by severity: either of two words",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 39192.0,
+              "cold_p95_ms": 39195.3,
+              "warm_ms": 12148.3,
+              "warm_p95_ms": 14945.2,
+              "cold_gets": 832,
+              "cold_bytes": 6979321856,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 48.847,
+              "ready_seconds": 35.4
+            },
+            {
+              "id": "G25",
+              "name": "by service: a middling word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 6346.5,
+              "cold_p95_ms": 6601.9,
+              "warm_ms": 1218.8,
+              "warm_p95_ms": 1227.5,
+              "cold_gets": 146,
+              "cold_bytes": 1224736768,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 4.755,
+              "ready_seconds": 34.5
+            },
+            {
+              "id": "G26",
+              "name": "by scope: a common word, the twenty largest",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G27",
+              "name": "by minute: a common word",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G28",
+              "name": "by minute: a middling word",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G29",
+              "name": "by minute: a phrase",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G30",
+              "name": "by severity and service: either of two common words",
+              "asked": true,
+              "requests": 3,
+              "answers_equal": 0,
+              "failed": "timeout"
+            },
+            {
+              "id": "G31",
+              "name": "by severity: a common word in one service",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 8114.0,
+              "cold_p95_ms": 9067.8,
+              "warm_ms": 24.2,
+              "warm_p95_ms": 28.3,
+              "cold_gets": 221,
+              "cold_bytes": 1853882368,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.114,
+              "ready_seconds": 35.9
+            },
+            {
+              "id": "G32",
+              "name": "latest rows with a common word, in the last tenth of the time",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G33",
+              "name": "latest rows with a middling word",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G34",
+              "name": "latest rows with a rare word",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G35",
+              "name": "latest rows with a phrase",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G36",
+              "name": "latest rows with words that begin alike",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G37",
+              "name": "latest rows with any of three words, in the last tenth of the time",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G38",
+              "name": "latest rows of one service, in the last tenth of the time",
+              "asked": false,
+              "reason": "the adapter's loader (opensearch/ingest.py) sends Timestamp as epoch milliseconds, so the index holds neither the microseconds the answer is made of nor their order within a millisecond"
+            },
+            {
+              "id": "G39",
+              "name": "any hundred rows with a common word, in the last tenth of the time",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 37153.1,
+              "cold_p95_ms": 42215.3,
+              "warm_ms": 1793.5,
+              "warm_p95_ms": 1817.5,
+              "cold_gets": 1163,
+              "cold_bytes": 9755951104,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 7.089,
+              "ready_seconds": 36.0
+            },
+            {
+              "id": "G40",
+              "name": "any hundred rows with a middling word",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 5561.0,
+              "cold_p95_ms": 5927.7,
+              "warm_ms": 79.7,
+              "warm_p95_ms": 98.0,
+              "cold_gets": 83,
+              "cold_bytes": 696254464,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 0.198,
+              "ready_seconds": 34.8
+            },
+            {
+              "id": "G41",
+              "name": "any hundred rows with a phrase",
+              "asked": true,
+              "requests": 18,
+              "answers_equal": 18,
+              "cold_ms": 41987.0,
+              "cold_p95_ms": 43815.6,
+              "warm_ms": 1028.4,
+              "warm_p95_ms": 1044.1,
+              "cold_gets": 1316,
+              "cold_bytes": 11039408128,
+              "warm_gets": 0,
+              "warm_bytes": 0,
+              "warm_cpu_seconds": 3.972,
+              "ready_seconds": 34.7
+            }
+          ]
+        },
+        {
           "id": "duckdb",
           "label": "DuckDB",
           "engine": "DuckDB 2.0.0 over Parquet",
@@ -4551,7 +5767,7 @@
                 "It was sent 10,000,000,000 rows and accepted every one, and its own count of them is 9,999,999,927.",
                 "Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out."
               ],
-              "why": "Explained in part. Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold such pairs too, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full.",
+              "why": "Explained in part. Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold pairs too whose two rows lie in different files of the corpus, 1,807 in all, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full.",
               "reading": "Its load, its stored size and its questions are shown and ranked by the rule of every engine here. They are figures of a table that does not count every row it was sent.",
               "text": "It failed the check of its row count, 73 short of the 10,000,000,000 it was sent, which is explained in part. It was sent 10,000,000,000 rows and accepted every one, and its own count of them is 9,999,999,927. Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out. Its load, its stored size and its questions are shown and ranked by the rule of every engine here. They are figures of a table that does not count every row it was sent.",
               "stated": {
@@ -4559,7 +5775,7 @@
                 "rows_counted": 9999999927,
                 "counted_how": "Asked as one request, the count of every row ended Loki at the container's 56 GiB, so the rows were counted in 781 pieces of services and weeks that share no row and leave none out",
                 "explained": "in part",
-                "why": "Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold such pairs too, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full"
+                "why": "Shown, for one of the 73 rows: the corpus holds two rows of one service in one millisecond, alike in time and text. Asked for the rows Loki returns both, asked for their count it returns 1, and its own statistics for that request say one duplicate. The 1 was written down as what was expected at 22:33:07 UTC on 24 December, and the request was sent at 22:33:32. Seen, for the other three outside the hot service: each is missing from a window that holds one pair whose two rows were sent 22 to 77 minutes apart, as the shown pair's were, and Loki returns both rows of each pair when asked for the rows, so they are in the table. Their counts were not asked for one by one. Inferred, for the hot service's 69: the seven windows they are missing from hold pairs too whose two rows lie in different files of the corpus, 1,807 in all, and none of the 69 was looked for by itself. What fits the 72 not shown is what Loki's source at v3.7.11 does, and it is said of that version only: a count drops a sample from one chunk where another chunk of the same stream has given one with the same time and the same hash, and the hash is of the sample's labels, here the service alone, and the line, not of the metadata (pkg/iter/sample_iterator.go, pkg/util/sample.go), while a request for rows drops only what is the same in its metadata too (pkg/iter/entry_iterator.go). Most rows alike are counted: the corpus holds 38,635 rows that share service, nanosecond and text with one before them, and the 36 of them outside the hot service that were sent within a tenth of a second of the first were counted in full"
               }
             }
           ],
@@ -4870,7 +6086,7 @@
           "notes": [
             "Load: the payload file Siglake's own loads are sent (5,045,670 OTLP requests of at most 2,000 records each, zstd, 8,227,722,152,510 bytes of OTLP when unpacked), every request POSTed once to /otlp/v1/logs over 16 connections in the file's order (trials/hard/loki_send.py); every reply was 204 and Loki's count of discarded records is 0. Sending took 69,779 s. Records as old as these are not asked of the ingester's memory (querier.query_ingesters_within, 3h), so a row can be searched once its chunk is in S3: visible_seconds runs until the ingester held no chunk, after POST /flush at the end of the sending. settled_seconds runs on until the index files under the prefix had not changed for 1,200 s. input_bytes and mib_per_second are of the corpus's Parquet files, as in the other engines' records; the keys that begin with otlp_ are of what was sent.",
             "Stored: 4,775,776 chunks of 1,068,301,230,607 bytes and 90 index files of 2,180,556,232 bytes under the prefix, 17,497 streams.",
-            "Every row, each once, counted in pieces: asked once as one request with no limit on its time, as the billion's count was, the count of every row did not come. The kernel killed Loki at the container's memory limit of 56 GiB at 08:08:16 UTC on 24 December, 136 s after the request was sent. The hot service alone (3,599,950,550 rows) and fewer and fewer of its stream shards, down to one, were killed the same way (5 kills). Loki cuts a request over ninety days into weeks and asks the weeks at once, and here a chunk spans 549 hours on average, so most of a stream's chunks are wanted by several weeks at the same time. The rows were then counted by the same request over a set of services and a window of one or two weeks at a time, with the same container, settings and memory limit: 781 pieces, written down before the first was asked, each service (and each stream shard of the hot one) in exactly one set and each set over the ninety days in windows that share no row. Shapes were tried beforehand (7 requests, 1 of them killed: one shard of the hot service over four weeks); no piece of the run was killed. The pieces came to 9,999,999,927 rows in 18,287 s of asking; every one of the 17,409 services was counted. The rows sent and accepted are 10,000,000,000, so the count is 73 short: the hot service counts 3,599,950,481 rows where the oracle has 3,599,950,550, 69 fewer, and the other 4 are in other services. The oracle's other nineteen largest services have its counts. hard-10b-loki.count-pieces.jsonl.gz has a line for every piece: its services, its window, its rows and its time. The difference is explained in part. What was found first: the corpus's own files, read again for this, hold 10,000,000,000 rows, and by the borders of the pieces 11 of 592 windows are short: seven of the hot service by 11, 11, 7, 7, 17, 14 and 2 rows, two of the stable services and two of the rotating ones by one row each. The corpus holds 38,635 rows that share service, nanosecond and text with another row before them (38,595 in the hot service, 40 in the others), each with a SpanId of its own, so Loki counted nearly all of them. Of the 40, four are pairs whose two rows are in different files of the corpus and were sent 22 to 77 minutes apart, and these lie one in each of the four short windows outside the hot service; the other 36, sent within a tenth of a second of each other, were counted in full. In the hot service 1,807 such pairs are in different files, and by each stream shard's share of the rows about 62 of them would have both rows in one shard. That fits a pair counted once when its rows reach one stream far apart, and it was then asked of the table in twenty requests, all on 24 December (hard-10b-loki.rows-alike.jsonl has a line for each). Eighteen asked for the rows of the nanosecond of one pair each, and Loki returned both rows every time: of eight pairs sent close together, of the four in the short windows outside the hot service, of which one row each had been expected, and of six of the hot service whose rows are in different files, each pair in two stream shards. The two rows of one of the close pairs carry a log attribute named span_id, which Loki returns under that name in place of the record's own SpanId, the clash for which latest_25 was not asked; all the other rows came with the SpanId the corpus has. The nineteenth, a count of a close pair, was refused (400, Bad Request): its range was written [1ns]. The same form was asked afterwards of a table of ten million rows on the same Loki 3.7.11, which answered 'unknown unit \"ns\" in duration \"1ns\"', refused [1us] the same way and took [1ms]. The twentieth was the count of svc-stable-3012 over the millisecond that ends with one of the four pairs, at 11:21:55.288930 UTC on 16 December 2025 in the corpus's time. The corpus's files, read again for this, hold two rows of that service in it, the pair, and 1 was written down as the count expected at 22:33:07 UTC. It was sent at 22:33:32, Loki counted 1, and its statistics for the request say one duplicate, where those of the request for the rows say none. So for one row it is shown that Loki holds it and its count leaves it out; for the other three outside the hot service both rows of the pair were seen in the table; for the hot service's 69 it is inferred, and none of them was looked for by itself. What Loki's source does at v3.7.11 fits these last 72 as it fits the one, and is said of that version only. Merging samples for a count (pkg/iter/sample_iterator.go), it drops one that has the time and the hash of a sample another chunk of the stream has given, and drops none within a chunk; the hash (pkg/util/sample.go) is of the sample's labels and the line, and does not take in the metadata. For a count summed by service, as these all were, the sample's labels are the service alone: the grouping is handed to the step that reads the rows (pkg/logql/syntax/ast.go, lines 1616 to 1624), which keeps only the labels it names (pkg/logql/log/labels.go, lines 664 to 688). Merging rows (pkg/iter/entry_iterator.go), it drops one only when time, line and metadata are all the same. Others have seen the same: SearchBench's README for its Loki adapter (Loki 3.7.9) says that Loki 'deduplicates samples across chunks by line hash and ignores metadata', and that nine rows alike in time, labels and text, in separate chunks, were counted as one. At a thousand million rows the corpus holds 409 such rows, 18 of them pairs in different files, and Loki counted every row there, with its earlier settings and with this record's (trial-loki-second-way-1b.json). By the ten billion's shard shares fewer than one of the 18 (0.6) would be expected with both rows in one shard, so those counts speak neither for this reading nor against it.",
+            "Every row, each once, counted in pieces: asked once as one request with no limit on its time, as the billion's count was, the count of every row did not come. The kernel killed Loki at the container's memory limit of 56 GiB at 08:08:16 UTC on 24 December, 136 s after the request was sent. The hot service alone (3,599,950,550 rows) and fewer and fewer of its stream shards, down to one, were killed the same way (5 kills). Loki cuts a request over ninety days into weeks and asks the weeks at once, and here a chunk spans 549 hours on average, so most of a stream's chunks are wanted by several weeks at the same time. The rows were then counted by the same request over a set of services and a window of one or two weeks at a time, with the same container, settings and memory limit: 781 pieces, written down before the first was asked, each service (and each stream shard of the hot one) in exactly one set and each set over the ninety days in windows that share no row. Shapes were tried beforehand (7 requests, 1 of them killed: one shard of the hot service over four weeks); no piece of the run was killed. The pieces came to 9,999,999,927 rows in 18,287 s of asking; every one of the 17,409 services was counted. The rows sent and accepted are 10,000,000,000, so the count is 73 short: the hot service counts 3,599,950,481 rows where the oracle has 3,599,950,550, 69 fewer, and the other 4 are in other services. The oracle's other nineteen largest services have its counts. hard-10b-loki.count-pieces.jsonl.gz has a line for every piece: its services, its window, its rows and its time. The difference is explained in part. What was found first: the corpus's own files, read again for this, hold 10,000,000,000 rows, and by the borders of the pieces 11 of 592 windows are short: seven of the hot service by 11, 11, 7, 7, 17, 14 and 2 rows, two of the stable services and two of the rotating ones by one row each. The corpus holds 38,635 rows that share service, nanosecond and text with another row before them (38,595 in the hot service, 40 in the others), each with a SpanId of its own, so Loki counted nearly all of them. Of the 40, four are pairs whose two rows are in different files of the corpus and were sent 22 to 77 minutes apart, and these lie one in each of the four short windows outside the hot service; the other 36, sent within a tenth of a second of each other, were counted in full. In the hot service 1,807 such pairs are in different files, and by each stream shard's share of the rows about 62 of them would have both rows in one shard. That fits a pair counted once when its rows reach one stream far apart, and it was then asked of the table in twenty requests, all on 24 December (hard-10b-loki.rows-alike.jsonl has a line for each). Eighteen asked for the rows of the nanosecond of one pair each, and Loki returned both rows every time: of eight pairs sent close together, of the four in the short windows outside the hot service, of which one row each had been expected, and of six of the hot service whose rows are in different files, each pair in two stream shards. The two rows of one of the close pairs carry a log attribute named span_id, which Loki returns under that name in place of the record's own SpanId, the clash for which latest_25 was not asked; all the other rows came with the SpanId the corpus has. The nineteenth, a count of a close pair, was refused (400, Bad Request): its range was written [1ns]. The same form was asked afterwards of a table of ten million rows on the same Loki 3.7.11, which answered 'unknown unit \"ns\" in duration \"1ns\"', refused [1us] the same way and took [1ms]. The twentieth was the count of svc-stable-3012 over the millisecond that ends with one of the four pairs, at 11:21:55.288930 UTC on 16 December 2025 in the corpus's time. The corpus's files, read again for this, hold two rows of that service in it, the pair, and 1 was written down as the count expected at 22:33:07 UTC. It was sent at 22:33:32, Loki counted 1, and its statistics for the request say one duplicate, where those of the request for the rows say none. So for one row it is shown that Loki holds it and its count leaves it out; for the other three outside the hot service both rows of the pair were seen in the table; for the hot service's 69 it is inferred, and none of them was looked for by itself. What Loki's source does at v3.7.11 fits these last 72 as it fits the one, and is said of that version only. Merging samples for a count (pkg/iter/sample_iterator.go), it drops one that has the time and the hash of a sample another chunk of the stream has given, and drops none within a chunk; the hash (pkg/util/sample.go) is of the sample's labels and the line, and does not take in the metadata. For a count summed by service, as these all were, the sample's labels are the service alone: the grouping is handed to the step that reads the rows (pkg/logql/syntax/ast.go, lines 1616 to 1624), which keeps only the labels it names (pkg/logql/log/labels.go, lines 664 to 688). Merging rows (pkg/iter/entry_iterator.go), it drops one only when time, line and metadata are all the same. Others have seen the same: SearchBench's README for its Loki adapter (Loki 3.7.9) says that Loki 'deduplicates samples across chunks by line hash and ignores metadata', and that nine rows alike in time, labels and text, in separate chunks, were counted as one. At a thousand million rows the corpus holds 409 such rows, and Loki counted every row there, with its earlier settings and with this record's (trial-loki-second-way-1b.json). 18 of them are pairs in different files, all of the hot service; the one such row outside that service lies 701 rows from its like in one file (hard-1b-loki.rows-alike.jsonl). With this record's settings, if each row of a pair falls to a stream shard by itself, and the hot service's stream shards have the shares of its rows that they have in the ten billion's table in the pair's own window of the count, fewer than one of the 18 (0.6) would be expected with both rows in one shard, so that run's exact count speaks neither for this reading nor against it. With the earlier settings the shards' shares were not looked at, and nothing is said of it.",
             "Chunks: Loki's counter of chunks created reads 4,775,776, the number of chunk objects under the prefix; its counter of chunks stored reads 4,777,809, 2,033 more. Both are observed and the difference is not explained.",
             "Settings: these are not the settings of Loki's earlier records. LOKI_TIME_SHARDING is false (earlier true) and LOKI_MAX_CHUNK_AGE is 2400h (earlier 336h), the second of the two ways with late records that trials/README.md describes: no buckets of a week, one stream a service (the hot service's split by rate), and a record is taken up to 50 days behind its stream's newest. With the earlier settings the load at this size did not complete: it ended after 3,875,389,602 rows (attempt-10b-loki-time-sharding.json). Everything else of loki.yaml, the image, the memory, the connections, the payload and the machine is as it was. The two settings were checked before the load. On the ten-million-row table 15 of the 15 operations asked and 41 of the 41 shaped questions gave the reference answers. The first fifty million rows of this corpus were sent in 284.8 s and counted exactly: 50,000,000. They were run on the billion after this load, on 24 December: trial-loki-second-way-1b.json.",
             "Setup: Grafana Loki 3.7.11 (AGPL-3.0-only), the official image grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e (its arm64 image sha256:a9d83124c7e145c5829ba41899ae369a1d311f65a6eb01f4b4f5a6a09b9c24dc), one process (monolithic mode) in a container with 56 GiB of the machine's 61 and GOMEMLIMIT=50GiB, its chunks (snappy) and its TSDB index (schema v13) in S3 under the run's prefix. Loki's documentation gives monolithic mode 'up to approximately 20GB per day' (get-started/deployment-modes); by Loki's own count it was sent 7,026,715,682,837 bytes of lines and structured metadata, 78.1 GB for each of the corpus's ninety days, in one load of 19.4 hours. SearchBench's adapter for Loki was not used (own_configuration says what differs from it): the whole configuration is trials/hard/loki/loki.yaml, which says key by key what is not Loki's default and why. The file this run used is beside this record (hard-10b-loki.loki.yaml, the bucket's name taken out) and is the tree's with the two settings above filled in.",

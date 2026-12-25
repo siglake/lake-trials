@@ -358,13 +358,13 @@ reports to (`cloudflareinsights.com`), and nothing else.
 
 ## Deployment
 
-This repository deploys two Cloudflare Workers of static assets through Workers
-Builds: this site's on every push to `main`, the Lake Trials page's on one that
-touches `lake-trials/`. This site's is `siglake-benchmarks`, built from the
-repository's root; the Lake Trials page's is `lake-trials`, built from that
-directory ([its README](../lake-trials/README.md#cloudflare)). The root
-`wrangler.jsonc` names `web/site` as the assets directory, with `404.html` for
-an address that has nothing.
+Two Cloudflare Workers of static assets serve the two sites, each deployed
+through Workers Builds. The Lake Trials page's is `lake-trials`, with the root
+directory `lake-trials`, and [its README](../lake-trials/README.md#cloudflare)
+gives its settings. This site's is `siglake-benchmarks`, with the settings
+below: every push to `main` of the repository it is connected to deploys it.
+The root `wrangler.jsonc` names `web/site` as its assets directory, with
+`404.html` for an address that has nothing.
 
 | Setting | Value |
 | --- | --- |

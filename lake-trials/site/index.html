@@ -289,7 +289,8 @@
                 records name. Loki's configuration was written for this
                 corpus, for its late records and for questions over ninety
                 days; the others were not tuned for it, and what was changed
-                for Quickwit, ClickHouse and DuckDB is said at their marks.
+                for Quickwit, ClickHouse, OpenSearch and DuckDB is said at
+                their marks.
                 We have not asked their makers to review these runs. A
                 correction to an engine's setup is welcome as an
                 <a href="https://github.com/siglake/lake-trials/issues">issue in the repository</a>.
@@ -490,12 +491,10 @@
                 each set up by its SearchBench
                 adapter with the settings of its published Hippodrome run, so
                 none of them is tuned for this corpus. Siglake was developed
-                against it. ClickHouse and DuckDB
+                against it. ClickHouse, OpenSearch and DuckDB
                 were run at one and at ten billion rows, and what was changed
-                for the larger size is said at their marks there. OpenSearch
-                was run at one billion. It has no record at ten billion yet:
-                on 24 December 2026 its run there was still merging its
-                shards. Quickwit and Loki are
+                for the larger size is said at their marks there. Quickwit
+                and Loki are
                 the open-source releases, each run from its project's public
                 image. Quickwit 0.9.3 was loaded and configured with
                 SearchBench's Quickwit adapter, whose published run is of
@@ -542,11 +541,14 @@
                 the same way, for its 41, and asked each set once. At ten
                 billion Quickwit's sixteen were asked three times and the
                 second asking is shown; the third, made after its 41 queries,
-                took longer for the questions that read the most. Loki was
-                asked once at each size. The records keep the figures that
-                are not shown here and say why each engine was asked again.
-                No engine was run often enough for this page to say how much
-                its figures vary.
+                took longer for the questions that read the most. Loki's
+                records were each asked once. At a billion rows it was loaded
+                and asked once more, with the settings of its ten billion:
+                the mark of its record there tells of that run, and no figure
+                or place in the tables is taken from it. The records keep the
+                figures that are not shown here and say why each engine was
+                asked again. No engine was run often enough for this page to
+                say how much its figures vary.
               </p>
               <p>
                 Siglake 1.0's own requests had 120 seconds, here and on

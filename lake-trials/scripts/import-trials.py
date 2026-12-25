@@ -185,7 +185,8 @@ RECORD_KEYS = {"source", "protocol", "engine", "machine", "region", "rows", "loa
 #   settings_changed       settings of the engine are not those of its earlier records. The record is ranked.
 #   own_configuration      the engine has a published configuration, and this one is Lake Trials' own. The record is ranked.
 #   adapter_wait_not_kept  the engine's adapter waits so long for its load's merge, the merge took longer, and the
-#                          adapter's remaining steps were run by hand once it had ended. The record is ranked.
+#                          adapter's remaining steps were run once it had ended by a script of ours, line by line as the
+#                          adapter has them. The record is ranked.
 #   load_machine_changed   the table was made on another machine than the test's, and asked on the test's own with the
 #                          published settings. The load's time and rates are shown and not ranked; the stored size is ranked.
 #   load_disk_added        the table was made on the test's machine with a disk added to it. The load's time and rates are shown
@@ -602,20 +603,20 @@ def marks_of(key, record, operations, files):
                 "reading": stands + "They are figures of this configuration and say nothing of the published one."})
         elif mark == "adapter_wait_not_kept":
             wait, merge = number(held["wait_seconds"], "the adapter's wait"), number(held["merge_seconds"], "the merge's seconds")
-            steps = lines_of(key, mark, "the steps run by hand", held["steps_by_hand"])
-            require(steps, f"{key}: its mark {mark} names no step that was run by hand")
+            steps = lines_of(key, mark, "the steps run after the merge", held["steps_by_hand"])
+            require(steps, f"{key}: its mark {mark} names no step that was run after the merge")
             ended = re.fullmatch(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}(?::\d{2})?)Z", str(held["wait_ended_utc"]))
             require(ended, f"{key}: its mark {mark} does not say when the wait ended, as 2026-01-02T03:04:05Z")
             require(merge > wait, f"{key}: its mark {mark} says the adapter's wait was not kept, and its merge ended within it")
             require(record["load"]["visible_seconds"] >= merge,
                     f"{key}: its mark {mark} says its merge took longer than the whole load its record states")
             block.update({
-                "line": f"its load's merge took longer than the {round(wait / 3600, 1):g} hours its adapter waits, and its last steps were run by hand",
+                "line": f"its load's merge took longer than the {round(wait / 3600, 1):g} hours its adapter waits, and its last steps were run by a script of ours, line by line as the adapter has them",
                 "differs": [f"Its adapter waits {duration(wait)} for the merge of its load. The wait ended at {ended[1]} {ended[2]} UTC, "
                             f"and the merge took {duration(merge)}.",
-                            "Run by hand once the merge had ended, as the adapter has them: " + "; ".join(steps).rstrip(".") + "."],
+                            "Run once the merge had ended by a script of ours, line by line as the adapter has them: " + "; ".join(steps).rstrip(".") + "."],
                 "why": sentence(words("why")), "means": sentence(words("means")),
-                "reading": stands + "Its load time is the whole of the load, with the merge to its real end and the steps run by hand."})
+                "reading": stands + "Its load time is the whole of the load, with the merge to its real end and the steps run after it."})
         elif mark == "count_not_equal":
             sent, counted = (number(held[name], name.replace("_", " "), integral=True) for name in ("rows_sent", "rows_counted"))
             require(sent == record["rows"], f"{key}: its mark {mark} is of {sent:,} rows sent, and its record is of {record['rows']:,}")

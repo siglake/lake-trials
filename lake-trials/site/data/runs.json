@@ -43,8 +43,8 @@
       "questions": 16,
       "release": "1.0.1",
       "measured": "24 December, release 1.0.1",
-      "data": "data/hard-10b-af6dcdc4bbec1158.json",
-      "csv": "data/hard-10b-20685a6c0f71c9d1.csv",
+      "data": "data/hard-10b-166be38d830e9f18.json",
+      "csv": "data/hard-10b-06a4fc0bccb47544.csv",
       "sets": [
         {
           "id": "operations",
@@ -55,7 +55,7 @@
           "id": "shaped",
           "unit": "query",
           "questions": 41,
-          "csv": "data/hard-10b-shaped-37571e537fbee8d6.csv"
+          "csv": "data/hard-10b-shaped-dfc9b4a344e97cf2.csv"
         }
       ]
     }

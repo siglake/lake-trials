@@ -2,7 +2,8 @@
 # second minute until the sending ended. From Loki's /metrics: rss is process_resident_memory_bytes, heap
 # go_memstats_heap_alloc_bytes, streams loki_ingester_memory_streams, chunks loki_ingester_memory_chunks, stored
 # loki_ingester_chunks_stored_total and queue loki_ingester_flush_queue_length. wal_gb is the write-ahead log's directory
-# in GiB (du), sent the sender's rows, disk_used how full the machine's one disk was (df).
+# in GiB (du), sent the sender's rows, disk_used how full the disk under /data was (df), which
+# held Loki's directory and the payload.
 08:04:17 rss=1.21839657e+10 heap=1.131321522e+10 streams=5161 chunks=12270 stored=2795 queue=2789 wal_gb=7 sent=5,396,992 disk_used=77%
 08:05:17 rss=1.209969459e+10 heap=9908488680 streams=5161 chunks=9214 stored=15483 queue=2795 wal_gb=16 sent=15,882,368 disk_used=78%
 08:06:17 rss=1.402874266e+10 heap=1.001418314e+10 streams=5161 chunks=10301 stored=22964 queue=1822 wal_gb=24 sent=25,889,952 disk_used=79%
