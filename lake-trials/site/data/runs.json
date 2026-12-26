@@ -8,7 +8,7 @@
       "questions": 57,
       "release": "1.0.1",
       "measured": "24 December, release 1.0.1",
-      "data": "data/hippodrome-1b-566f00c044384910.json",
+      "data": "data/hippodrome-1b-48b55aa3f263ec03.json",
       "csv": "data/hippodrome-1b-ed4143d46a092382.csv"
     },
     {
@@ -19,7 +19,7 @@
       "questions": 16,
       "release": "1.0.1",
       "measured": "24 December, release 1.0.1",
-      "data": "data/hard-1b-be9509ac23e0083f.json",
+      "data": "data/hard-1b-0a7efeaf312b031c.json",
       "csv": "data/hard-1b-e55b3f19c8262ecc.csv",
       "sets": [
         {
@@ -43,7 +43,7 @@
       "questions": 16,
       "release": "1.0.1",
       "measured": "24 December, release 1.0.1",
-      "data": "data/hard-10b-15966f2f869ac5ed.json",
+      "data": "data/hard-10b-a3817e8de8653122.json",
       "csv": "data/hard-10b-06a4fc0bccb47544.csv",
       "sets": [
         {

@@ -32,8 +32,8 @@ Siglake has no record here: its figures on both pages come from Limnion's own
 run records, which are not in this repository
 ([`lake-trials/README.md`](../../lake-trials/README.md#import-the-three-tests)).
 The requests they are computed from are here, one line a request, under the
-names a record's companions have ([below](#siglakes-request-lines)). So are two
-files of one load of Siglake's that is no record of either page
+names a record's companions have ([below](#siglakes-request-lines)). So are three
+files of six loads of Siglake's that are no records of either page
 ([below](#how-siglakes-loads-were-sent)).
 
 `attempt-<size>-<engine>-<what>.json`, with its companions, is the record of
@@ -1064,15 +1064,48 @@ The second column is read from two files here, as the run wrote them:
   (`phases.check`), the start of a reader and the count. `loaded_by` is a path
   on the test's machine.
 
-What makes the difference between the two loads was not measured: they differ in
-the making of the requests, in their compression and in the release. A server
-begins the last merges of a table 30 seconds after its last row
+A server begins the last merges of a table 30 seconds after its last row
 (`--merge-quiet-secs`), which is the wait in the second column; `phases`
 gives 31.2 s from the last commit to the end of the merge.
 
-The load of 26 December is a note on the record and no record of its own. No
-importer reads its files, and a test holds the note's figures
-(`siglake-notes.json`) to them.
+Five more loads of 26 December show what makes the difference between the two.
+All are of release 1.0.2 on one m8gd.4xlarge, the server on its defaults and
+started as the adapter starts it, the client beside it, sixteen connections, and
+an empty table on S3 each time.
+
+| | Requests | Every row committed, s | Last merge ended, s |
+| --- | --- | ---: | ---: |
+| The record, 1.0.1 | made beforehand, zstd | 185.1 | 188.7 |
+| A | made beforehand, zstd | 183.3 | 214.5 |
+| A again | made beforehand, zstd | 183.5 | 214.3 |
+| B | made beforehand, not compressed | 221.2 | 253.2 |
+| C | made while sending, not compressed | 296.3 | 327.2 |
+| D | made while sending, zstd | 295.1 | 326.6 |
+
+- **The release is not the cause.** A was sent the record's requests, the same
+  file by its SHA-256, and had every row committed no later than the record.
+- **Making the requests on the server's machine while sending them** costs 75 s
+  (C against B) to 112 s (D against A) to the last commit.
+- **Sending them not compressed** costs 38 s where they were made beforehand (B
+  against A). Where they are made while sending it is about the same either way
+  (C against D). How the 38 s divide between client and server is not shown.
+- **The wait for a quiet table** was 30.1 s in each of the five, by the server's
+  own statistics, read once a second. The record's load had none: its last merge
+  began as the rows were committed. Why is not shown. The release does not decide
+  it, for 1.0.1 waited 30 s in the record of 20 December.
+
+A billion rows were counted after each of the five, and no load had an error. B,
+C and D were run once each. `siglake prep` of 1.0.2 made the requests of A and B
+in 107.4 s with 16 threads, which is in no load's time. B's were unpacked by the
+client as it sent them. The clients' five reports are in
+`hippodrome-1b-siglake.five-loads.load-client.jsonl.gz`, one line a load in the
+order above (`label`, `mode`, `encoding`, `committed_seconds`,
+`settled_seconds`). The server's statistics and the time of `prep` are in no
+file here.
+
+The loads of 26 December are a note on the record and no records of their own.
+No importer reads their files, and a test holds the note's figures
+(`siglake-notes.json`) and these tables' to them.
 
 ## Not run, or not over
 

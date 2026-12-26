@@ -764,12 +764,30 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertIn(f"making this load's OTLP requests is not in its time (a later load, of release 1.0.2, that made them as it sent took {ms(sent['settled_seconds'])} seconds)", line)
         self.assertIn(f"Every row was in the table at {ms(sent['committed_seconds'])} seconds ({sent['committed_rows_per_s']:,.0f} rows a second), and the last merge ended at {ms(sent['settled_seconds'])} "
                       f"({sent['settled_rows_per_s']:,.0f} rows a second, {sent['otlp_bytes'] / sent['settled_seconds'] / (1 << 20):,.0f} MiB/s), some 30 seconds of which the server waited", said)
-        self.assertIn(f"Its server used {sent['server_cpu_s_settled']:,.0f} seconds of CPU. What makes the difference between the two loads was not measured", said)
+        self.assertIn(f"Its server used {sent['server_cpu_s_settled']:,.0f} seconds of CPU. Five more loads of that day, all of release 1.0.2", said)
         readme = " ".join((trials / "README.md").read_text().split())
         for row in (f"| Every row committed, s | {ms(new['committed']['seconds'])} | {ms(sent['committed_seconds'])} | | Rows/s to there | {new['committed']['rows_per_s']:,} | {sent['committed_rows_per_s']:,.0f} |",
                     f"| Last merge ended, s | {ms(now['hippodrome-1b']['load']['seconds'])} | {ms(sent['settled_seconds'])} | | Rows/s to there | {now['hippodrome-1b']['load']['rows_per_s']:,.0f} | {sent['settled_rows_per_s']:,.0f} |",
                     f"| Server's CPU, s | {now['hippodrome-1b']['load']['engine_cpu_seconds']:,} | {sent['server_cpu_s_settled']:,.0f} |", f"| {harness['data_size'] / sent['rows']:.1f} |"):
             self.assertIn(row, readme)
+        # What makes the difference, by the clients' reports of five loads that change one thing at a time.
+        with gzip.open(trials / "hippodrome-1b-siglake.five-loads.load-client.jsonl.gz", "rt", encoding="utf-8") as lines:
+            loads = [json.loads(line) for line in lines]
+        ready, again, plain, making, packed = loads
+        self.assertEqual([(load["version"].split()[0], load["mode"], load["encoding"]) for load in loads],
+                         [("1.0.2", "replay", "zstd")] * 2 + [("1.0.2", "replay", "identity"), ("1.0.2", "convert", "identity"), ("1.0.2", "convert", "zstd")])
+        for load in loads:
+            self.assertEqual([load[key] for key in ("rows", "requests", "otlp_bytes", "connections", "errors", "retries")], [sent[key] for key in ("rows", "requests", "otlp_bytes", "connections", "errors", "retries")])
+            self.assertIn(round(load["settled_seconds"] - load["committed_seconds"]), (31, 32))
+        at = [load["committed_seconds"] for load in loads]
+        self.assertLess(max(at[:2]), new["committed"]["seconds"], "the release is not the cause")
+        self.assertEqual([round(at[3] - at[2]), round(at[4] - at[0]), round(at[2] - at[0]), round(at[2] - at[1])], [75, 112, 38, 38])
+        self.assertLess(abs(at[3] - at[4]), 2)
+        self.assertIn(f"it had every row in the table at {ms(at[0])} and {ms(at[1])} seconds, so the release is not the cause. Sent the same requests not compressed, it had them at {ms(at[2])}. "
+                      f"With the requests made as they were sent it took about the same either way, {ms(at[3])} seconds not compressed and {ms(at[4])} compressed. "
+                      "So making the requests on the server's machine while sending them costs 75 to 112 seconds, and sending them not compressed costs 38 where they were made beforehand.", said)
+        for name, load in zip(("A | made beforehand, zstd", "A again | made beforehand, zstd", "B | made beforehand, not compressed", "C | made while sending, not compressed", "D | made while sending, zstd"), loads):
+            self.assertIn(f"| {name} | {ms(load['committed_seconds'])} | {ms(load['settled_seconds'])} |", readme)
         for name in ("hippodrome-1b", "hard-1b", "hard-10b"):
             self.assertRegex((trials / f"{name}-siglake.environment.txt").read_text(), r"siglake loadgen .*--payloads \S+\.zstd\.otlp", "requests made before the load")
         self.assertIn("The requests had been made from the test's Parquet files before the load began, and making them is in none of the load times shown.", page)
