@@ -678,6 +678,8 @@ test("the release's table at rest says whether anything was left to merge after 
     said.push(words(byId("ingest-note")).split(" While sending")[0]);
   }
   assert.match(said[0], /, 1m 40s in\. Every row was committed and no merge was under way at 1m 20s; the rest is its server's own wait for the table to go quiet and the merging of what was left\.$/);
+  // The requests were made before the load, and the note says that its time does not hold it.
+  for (const note of said) assert.match(note, /in requests made from the test's Parquet files before the load, and making them is not in the time\. Timed from the first request until its table was at rest/);
   // The two times are one moment, of which the first is rounded to a thousandth of a second.
   assert.match(said[1], /, 1m 40s in\. Its last merge was one of rows just written, and nothing was left to merge after it\.$/);
 });

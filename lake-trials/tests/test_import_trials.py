@@ -752,6 +752,27 @@ class TheTrackedFiles(unittest.TestCase):
         for text in (page, hippodrome):
             self.assertIn(f"The merge of its last rows began as they were committed. In the record of 20 December, which ended at {ms(old['seconds'])} seconds, {waited} first waited 30 seconds for the table to go quiet, and that wait and their merge are in its time.", text)
             self.assertIn(f"counted until every row was in the table this load is the slower one, {here} where the earlier had {then} and {old['committed']['rows_per_s']:,}.", text)
+        # How the loads were sent, and the later load that made its requests as it sent them, by the two files of its run.
+        run = lambda what: json.loads((trials / f"hippodrome-1b-siglake.adapter-run.{what}.json").read_text())
+        sent, harness, line = run("load-client"), run("load-record"), notes["hippodrome-1b"]["load"]["line"]
+        self.assertEqual((sent["mode"], sent["encoding"], sent["connections"], sent["rows"], sent["errors"]), ("convert", "identity", 16, data["hippodrome-1b"]["rows"], 0))
+        self.assertEqual((harness["engine_version"], harness["date"], sent["version"].split()[0]), ("1.0.2", "2026-12-26", "1.0.2"))
+        for moment in ("committed", "settled"):
+            self.assertAlmostEqual(sent[f"{moment}_seconds"] * sent[f"{moment}_rows_per_s"] / sent["rows"], 1, places=5)
+        self.assertAlmostEqual(sent["otlp_bytes"] / sent["rows"], data["hippodrome-1b"]["input_bytes_per_row"], places=1)
+        self.assertGreater(harness["load_time"], sent["settled_seconds"])
+        self.assertIn(f"making this load's OTLP requests is not in its time (a later load, of release 1.0.2, that made them as it sent took {ms(sent['settled_seconds'])} seconds)", line)
+        self.assertIn(f"Every row was in the table at {ms(sent['committed_seconds'])} seconds ({sent['committed_rows_per_s']:,.0f} rows a second), and the last merge ended at {ms(sent['settled_seconds'])} "
+                      f"({sent['settled_rows_per_s']:,.0f} rows a second, {sent['otlp_bytes'] / sent['settled_seconds'] / (1 << 20):,.0f} MiB/s), some 30 seconds of which the server waited", said)
+        self.assertIn(f"Its server used {sent['server_cpu_s_settled']:,.0f} seconds of CPU. What makes the difference between the two loads was not measured", said)
+        readme = " ".join((trials / "README.md").read_text().split())
+        for row in (f"| Every row committed, s | {ms(new['committed']['seconds'])} | {ms(sent['committed_seconds'])} | | Rows/s to there | {new['committed']['rows_per_s']:,} | {sent['committed_rows_per_s']:,.0f} |",
+                    f"| Last merge ended, s | {ms(now['hippodrome-1b']['load']['seconds'])} | {ms(sent['settled_seconds'])} | | Rows/s to there | {now['hippodrome-1b']['load']['rows_per_s']:,.0f} | {sent['settled_rows_per_s']:,.0f} |",
+                    f"| Server's CPU, s | {now['hippodrome-1b']['load']['engine_cpu_seconds']:,} | {sent['server_cpu_s_settled']:,.0f} |", f"| {harness['data_size'] / sent['rows']:.1f} |"):
+            self.assertIn(row, readme)
+        for name in ("hippodrome-1b", "hard-1b", "hard-10b"):
+            self.assertRegex((trials / f"{name}-siglake.environment.txt").read_text(), r"siglake loadgen .*--payloads \S+\.zstd\.otlp", "requests made before the load")
+        self.assertIn("The requests had been made from the test's Parquet files before the load began, and making them is in none of the load times shown.", page)
         # The sixteen's warm mean at a billion rows: two of them, and the mean of the others from the request lines.
         new, old, said = question["hard-1b"], earlier["hard-1b"], notes["hard-1b"]["warm"]["text"]
         self.assertEqual([new[name]["warm_gets"] for name in ("H02", "H03")] + [old["questions"][name]["warm_gets"] for name in ("H02", "H03")], [0, 0, 1, 1])

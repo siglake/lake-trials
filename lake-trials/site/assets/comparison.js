@@ -295,7 +295,7 @@ function sameTable(trial, runs) {
 function givenNote(runs, next) {
   return (
     together(runs, (run) => run.load.input.what).map(({ text, many, names }) => names + (many ? " were" : " was") + " given " + text).join("; ") +
-    (next ? ", and " + next.full + " was sent the rows as OTLP over HTTP." : ".")
+    (next ? ", and " + next.full + " was sent the rows over HTTP as OTLP requests made from the corpus's Parquet files before the load, and making them is not in its time." : ".")
   );
 }
 
@@ -969,7 +969,7 @@ export function renderIngest(view) {
   if (next) {
     const load = next.own.load;
     notes.push(
-      next.full + ": rows sent as OTLP by a load generator on the same machine, timed from the first request until " + load.until + ", " + reading(load.seconds, "s") + " in. " + (!load.merges_due ? "" : load.merges_due.seconds < load.seconds - 0.001
+      next.full + ": rows sent as OTLP by a load generator on the same machine, in requests made from the test's Parquet files before the load, and making them is not in the time. Timed from the first request until " + load.until + ", " + reading(load.seconds, "s") + " in. " + (!load.merges_due ? "" : load.merges_due.seconds < load.seconds - 0.001
           ? "Every row was committed and no merge was under way at " + reading(load.merges_due.seconds, "s") + "; the rest is its server's own wait for the table to go quiet and the merging of what was left. "
           : "Its last merge was one of rows just written, and nothing was left to merge after it. ") + "While sending it acknowledged " +
         reading(load.acknowledged_rows_per_s, "rows/s") + " (" + reading(load.acknowledged_mib_per_s, "MiB/s") + "), each request synced to its write-ahead log first.",

@@ -12313,8 +12313,8 @@
   }
  ],
  "sources_sha256": {
-  "lake-trials/site/data/runs.json": "f16e1256163ad98fc890c525e0e0035b4aa214cad7b8290c3e9683cb877f067e",
-  "lake-trials/site/data/hard-1b-b26a87bc21049311.json": "b26a87bc21049311973b52ad14ea5eabbcbcfeb2ba4a59063fad261de221d9c4",
+  "lake-trials/site/data/runs.json": "dbb3685c21944feedeaf8129f6b7560351affa5e6cac8c8170b9ae488b83c316",
+  "lake-trials/site/data/hard-1b-be9509ac23e0083f.json": "be9509ac23e0083f064819b479d39b4572788820c065126aaf27f1f263c7f945",
   "trials/records/hard-1b-clickhouse.json": "572af7cc18291e99fe749deeb775616b5013dab93165ec5c71d43bda610aceae",
   "trials/records/hard-1b-clickhouse.environment.txt": "ffd208623fe92b15c0829288d762d60b73f6b4adfe075dfb89f1c6fe3f15384b",
   "trials/records/hard-1b-duckdb.json": "98f05f805bebd5de8e9b122706f86de221d787ab30104436f00a7305cc5e2b76",
@@ -12331,7 +12331,7 @@
   "trials/records/shaped-1b-loki.json": "c19b16021274e92e03fb6881c1cea2cc6a23df7eb9d56a25a293d8dc693f0561",
   "trials/records/shaped-1b-opensearch.json": "b96ef140300407c5745803c379f5d4b22b296073d54b13de66e7b67dda29cb07",
   "trials/records/shaped-1b-quickwit.json": "fb0c321b1620cdb4ba73ece32d17659da5ef7fe36fbda84358ded331c5d6f230",
-  "lake-trials/site/data/hard-10b-166be38d830e9f18.json": "166be38d830e9f18ba633dbb47e8db1bc2977090863dec296ac4525235ecc947",
+  "lake-trials/site/data/hard-10b-15966f2f869ac5ed.json": "15966f2f869ac5edc101740e587eeed944e88c3c8ddbc6060473dd05e33a6459",
   "trials/records/hard-10b-clickhouse.json": "ce8c4fbbb8c96f70f1963568481fa1684ac702324cab221e67c47fd8422367e4",
   "trials/records/hard-10b-clickhouse.environment.txt": "a0b42297d5d8f4a4dfed6d0eb8d9b4efea52eb6ac360d22bf79035352c0f572d",
   "trials/records/hard-10b-duckdb.json": "f9fedd172943b18640bd9125dac30434ea3dd21bdd7ec04da60c7e97023a150b",

@@ -385,7 +385,9 @@
                 That one machine did all the work and wrote its tables to S3
                 in the same region. A load generator on it sent the rows as OTLP
                 over sixteen connections, and the server synced each request
-                to its write-ahead log before replying.
+                to its write-ahead log before replying. The requests had been
+                made from the test's Parquet files before the load began, and
+                making them is in none of the load times shown.
               </p>
               <p>
                 The server ran on the release's own defaults, and so did the
@@ -757,7 +759,11 @@
                 the machine's disk, OpenSearch's loader reads them there and
                 sends the rows through the bulk API, and Siglake 1.0 takes
                 the rows as OTLP over HTTP. Loki is sent the same OTLP
-                requests through its own OTLP endpoint. A run's load time
+                requests through its own OTLP endpoint. Those requests were
+                made from the corpus's files before the loads, and making them
+                is in neither engine's time. OpenSearch's loader and
+                Quickwit's make their documents as they send them, inside
+                theirs. A run's load time
                 ends when every row can be asked for from S3: for ClickHouse
                 at the end of its inserts, after which it merges, for DuckDB
                 when its one sorted Parquet file is complete on S3, for
@@ -814,8 +820,13 @@
                 released. Each was loaded the way the publisher's adapter for
                 it loads it: a client sent the documents to Datadog BYOC and
                 to OpenSearch, and ClickHouse and DuckDB read the Parquet
-                file themselves. Siglake was sent the rows over HTTP. A dash
-                marks an unavailable value.
+                file themselves. Siglake was sent the rows over HTTP, as OTLP
+                requests that had been made from the Parquet file before the
+                load. Making them is not in its time, where the two clients
+                made their documents as they sent them, inside theirs. The
+                notes on ingestion give a later load of Siglake's whose client
+                made the requests as it sent them. A dash marks an
+                unavailable value.
               </p>
               <p>
                 The published load files record 180 seconds of settle check

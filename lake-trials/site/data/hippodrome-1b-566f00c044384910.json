@@ -69,8 +69,8 @@
     },
     "notes": {
       "load": {
-        "line": "this load ended sooner than that of its record of 20 December, which is not a gain of its defaults",
-        "text": "This time is shorter than the 213.1 seconds (4,693,391 rows a second) of the record this one replaced, of 20 December 2026, and that is not a gain of the defaults. In that load no merge was under way when the last row was committed, at 180.6 seconds. The last 9.1 million rows then waited 30 seconds, until the server took the table to be quiet, before they were merged. In this one the merge of the last rows began as they were committed. Counted until every row was in the table, this load is the slower one: 185.1 seconds and 5,403,537 rows a second, where the earlier had 180.6 and 5,536,976."
+        "line": "making this load's OTLP requests is not in its time (a later load, of release 1.0.2, that made them as it sent took 329.5 seconds), and it ended sooner than that of its record of 20 December, which is not a gain of its defaults",
+        "text": "The OTLP requests of this load were made from the Parquet file before it began, and making them is not in its time. The other engines' times include their reading of that file: the clients of Datadog BYOC, OpenSearch and Quickwit make their documents from it as they send them, and ClickHouse and DuckDB read it themselves. A later load of Siglake's includes it too. On 26 December 2026 release 1.0.2, on its defaults and the same type of machine, was sent the same rows through an adapter for SearchBench that Limnion has prepared: the release's own client, on the server's machine, read the Parquet file and made the requests as it sent them, not compressed. Every row was in the table at 298.3 seconds (3,351,823 rows a second), and the last merge ended at 329.5 (3,034,776 rows a second, 1,244 MiB/s), some 30 seconds of which the server waited for the table to go quiet before that merge. Its server used 3,223 seconds of CPU. What makes the difference between the two loads was not measured: they differ in the making of the requests, in their compression and in the release. The time shown is that of the record's own load, of 24 December. This time is shorter than the 213.1 seconds (4,693,391 rows a second) of the record this one replaced, of 20 December 2026, and that is not a gain of the defaults. In that load no merge was under way when the last row was committed, at 180.6 seconds. The last 9.1 million rows then waited 30 seconds, until the server took the table to be quiet, before they were merged. In this one the merge of the last rows began as they were committed. Counted until every row was in the table, this load is the slower one: 185.1 seconds and 5,403,537 rows a second, where the earlier had 180.6 and 5,536,976."
       }
     }
   },
@@ -1805,7 +1805,7 @@
     },
     "records_sha256": {
       "hippodrome-1b-quickwit.json": "ba30b60fa116b418ca1251f9625a1386c2ff4a1dfe53de8efdc66bdef20bbc87",
-      "siglake-notes.json": "4ac86b62edc593ef7d1b71c1adb5f7fc96295b300230794115c8f9f82474b6be"
+      "siglake-notes.json": "c0d9516da465b4c12c2285efc98829c72bb8a20df883e62921e56d738a28628c"
     }
   }
 }

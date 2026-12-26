@@ -1,0 +1,28 @@
+{
+  "engine": "Siglake",
+  "dataset": "otel_logs_1b",
+  "build": "1.0.2-s3",
+  "engine_version": "1.0.2",
+  "load_time": 347.726,
+  "data_size": 33950646100,
+  "storage_units": {
+    "count": 112,
+    "unit": "files"
+  },
+  "os": "Amazon Linux 2023.12.20261219",
+  "date": "2026-12-26",
+  "loaded_by": "/data/runs/1.0.2-s3/no-queries",
+  "phases": {
+    "ingest": 298.3,
+    "merge_after": 31.2,
+    "check": 15.1,
+    "merge_busy": 210.0,
+    "merge_work": 210.0,
+    "samples": 69,
+    "failed_samples": 0,
+    "sample_secs": 5
+  },
+  "load_cpu": 4559.375,
+  "load_cpu_containers": 3223.487,
+  "load_cpu_procs": 1335.888
+}

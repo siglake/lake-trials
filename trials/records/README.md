@@ -32,7 +32,9 @@ Siglake has no record here: its figures on both pages come from Limnion's own
 run records, which are not in this repository
 ([`lake-trials/README.md`](../../lake-trials/README.md#import-the-three-tests)).
 The requests they are computed from are here, one line a request, under the
-names a record's companions have ([below](#siglakes-request-lines)).
+names a record's companions have ([below](#siglakes-request-lines)). So are two
+files of one load of Siglake's that is no record of either page
+([below](#how-siglakes-loads-were-sent)).
 
 `attempt-<size>-<engine>-<what>.json`, with its companions, is the record of
 an earlier attempt whose load did not complete. The mark of the record that
@@ -1020,6 +1022,57 @@ rows. The two cold means at ten billion rows are slower than they were.
 figures that the pages' words name and their data does not hold. The earlier
 records' request lines and settings are in this repository's history, under the
 names above.
+
+### How Siglake's loads were sent
+
+The records' loads were sent OTLP requests that had been made beforehand. Each
+test's Parquet files were turned into requests once and kept in a file with
+zstd bodies, and `siglake loadgen --payloads` sent that file (the `SENDER` line
+of each `.environment.txt`). Making the requests is in the load time of none of
+these records, nor of Loki's on the hard corpus, which was sent the same files.
+The clients of the adapters for Datadog BYOC, OpenSearch and Quickwit read the
+Parquet and make their documents as they send them, and ClickHouse and DuckDB
+read the Parquet themselves, all inside their load times.
+
+On 26 December 2026 the billion rows of Hippodrome were also loaded with the
+step in the time, through an adapter for SearchBench that Limnion has prepared:
+`siglake loadgen --parquet` of release 1.0.2 read the Parquet file and made the
+requests as it sent them. The machine was of the same type (one m8gd.4xlarge in
+us-west-2, the table on S3 in the same region), the client ran on it beside the
+server, over sixteen connections as before, and the server had its defaults.
+
+| | The record, 24 December | The load of 26 December |
+| --- | ---: | ---: |
+| Release | 1.0.1 | 1.0.2 |
+| Requests | made beforehand, zstd | made while sending, not compressed |
+| Every row committed, s | 185.1 | 298.3 |
+| Rows/s to there | 5,403,537 | 3,351,823 |
+| Last merge ended, s | 188.7 | 329.5 |
+| Rows/s to there | 5,300,222 | 3,034,776 |
+| Wait for the table to go quiet before the last merge, s | none | about 30 |
+| Server's CPU, s | 2,821 | 3,223 |
+| Stored, bytes a row | 33.7 | 34.0 |
+
+The second column is read from two files here, as the run wrote them:
+
+- `hippodrome-1b-siglake.adapter-run.load-client.json`: the line the client
+  wrote (`committed_seconds`, `settled_seconds`, their `_rows_per_s`,
+  `server_cpu_s_settled`, `encoding`).
+- `hippodrome-1b-siglake.adapter-run.load-record.json`: SearchBench's own load
+  record (`data_size`). Its `load_time`, 347.7 s, is the harness's: it goes on
+  past the last merge, through 15.1 s of watching that no other began
+  (`phases.check`), the start of a reader and the count. `loaded_by` is a path
+  on the test's machine.
+
+What makes the difference between the two loads was not measured: they differ in
+the making of the requests, in their compression and in the release. A server
+begins the last merges of a table 30 seconds after its last row
+(`--merge-quiet-secs`), which is the wait in the second column; `phases`
+gives 31.2 s from the last commit to the end of the merge.
+
+The load of 26 December is a note on the record and no record of its own. No
+importer reads its files, and a test holds the note's figures
+(`siglake-notes.json`) to them.
 
 ## Not run, or not over
 
