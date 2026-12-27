@@ -8,10 +8,14 @@ import {
   flag,
   flagText,
   questionDetail,
+  renderBeside,
   renderBoard,
   renderMarks,
   renderCost,
+  renderGlance,
   renderIngest,
+  renderLoads,
+  renderMarked,
   renderMethod,
   renderOwnFacts,
   renderQueries,
@@ -72,7 +76,9 @@ function status(message, retry) {
 function route() {
   const hash = location.hash.slice(1);
   if (/^query-[A-Z]\d{2}$/.test(hash)) return "queries";
-  return ["queries", "method"].includes(hash) ? hash : "overview";
+  // The methodology's parts have addresses of their own: #method-ingestion is one.
+  const view = hash.startsWith("method-") ? "method" : hash;
+  return ["queries", "method"].includes(view) ? view : "overview";
 }
 function showView() {
   const view = route();
@@ -95,6 +101,12 @@ function showView() {
     }
     renderExplorer();
   }
+}
+/** Where a reader lands: at the part of the methodology the address names, and else at the top. */
+function showPlace() {
+  const part = location.hash.startsWith("#method-") && trial ? byId(location.hash.slice(1)) : null;
+  if (part) part.scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 function writeUrl() {
   const url = new URL(location.href);
@@ -568,8 +580,11 @@ function render() {
   costSeries = renderCost(view());
   renderOwnFacts(view());
   byId("method-lede").textContent = "How the " + testName(meta) + " test was run. Every figure on this page is read from a published file.";
-  renderMethod(view(), byId("method-list"));
+  for (const id of ["method-list", "method-glance"]) renderGlance(view(), byId(id));
   renderMethod(view(), byId("method-list-full"));
+  renderLoads(view());
+  renderMarked(view());
+  renderBeside(view());
   byId("ledger-summary").textContent = "All measures of the " + testName(meta) + " test";
   renderLedger();
   const unasked = ", not yet run on these " + trial.units;
@@ -633,6 +648,7 @@ async function start() {
     if (!Array.isArray(tests) || !tests.length) throw Error("Missing tests");
     renderTests();
     await loadTest(tests.find((entry) => entry.id === params.get("test"))?.id ?? tests[0].id);
+    if (location.hash.startsWith("#method-")) showPlace();
   } catch {
     cache.delete("data/runs.json");
     status("Could not load the test index.", start);
@@ -804,7 +820,7 @@ window.addEventListener("keydown", (event) => {
 });
 window.addEventListener("hashchange", () => {
   showView();
-  window.scrollTo(0, 0);
+  showPlace();
   drawCost();
 });
 

@@ -135,7 +135,7 @@
                 </div>
               </div>
               <p class="section-lede" id="group-lede"></p>
-              <div class="section-note" id="group-note"></div>
+              <ul class="callouts" id="group-note"></ul>
               <div class="table-block">
                 <div class="table-scroll"><table class="data-table group-table">
                   <thead id="group-head"></thead>
@@ -159,7 +159,7 @@
             <section class="section" aria-labelledby="ingestion-heading">
               <h3 id="ingestion-heading" class="section-title">Ingestion</h3>
               <p class="section-lede" id="ingest-lede"></p>
-              <div class="section-note" id="ingest-note"></div>
+              <ul class="callouts" id="ingest-note"></ul>
               <div class="table-block"><div class="table-scroll"><table class="data-table"><thead id="ingest-head"></thead><tbody id="ingest-results"></tbody></table></div><div id="ingest-marks" class="mark-lines" hidden></div></div>
             </section>
             <section class="section" aria-labelledby="storage-heading">
@@ -187,12 +187,9 @@
           </section>
 
           <section class="part" aria-labelledby="method-heading">
-            <div class="part-head">
-              <h2 id="method-heading" class="part-title">Methodology</h2>
-              <a href="#method" class="quiet-link">Read the full method →</a>
-            </div>
-            <p class="section-lede" id="method-lede"></p>
+            <h2 id="method-heading" class="part-title">Methodology</h2>
             <dl id="method-list" class="method"></dl>
+            <p class="read-full"><a href="#method" class="quiet-link">Read the full method →</a></p>
             <details class="ledger" id="all-measures">
               <summary id="ledger-summary">All measures</summary>
               <label>Metric group <select id="ledger-group"><option value="all">All measures</option><option value="ingest">Ingestion</option><option value="storage">Storage</option><option value="query">Queries</option><option value="cost">Modeled cost</option></select></label>
@@ -271,7 +268,27 @@
           <p class="run-note" id="method-note"></p>
           <div class="method-layout">
             <article class="prose">
-              <h2>Who measured this</h2>
+              <section class="glance" aria-labelledby="glance-title">
+                <h2 id="glance-title">At a glance</h2>
+                <p id="method-lede"></p>
+                <dl id="method-glance" class="method"></dl>
+              </section>
+              <nav class="contents" aria-label="Parts of the methodology">
+                <ul>
+                  <li><a href="#method-who">Who measured this</a></li>
+                  <li><a href="#method-test">This test</a></li>
+                  <li><a href="#method-ingestion">How each load was timed</a></li>
+                  <li id="marks-link"><a href="#method-marks">Records with a mark</a></li>
+                  <li><a href="#method-tests">Three tests</a></li>
+                  <li><a href="#method-timings">Cold, warm and fully cached</a></li>
+                  <li><a href="#method-siglake">The Siglake 1.0 runs</a></li>
+                  <li><a href="#method-hard">The hard corpus</a></li>
+                  <li><a href="#method-failed">Failed and not asked</a></li>
+                  <li><a href="#method-hippodrome">The Hippodrome field</a></li>
+                </ul>
+              </nav>
+
+              <h2 id="method-who">Who measured this</h2>
               <p id="who-measured">
                 Limnion makes Siglake, one of the engines measured here, and
                 wrote the hard corpus. Siglake was developed against that
@@ -279,60 +296,155 @@
                 its release 1.0.1 was changed after what 1.0.0 did on the
                 trace and metric tests of
                 <a href="https://benchmarks.siglake.dev">the benchmarks site</a>;
-                its changelog says how.
+                its changelog says how. No other engine was developed against
+                the hard corpus.
+              </p>
+              <p>
                 Before 1.0.1 was first measured on these tests, on 20
                 December 2026, earlier builds of the 1.0 code had loaded
                 Hippodrome's billion rows at least 166 times, the hard corpus's
                 billion at least 195 times and its ten billion at least 15
                 times. Siglake 1.0 is a rewrite, and any loads by the code
-                before it are not counted. No other engine was developed
-                against the hard corpus. On the hard corpus the other engines
-                were set up and run by Limnion, with the settings that their
-                records name. Loki's configuration was written for this
-                corpus, for its late records and for questions over ninety
-                days; the others were not tuned for it, and what was changed
-                for Quickwit, ClickHouse, OpenSearch and DuckDB is said at
-                their marks.
+                before it are not counted.
+              </p>
+              <p>
+                On the hard corpus the other engines were set up and run by
+                Limnion, with the settings that their records name. Loki's
+                configuration was written for this corpus, for its late
+                records and for questions over ninety days; the others were
+                not tuned for it, and what was changed for Quickwit,
+                ClickHouse, OpenSearch and DuckDB is said at their marks. On
+                Hippodrome Quickwit was set up and run by Limnion too, and
+                the figures of the others are those their publisher released.
+              </p>
+              <p>
                 We have not asked their makers to review these runs. A
                 correction to an engine's setup is welcome as an
                 <a href="https://github.com/siglake/lake-trials/issues">issue in the repository</a>.
-                On Hippodrome Quickwit was set up and run by Limnion too, and
-                the figures of the others are those their publisher released.
               </p>
-              <h2>This test</h2>
+
+              <h2 id="method-test">This test</h2>
               <dl id="method-list-full" class="method"></dl>
 
-              <h2>Three tests</h2>
+              <h2 id="method-ingestion">Ingestion: how each load was timed</h2>
+              <div id="method-loads" class="blocks"></div>
+              <h3>Where the times end, on all three tests</h3>
               <p>
-                Lake Trials runs three tests. <strong>Hippodrome</strong> is the
-                public workload: one Parquet file of one billion OpenTelemetry
-                log rows in 1,624 row groups and 57 shared queries (28 counts,
-                13 group-bys and 16 time-window fetches, eight of which ask for
-                the latest 100 matches). Its queries and its harness are
-                <a href="https://github.com/serenedb/searchbench">SearchBench</a>,
-                made by SereneDB (Copyright 2026 SereneDB GmbH, Apache-2.0),
-                of which Datadog published its runs in
-                <a href="https://github.com/quickwit-oss/searchbench">a fork</a>.
-                Its corpus is that of ClickHouse's
-                <a href="https://github.com/ClickHouse/TextBench">TextBench</a>.
-                The <strong>hard corpus</strong> is
-                ninety days of logs from many tenants, with one tenant far
-                larger than the rest, rows that arrive late, long rows and
-                planted marker words. It is asked a fixed set of operations at
-                one billion rows and again at ten billion. The test selector
-                at the top of every page switches between them, and the
-                address keeps the choice.
+                Each load's time ends at a moment of its own, which its block
+                above names. On the hard corpus the other engines' times end
+                when every row can be asked for from S3, each at the moment its
+                block names.
               </p>
               <p>
-                The hard corpus is asked two sets of questions. The first is
-                the sixteen operations of a 90-day workload. The second is 41
-                queries in the shape of Hippodrome's: 23 counts, 8 group-bys
-                and 10 time-window fetches over the corpus's own words, fields
-                and times. Under the test selector a second selector switches
-                between the two sets, and the address keeps that choice too.
-                Each set has its own cold and warm figures, its own table of
-                questions and its own comparison of engines. No figure joins
-                the two.
+                Siglake's ingestion rate is the rows divided by the time from
+                the first request to that end. On Hippodrome that end is the
+                table at rest, after its last merge of any kind, 188.7 seconds
+                after the first request. The 15 seconds for which the run then
+                watched, to see that nothing more was merged, are not in the
+                time. On the hard corpus the time shown ends earlier, when
+                every row was committed and no merge of rows just written was
+                under way: 362.8 seconds at a billion rows, with the table at
+                rest at 394.2, and 3,547.2 at ten billion, with the table at
+                rest at 4,394.7. Merges of older files were still going on at
+                both sizes. The questions were asked of the table at rest.
+              </p>
+              <p>
+                Siglake's table is at rest after its last merge of any kind.
+                The server's own wait before it merges what a quiet table has
+                left is in that time, and what the sender and the run's
+                script then waited is not, since nothing was merged in it.
+              </p>
+              <p>
+                On the hard corpus Quickwit's and ClickHouse's times also end
+                with merges still going on, and Loki's with its index still
+                being written.
+              </p>
+              <ul>
+                <li>
+                  Quickwit's ends when every row could be searched, and its
+                  merges ended 73 seconds later at ten billion and 94 at a
+                  billion;
+                </li>
+                <li>
+                  ClickHouse's when the last of its inserts ended, and its
+                  merges ended 3,049 seconds later and 467;
+                </li>
+                <li>
+                  Loki's when its ingester held no chunk, and its index last
+                  changed 373 seconds later and 431.
+                </li>
+              </ul>
+              <p>
+                On a hard test the blocks above give the time at which each had
+                settled, the quiet wait that showed it included. OpenSearch's
+                and DuckDB's times end with nothing left to do, which is the
+                moment of Siglake's table at rest.
+              </p>
+              <p>
+                The OTLP requests that Siglake and Loki were sent were made
+                from the corpus's files before the loads, and making them is
+                in neither engine's time. OpenSearch's loader and Quickwit's
+                make their documents as they send them, inside theirs.
+              </p>
+
+              <div id="method-marks">
+                <h2>Records with a mark</h2>
+                <p>
+                  An engine has one record at a size. Where that record was
+                  made with something other than the test's published rule, the
+                  engine's defaults, its adapter's settings or its earlier
+                  ones, or its own count is not the rows it was sent, the
+                  engine's name carries an asterisk wherever a figure of the
+                  record stands. This part has what the record says of it:
+                  what differed, why, which of its figures are ranked, and the
+                  file of an earlier attempt where there was one. Siglake's
+                  own records, which are of its defaults, carry none.
+                </p>
+                <div id="method-marked" class="blocks"></div>
+              </div>
+
+              <h2 id="method-tests">Three tests</h2>
+              <p>
+                Lake Trials runs three tests. The test selector at the top of
+                every page switches between them, and the address keeps the
+                choice.
+              </p>
+              <ul>
+                <li>
+                  <strong>Hippodrome</strong> is the public workload: one
+                  Parquet file of one billion OpenTelemetry log rows in 1,624
+                  row groups and 57 shared queries (28 counts, 13 group-bys and
+                  16 time-window fetches, eight of which ask for the latest 100
+                  matches). Its queries and its harness are
+                  <a href="https://github.com/serenedb/searchbench">SearchBench</a>,
+                  made by SereneDB (Copyright 2026 SereneDB GmbH, Apache-2.0),
+                  of which Datadog published its runs in
+                  <a href="https://github.com/quickwit-oss/searchbench">a fork</a>.
+                  Its corpus is that of ClickHouse's
+                  <a href="https://github.com/ClickHouse/TextBench">TextBench</a>.
+                </li>
+                <li>
+                  The <strong>hard corpus</strong> is ninety days of logs from
+                  many tenants, with one tenant far larger than the rest, rows
+                  that arrive late, long rows and planted marker words. It is
+                  asked a fixed set of operations at one billion rows and again
+                  at ten billion.
+                </li>
+              </ul>
+              <p>The hard corpus is asked two sets of questions.</p>
+              <ul>
+                <li>The first is the sixteen operations of a 90-day workload.</li>
+                <li>
+                  The second is 41 queries in the shape of Hippodrome's: 23
+                  counts, 8 group-bys and 10 time-window fetches over the
+                  corpus's own words, fields and times.
+                </li>
+              </ul>
+              <p>
+                Under the test selector a second selector switches between the
+                two sets, and the address keeps that choice too. Each set has
+                its own cold and warm figures, its own table of questions and
+                its own comparison of engines. No figure joins the two.
               </p>
               <p>
                 An engine appears in a test only where a file holds its
@@ -344,88 +456,82 @@
                 another test. The monthly cost is a model built on the
                 measurements.
               </p>
-              <p>
-                An engine has one record at a size. Where that record was
-                made with something other than the test's published rule, the
-                engine's defaults, its adapter's settings or its earlier
-                ones, the engine's name carries an
-                asterisk wherever a figure of the record stands, a line under
-                the table says what differed, and the method list of the test
-                has a part, Records with a mark, with what the record says of
-                it: what differed, why, which of its figures are ranked, and
-                the file of an earlier attempt where there was one. Siglake's
-                own records, which are of its defaults, carry none.
-              </p>
 
-              <h2>Cold, warm and fully cached</h2>
-              <p>
-                <strong>Cold</strong> is the first request to a process just
-                started, after the machine's page cache is dropped.
-                <strong>Warm</strong> is the same request repeated with data
-                caches off: nothing of a file's rows or index terms is kept
-                between requests, while file metadata is. That is the rule the
-                published Datadog BYOC figures were measured under, so warm
-                is the comparable repeat figure. The publisher calls it hot.
-                <strong>Fully cached</strong> is the request repeated with
-                every cache a reader keeps by default. Only Siglake 1.0 was
-                measured fully cached, so that figure is shown on its own and
-                never ranked beside another engine's warm figure.
-              </p>
+              <h2 id="method-timings">Cold, warm and fully cached</h2>
+              <ul>
+                <li>
+                  <strong>Cold</strong> is the first request to a process just
+                  started, after the machine's page cache is dropped.
+                </li>
+                <li>
+                  <strong>Warm</strong> is the same request repeated with data
+                  caches off: file metadata is kept between requests and a
+                  file's rows are not. That is the rule the published Datadog
+                  BYOC figures were measured under, so warm is the comparable
+                  repeat figure. The publisher calls it hot.
+                </li>
+                <li>
+                  <strong>Fully cached</strong> is the request repeated with
+                  every cache a reader keeps by default. Only Siglake 1.0 was
+                  measured fully cached, so that figure is shown on its own and
+                  never ranked beside another engine's warm figure.
+                </li>
+              </ul>
               <p>
                 The rules are close and not identical. Between warm requests
                 Siglake 1.0 keeps each file's index directory and Parquet
                 footer, with a list of the file's commonest terms among them.
-                Datadog BYOC keeps its splits' footers. A headline
-                latency is the geometric mean over a test's queries.
+                On Hippodrome, by the publisher's account, Datadog BYOC keeps
+                split footers, ClickHouse its marks, primary index and
+                text-index headers, and DuckDB Parquet footers. Two engines
+                keep data too. OpenSearch's warm requests read its file cache
+                on local disk and not S3, on every test. On the hard corpus
+                Loki had its default cache of chunks, 100 MB in memory, and its
+                index files on local disk. A headline latency is the geometric
+                mean over a test's queries.
               </p>
 
-              <h2>The Siglake 1.0 runs</h2>
+              <h2 id="method-siglake">The Siglake 1.0 runs</h2>
+              <h3>The release and the machine</h3>
               <p>
                 Siglake 1.0 is a rewrite. Its figures here are of release
                 1.0.1, run with the programs its release page holds, and each
                 test names the day it was measured and the machine it ran on.
                 That one machine did all the work and wrote its tables to S3
-                in the same region. A load generator on it sent the rows as OTLP
-                over sixteen connections, and the server synced each request
-                to its write-ahead log before replying. The requests had been
-                made from the test's Parquet files before the load began, and
-                making them is in none of the load times shown.
+                in the same region.
+              </p>
+              <p>
+                A load generator on it sent the rows as OTLP over sixteen
+                connections, and the server synced each request to its
+                write-ahead log before replying. The requests had been made
+                from the test's Parquet files before the load began, and
+                making them is in none of the load times shown. Every table
+                was counted.
               </p>
               <p>
                 The server ran on the release's own defaults, and so did the
                 reader of the fully cached figure. The reader of the cold and
                 warm figures had its data caches off
                 (<code>--keep-no-data</code>), which is the rule of those
-                figures. Before the records shown now, this page showed those
-                of 20 December 2026, of the same release, made with one
-                setting of the server off its default: <code>--index</code>
-                was given the default list without the values of the
-                resource's and the
-                scope's attributes (<code>resource-attributes</code>), for
-                which no question of these tests asks. On its defaults
-                Siglake stores more, 33.7, 61.4 and 60.2 bytes a row on the
-                three tests, where it stored 29.8, 54.1 and 53.0. On the hard
-                corpus it loads slower too: the time shown is 362.8 seconds
-                at a billion rows and 3,547.2 at ten billion, where it was
-                351.4 and 3,364.6. At a billion rows both times hold one
-                merge that was under way when the last row was committed,
-                14.7 seconds of it in the earlier and 3.9 in this one.
-                Counted until every row was in the table,
-                the two are 336.7 and 358.9 seconds.
-                <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#the-records-these-replaced">The records' README</a>
-                sets the two records of each test side by side.
+                figures.
               </p>
+              <h3>How the questions were asked</h3>
               <p>
                 The queries were then asked of the table the server left: on
                 Hippodrome each one three times, in six rounds, and on the
                 hard corpus six times, in three rounds, of a reader just
                 started with the page cache dropped, for the cold and warm
                 figures, and as often of a second one on its defaults for the
-                fully cached figure. On Hippodrome the order was the same in
-                every round. On the hard corpus each round began five
-                questions further on in the list than the one before it; at a
-                billion rows the list was of both sets together, the 41
-                first, so the sixteen were asked in one order in every round.
+                fully cached figure.
+              </p>
+              <p>
+                On Hippodrome the order was the same in every round. On the
+                hard corpus each round began five questions further on in the
+                list than the one before it; at a billion rows the list was of
+                both sets together, the 41 first, so the sixteen were asked in
+                one order in every round.
+              </p>
+              <p>
                 A figure is taken over all the rounds by the rule of the test
                 it stands in: on Hippodrome the publisher's, which is the
                 median of the cold requests and the lower of the medians of
@@ -433,48 +539,10 @@
                 cold requests and the median of every warm one.
               </p>
               <p>
-                Every request behind those query figures is a line of a file in
-                the repository, <code>hippodrome-1b-siglake.samples.jsonl.gz</code>
-                and, for the hard corpus, <code>hard-1b-</code>,
-                <code>shaped-1b-</code>, <code>hard-10b-</code> and
-                <code>shaped-10b-siglake.samples.jsonl.gz</code>, beside the
-                other engines' samples. Those of the second load of the ten
-                billion rows, which the notes on the queries tell of, are in
-                <code>hard-10b-siglake.second-load.samples.jsonl.gz</code>
-                and
-                <code>shaped-10b-siglake.second-load.samples.jsonl.gz</code>.
-                <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#siglakes-request-lines">The records' README</a>
-                says what a line holds and names the program that computes
-                each figure from them.
-              </p>
-              <p>
-                The ingestion rate is the rows divided by the time from the
-                first request to the end that the test's notes name. On
-                Hippodrome that end is the table at rest, after its last
-                merge of any kind, 188.7 seconds after the first request. The
-                15 seconds for which the run then watched, to see that
-                nothing more was merged, are not in the time. The merge of
-                its last rows began as they were committed. In the record of
-                20 December, which ended at 213.1 seconds, the last 9.1
-                million rows first waited 30 seconds for the table to go
-                quiet, and that wait and their merge are in its time. So the
-                shorter time is not a gain of the defaults: counted until
-                every row was in the table this load is the slower one, 185.1
-                seconds and 5,403,537 rows a second where the earlier had
-                180.6 and 5,536,976. On the hard corpus
-                the time shown ends earlier, when every row was committed and
-                no merge of rows just written was under way: 362.8 seconds at
-                a billion rows, with the table at rest at 394.2, and 3,547.2
-                at ten billion, with the table at rest at 4,394.7. Merges of
-                older files were still going on at both sizes. The questions
-                were asked of the table at rest. MiB/s restates a rate in
-                mebibytes of the same rows as uncompressed OTLP protobuf.
-                Every engine in a test loaded the same rows, so the
-                two units give the same ratios. Every table was counted. The
-                first answer of each round, which is the cold request's, was
-                compared with DuckDB's over the same rows or with the
-                workload's own expected result, and the round's later requests
-                were checked for errors only.
+                Siglake 1.0's own requests had 120 seconds, on the hard corpus
+                and on Hippodrome, where those of the other engines had 60.
+                The longest of them took 7.8 seconds, so no answer turned on
+                it.
               </p>
               <p>
                 Its reader counts the requests and megabytes each question
@@ -486,304 +554,335 @@
                 every other engine's from its mean cold latency and its mean
                 cold requests. Query CPU was not measured.
               </p>
+              <h3>The request files</h3>
+              <p>
+                Every request behind those query figures is a line of a file in
+                the repository, beside the other engines' samples:
+              </p>
+              <ul>
+                <li>
+                  Hippodrome:
+                  <code>hippodrome-1b-siglake.samples.jsonl.gz</code>
+                </li>
+                <li>
+                  the hard corpus: <code>hard-1b-</code>,
+                  <code>shaped-1b-</code>, <code>hard-10b-</code> and
+                  <code>shaped-10b-siglake.samples.jsonl.gz</code>
+                </li>
+              </ul>
+              <p>
+                Those of the second load of the ten billion rows, of which the
+                next part tells, are in
+                <code>hard-10b-siglake.second-load.samples.jsonl.gz</code>
+                and
+                <code>shaped-10b-siglake.second-load.samples.jsonl.gz</code>.
+                <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#siglakes-request-lines">The records' README</a>
+                says what a line holds and names the program that computes
+                each figure from them.
+              </p>
+              <h3 id="method-beside">Beside the records these replaced</h3>
+              <div id="method-notes"></div>
+              <details>
+                <summary>What was set otherwise, the bytes stored and the load times</summary>
+                <p>
+                  Before the records shown now, this page showed those of 20
+                  December 2026, of the same release, made with one setting of
+                  the server off its default: <code>--index</code> was given
+                  the default list without the values of the resource's and the
+                  scope's attributes (<code>resource-attributes</code>), for
+                  which no question of these tests asks. On its defaults
+                  Siglake stores more, 33.7, 61.4 and 60.2 bytes a row on the
+                  three tests, where it stored 29.8, 54.1 and 53.0.
+                </p>
+                <p>
+                  On the hard corpus it loads slower too: the time shown is
+                  362.8 seconds at a billion rows and 3,547.2 at ten billion,
+                  where it was 351.4 and 3,364.6. At a billion rows both times
+                  hold one merge that was under way when the last row was
+                  committed, 14.7 seconds of it in the earlier and 3.9 in this
+                  one. Counted until every row was in the table, the two are
+                  336.7 and 358.9 seconds.
+                </p>
+                <p>
+                  <a href="https://github.com/siglake/lake-trials/blob/main/trials/records/README.md#the-records-these-replaced">The records' README</a>
+                  sets the two records of each test side by side.
+                </p>
+              </details>
+              <details>
+                <summary>The means at a billion rows of the hard corpus</summary>
+                <p>
+                  Siglake's warm mean of the sixteen operations at a billion
+                  rows is not to be read as a gain of the defaults. It is 24.4
+                  ms, where it was 38.7 in the record of 20 December, and most
+                  of that is two operations, <code>scattered_word</code> and
+                  <code>clustered_word</code>: 22.8 and 26.6 ms then, 1.0 ms
+                  each here.
+                </p>
+                <p>
+                  The end of that load had left a file of 76,173 late rows,
+                  whose index does not list the word of either in its
+                  directory. Under the warm rule, which keeps no dictionary
+                  block, each asking read one block of that file from the
+                  store. The smallest file this load left holds 1,399,223 rows,
+                  and the two ask nothing of the store. Over the other fourteen
+                  the mean is 38.4 ms and was 41.3.
+                </p>
+                <p>
+                  <code>latest_25</code>, fully cached, goes with how a load
+                  ended too: the newest row lies in a row group of 235,303 rows
+                  here, and each asking makes one request and takes 51.9 ms; it
+                  lay in one of 500,979 rows then, and each asking made two and
+                  took 130.6.
+                </p>
+              </details>
+              <details>
+                <summary>The means at ten billion rows of the hard corpus</summary>
+                <p>
+                  At ten billion rows Siglake's cold means are slower than
+                  those of the record of 20 December: 218.9 ms over the sixteen
+                  operations, where it was 197.9, and 702.3 over the 41
+                  queries, where it was 673.3. Six questions read far more than
+                  they did: <code>top_services</code> (H15) and the queries
+                  G14, G24, G25, G30 and G31, between them 10.2 GB cold, where
+                  it was 6.9. The note on each set gives their figures.
+                </p>
+                <p>
+                  The second reader's first requests are as cold and are in the
+                  request lines: over the six of both readers the means are
+                  5.3% and 3.9% slower. Without H15 the sixteen's is level,
+                  185.6 ms where it was 185.7, but one of the others is slower
+                  too: <code>archived_hour</code> (H06) takes 115.6 ms where it
+                  took 87.0, and reads 9.8 MB where it read 1.1. Asked again on
+                  24 December, each table read as many megabytes for the six as
+                  before, so the difference is the table's.
+                </p>
+                <p>
+                  A second load on the defaults, made that day as a repeat,
+                  read 1 to 2% more than the first in each of the six, 10.3 GB
+                  cold between them, with cold means of 226.1 and 703.1 ms. In
+                  it the sixteen are slower without H15 too: 193.9 ms over both
+                  readers, 4.4% more than on 20 December, all of it H06, at
+                  190.5. With the earlier setting there is one table of this
+                  size. The record is the first load.
+                </p>
+              </details>
 
-              <h2>The hard corpus</h2>
+              <h2 id="method-hard">The hard corpus</h2>
               <p>
                 The other engines' hard-corpus figures are Lake Trials runs,
                 not results from their publishers: one record an engine at a
-                size, its table in S3. ClickHouse, OpenSearch and DuckDB were
-                each set up by its SearchBench
-                adapter with the settings of its published Hippodrome run, so
-                none of them is tuned for this corpus. Siglake was developed
-                against it. ClickHouse, OpenSearch and DuckDB
-                were run at one and at ten billion rows, and what was changed
-                for the larger size is said at their marks there. Quickwit
-                and Loki are
-                the open-source releases, each run from its project's public
-                image. Quickwit 0.9.3 was loaded and configured with
-                SearchBench's Quickwit adapter, whose published run is of
-                Datadog BYOC. Its record names what differs from that run's
-                settings: timestamps are kept to the microsecond, its
-                container has a memory limit of 56 GiB, documents are not
-                clustered and splits are not built in memory, neither of
-                which 0.9.3 has a setting for. The last bears on the time of
-                its load: the adapter's README, whose figures are its
-                publisher's and of another build, gives 299.7 s until a
-                hundred million rows were searchable without it and 257.6 s
-                with it.
-                Limnion measured nothing of it. Loki was not set
-                up by its adapter, as said below. The test's method list gives each run's version,
-                machine, date and rule as its own record states them.
+                size, its table in S3. The test's method list gives each run's
+                version, machine, date and rule as its own record states them.
               </p>
+              <h3>How each engine was set up</h3>
+              <ul>
+                <li>
+                  ClickHouse, OpenSearch and DuckDB were each set up by its
+                  SearchBench adapter with the settings of its published
+                  Hippodrome run, so none of them is tuned for this corpus.
+                  Siglake was developed against it. ClickHouse, OpenSearch and
+                  DuckDB were run at one and at ten billion rows, and what was
+                  changed for the larger size is said at their marks there.
+                </li>
+                <li>
+                  Quickwit and Loki are the open-source releases, each run from
+                  its project's public image. Quickwit 0.9.3 was loaded and
+                  configured with SearchBench's Quickwit adapter, whose
+                  published run is of Datadog BYOC. Its mark says what differs
+                  from that run's settings. Loki was not set up by its adapter,
+                  as said below.
+                </li>
+                <li>
+                  Datadog BYOC is in the Hippodrome test by its publisher's
+                  figures. It is not in the hard tests, because this site
+                  publishes no measurement of it that Datadog did not publish.
+                </li>
+              </ul>
+              <h3>Engines loaded or asked more than once</h3>
+              <p>Some engines were loaded or asked more than once.</p>
+              <ul>
+                <li>
+                  At a billion rows the sixteen operations were asked again of
+                  DuckDB, OpenSearch and Quickwit after the asker's clock had
+                  been narrowed, and the later figures are shown: DuckDB's and
+                  OpenSearch's are of a second table, loaded the same way,
+                  whose load is the one shown, and Quickwit's are of its first
+                  table, opened from S3 on another node of the same type.
+                  Quickwit's load is therefore of one node and its query
+                  figures, the 41 queries' too, of another.
+                </li>
+                <li>
+                  The 41 were asked of Quickwit twice and seven of them of
+                  OpenSearch twice, and the later figures are shown.
+                  ClickHouse was loaded once more, the same way, for its 41,
+                  and asked each set once.
+                </li>
+                <li>
+                  At ten billion Quickwit's sixteen were asked three times and
+                  the second asking is shown; the third, made after its 41
+                  queries, took longer for the questions that read the most.
+                </li>
+                <li>
+                  Loki's records were each asked once. At a billion rows it was
+                  loaded and asked once more, with the settings of its ten
+                  billion: the mark of its record there tells of that run, and
+                  no figure or place in the tables is taken from it.
+                </li>
+              </ul>
               <p>
-                Datadog BYOC is in the Hippodrome test by its publisher's
-                figures. It is not in the hard tests, because this site
-                publishes no measurement of it that Datadog did not publish.
+                The records keep the figures that are not shown here and say
+                why each engine was asked again. No engine was run often
+                enough for this page to say how much its figures vary.
               </p>
-              <p>
-                The rule is one for all of those runs; how Siglake's differ
-                from it is said above. For each operation the
-                engine is stopped, the machine's page cache is dropped and
-                the engine is started, then come one cold request and five
-                warm ones, in three rounds. A figure is the median of the 3
-                cold or of the 15 warm requests, timed by the asker on the
-                same machine, and every answer of every request is compared
-                with the corpus's reference answers.
-              </p>
-              <p>
-                Some engines were loaded or asked more than once. At a
-                billion rows the sixteen operations were asked again of
-                DuckDB, OpenSearch and Quickwit after the asker's clock had
-                been narrowed, and the later figures are shown: DuckDB's and
-                OpenSearch's are of a second table, loaded the same way,
-                whose load is the one shown, and Quickwit's are of its first
-                table, opened from S3 on another node of the same type.
-                Quickwit's load is therefore of one node and its query
-                figures, the 41 queries' too, of another. The 41 were asked
-                of Quickwit twice and seven of them of OpenSearch twice, and
-                the later figures are shown. ClickHouse was loaded once more,
-                the same way, for its 41, and asked each set once. At ten
-                billion Quickwit's sixteen were asked three times and the
-                second asking is shown; the third, made after its 41 queries,
-                took longer for the questions that read the most. Loki's
-                records were each asked once. At a billion rows it was loaded
-                and asked once more, with the settings of its ten billion:
-                the mark of its record there tells of that run, and no figure
-                or place in the tables is taken from it. The records keep the
-                figures that are not shown here and say why each engine was
-                asked again. No engine was run often enough for this page to
-                say how much its figures vary.
-              </p>
-              <p>
-                Siglake 1.0's own requests had 120 seconds, here and on
-                Hippodrome, where those of the other engines had 60. The
-                longest of them took 7.8 seconds, so no answer turned on it.
-              </p>
-              <p>
-                Each load's time ends at a moment of its own, which the
-                ingestion notes name. Siglake's ends when every row was
-                committed and no merge of rows just written was under way.
-                Merges of older files were still going on: at ten billion
-                rows 4 were at work on 187,441,990 rows and merges and folds
-                of 1,966,543,245 more rows were due, and at a billion 4 were
-                at work on 190,956,909 rows and merges of 45,391,375 more
-                were due. The table was at rest 848 seconds later at ten
-                billion and 31 seconds later at a billion. Quickwit's and
-                ClickHouse's times also end with
-                merges still going on, and Loki's with its index still being
-                written. Quickwit's ends when every row could be searched,
-                and its merges ended 73 seconds later at ten billion and 94
-                at a billion; ClickHouse's when the last of its inserts
-                ended, and its merges ended 3,049 seconds later and 467;
-                Loki's when its ingester held no chunk, and its index last
-                changed 373 seconds later and 431. The notes give the time at
-                which each had settled, the quiet wait that showed it
-                included. OpenSearch's and DuckDB's times end with nothing
-                left to do, which is the moment of Siglake's table at rest.
-              </p>
-              <p>
-                Siglake's table is at rest after its last merge of any kind.
-                The server's own wait before it merges what a quiet table has
-                left is in that time, and what the sender and the run's
-                script then waited is not, since nothing was merged in it. At
-                a billion rows the table was at rest after 394.2 seconds,
-                which is 2,537,032 rows a second. At ten billion the server
-                worked 848 seconds more than the time shown, on 39 merges of
-                older files, 30 folds that put 340,316,805 late rows into
-                their days, and 145 other merges: at rest after 4,394.7
-                seconds, 2,275,488 rows a second.
-              </p>
+              <h3>The 41 queries</h3>
               <p>
                 The 41 queries are asked by the same rule, of the table an
                 engine loaded for the operations. An engine is in that set
                 only where a record holds its run of it. One that has not
                 been asked the set is named as not yet run, with nothing in a
                 figure's place, and a set that nobody has been asked at a
-                size says so. The Siglake 1.0 figures for the 41 are of the
-                same table as its sixteen, by the same statistic: asked in
-                the same rounds at a billion rows, and in three of their own
-                at ten billion. A query an
-                engine could not be asked is shown as not asked, and one of
-                which a request passed the deadline or gave another answer as
-                failed: either way the engine has no rank by the mean over
-                all 41, and is shown under those that have. The reference
-                answers of this set take a word as letters
-                and digits of any script, and a query's detail says where the
-                SQL shown, which writes a word's edges in ASCII, counts
-                otherwise.
+                size says so.
               </p>
               <p>
-                Siglake's warm mean of the sixteen operations at a billion
-                rows is not to be read as a gain of the defaults. It is 24.4
-                ms, where it was 38.7 in the record of 20 December, and most
-                of that is two operations, <code>scattered_word</code> and
-                <code>clustered_word</code>: 22.8 and 26.6 ms then, 1.0 ms
-                each here. The end of that load had left a file of 76,173
-                late rows, whose index does not list the word of either in
-                its directory. Under the warm rule, which keeps no dictionary
-                block, each asking read one block of that file from the
-                store. The smallest file this load left holds 1,399,223 rows,
-                and the two ask nothing of the store. Over the other fourteen
-                the mean is 38.4 ms and was 41.3. <code>latest_25</code>,
-                fully cached, goes with how a load ended too: the newest row
-                lies in a row group of 235,303 rows here, and each asking
-                makes one request and takes 51.9 ms; it lay in one of 500,979
-                rows then, and each asking made two and took 130.6.
+                The Siglake 1.0 figures for the 41 are of the same table as
+                its sixteen, by the same statistic: asked in the same rounds
+                at a billion rows, and in three of their own at ten billion.
               </p>
               <p>
-                At ten billion rows Siglake's cold means are slower than
-                those of the record of 20 December: 218.9 ms over the sixteen
-                operations, where it was 197.9, and 702.3 over the 41
-                queries, where it was 673.3. Six questions read far more than
-                they did: <code>top_services</code> (H15) and the queries
-                G14, G24, G25, G30 and G31, between them 10.2 GB cold, where
-                it was 6.9. The notes on each set give their figures. The
-                second reader's first requests are as cold and are in the
-                request lines: over the six of both readers the means are
-                5.3% and 3.9% slower. Without H15 the sixteen's is level,
-                185.6 ms where it was 185.7, but one of the others is slower
-                too: <code>archived_hour</code> (H06) takes 115.6 ms where it
-                took 87.0, and reads 9.8 MB where it read 1.1. Asked again on
-                24 December, each table read as many megabytes for the six as
-                before, so the difference is the table's. A second load on
-                the defaults, made that day as a repeat, read 1 to 2% more
-                than the first in each of the six, 10.3 GB cold between them,
-                with cold means of 226.1 and 703.1 ms. In it the sixteen are
-                slower without H15 too: 193.9 ms over both readers, 4.4% more
-                than on 20 December, all of it H06, at 190.5. With the
-                earlier setting there is one table of this size. The record
-                is the first load.
+                The reference answers of this set take a word as letters and
+                digits of any script, and a query's detail says where the SQL
+                shown, which writes a word's edges in ASCII, counts otherwise.
               </p>
-              <p>
-                OpenSearch stands apart in two ways. What its cold request
-                fetches stays in its file cache on the machine's disk, so its
-                warm requests read that disk and ask nothing of S3: its warm
-                column is not the same measure as the others'. A restart
-                alone would leave that cache as it is; the adapter empties it
-                while the engine is down, so that the next request is a cold
-                one. And it was not asked the operation
-                <code>latest_25</code>: its adapter's loader sends timestamps
-                as epoch milliseconds and <code>SpanId</code> is a stored
-                field without doc values, both from its published setup. That
-                is not a failure and is not counted as one, but its mean and
-                its S3 traffic are then over fewer operations than the test
-                has, so it is shown under the ranked engines with no rank.
-              </p>
+              <h3>OpenSearch</h3>
+              <p>OpenSearch stands apart in two ways.</p>
+              <ul>
+                <li>
+                  What its cold request fetches stays in its file cache on the
+                  machine's disk, so its warm requests read that disk and ask
+                  nothing of S3: its warm column is not the same measure as the
+                  others'. A restart alone would leave that cache as it is; the
+                  adapter empties it while the engine is down, so that the next
+                  request is a cold one.
+                </li>
+                <li>
+                  And it was not asked the operation <code>latest_25</code>:
+                  its adapter's loader sends timestamps as epoch milliseconds
+                  and <code>SpanId</code> is a stored field without doc values,
+                  both from its published setup. That is not a failure and is
+                  not counted as one, but its mean and its S3 traffic are then
+                  over fewer operations than the test has, so it is shown under
+                  the ranked engines with no rank.
+                </li>
+              </ul>
+              <h3>Loki</h3>
               <p>
                 Loki stands apart in what it indexes. It keeps an index of a
                 stream's labels and not of the words of a line, so a question
                 about a word, a tenant or a severity reads every line of the
-                streams and the time range it names. It was run as one
-                process with one stream label, the service's name, and the
-                rest of a record as structured metadata, as its OTLP endpoint
-                stores it. Its whole configuration is this repository's and
-                not the published one, which the next part sets beside it,
-                and its record's notes say each setting that is not Loki's
-                default and why. Its
-                documentation sizes that one-process mode for about 20 GB a
-                day. By what Loki counts, the corpus is about 8 GB for each
-                of its ninety days at a billion rows, sent in one load of
-                three and a half hours, and about 78 GB at ten billion, sent
-                in one of 19.4 hours. Its chunk cache is its default. It has no bloom
-                filters, because they cannot be had in this way of running
-                it: by <a href="https://grafana.com/docs/loki/latest/operations/bloom-filters/">Loki's documentation</a>
-                "building and querying bloom filters are by design not
-                supported in single binary deployment", and SearchBench's
-                README for its Loki adapter says the same. Loki keeps on the
-                machine's disk a copy of every index file it has fetched, 2.1
-                GB at ten billion rows. The copy is emptied before a cold
-                request, which reads its index from S3; a warm one reads its
-                index from the copy and its chunks from S3 again.
-                Every question is asked in LogQL, and where LogQL has
-                no form of its own for one the nearest is used: a count over
-                the whole table is asked over the corpus's ninety days,
-                since LogQL takes a time range in every query, and the
-                tenants are counted as the groups of a sum. At a billion rows
-                the operations it answered within the rule's 60 seconds are
-                over an hour or a day; those over all ninety days, and some
-                over less, had no reply in that time. At ten billion it
-                answered none of the fifteen operations it was asked within
-                that time, and six of the forty-one queries. It was
-                not asked <code>latest_25</code>, because its OTLP endpoint
-                keeps a record's <code>SpanId</code> and a log attribute
-                named <code>span_id</code> under one name. Its means are over
-                what it answered, are shown with how many questions that is,
-                and have no rank. What it counts as read for a request is the
-                chunks it says it downloaded, without its index.
+                streams and the time range it names.
               </p>
-              <h3>Loki's configuration beside the published one</h3>
-              <p>
-                ClickHouse, OpenSearch, DuckDB and Quickwit were set up by
-                their SearchBench adapters. SearchBench also has an adapter
-                for Loki 3.7.9 and published Hippodrome runs of it (its
-                <code>loki</code> directory at commit <code>1c980fe</code>),
-                and the Loki runs here did not use it. They ran a
-                configuration written for this corpus. The adapter does not
-                take this corpus as it is: its loader refuses one that spans
-                an hour or more, and this one spans ninety days. Until 24
-                December 2026 this page said that SearchBench has no adapter
-                for Loki, which was wrong.
-              </p>
-              <div class="table-scroll">
-                <table class="data-table">
-                  <thead><tr><th scope="col">What differs</th><th scope="col">Here</th><th scope="col">In the adapter</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Loki</th><td>3.7.11</td><td>3.7.9</td></tr>
-                    <tr><th scope="row">A stored line</th><td>the record's body as it is</td><td>a JSON frame of the body and an id of the row's own</td></tr>
-                    <tr><th scope="row">Stream labels</th><td>the service's name</td><td>the service's name, the severity and one constant</td></tr>
-                    <tr><th scope="row">Sent to</th><td>Loki's OTLP endpoint</td><td>Loki's own push endpoint</td></tr>
-                    <tr><th scope="row">A word in a question</th><td>a filter for its first word, case ignored, then the exact expression, both on the line</td><td>a filter for a plain literal of it, case ignored, on the frame (<code>LOKI_LITERAL_PREFILTER=on</code>), then the exact expression on the body taken out of the frame</td></tr>
-                    <tr><th scope="row">Late records</th><td>taken up to a week behind by time sharding at a billion rows (<code>max_chunk_age</code> 336h), up to 50 days behind at ten billion (2400h, no time sharding)</td><td><code>max_chunk_age</code> 2h, and a corpus that spans an hour or more is refused</td></tr>
-                    <tr><th scope="row">chunk_idle_period</th><td>30m</td><td>30s</td></tr>
-                    <tr><th scope="row">A question is cut into pieces of</th><td>168h</td><td>15m, and 1h for a count (<code>split_queries_by_interval</code>, <code>split_instant_metric_queries_by_interval</code>)</td></tr>
-                    <tr><th scope="row">tsdb_max_query_parallelism</th><td>Loki's default</td><td>32</td></tr>
-                    <tr><th scope="row">Cache of chunks</th><td>Loki's default, 100 MB in memory</td><td>off</td></tr>
-                    <tr><th scope="row">Memory</th><td>a container of 56 GiB, GOMEMLIMIT 50 GiB</td><td>no limit set</td></tr>
-                    <tr><th scope="row">Answered by</th><td>the one process that loaded</td><td>a process with the read path only, which asks the store and not the ingester</td></tr>
-                    <tr><th scope="row">Loki's own time limit for a question</th><td>3h, with the asker's 60 s in force</td><td>600 s, which was also the asker's in the run of 19 November 2026, its latest on S3</td></tr>
-                    <tr><th scope="row">Service name and log level discovery</th><td>Loki's defaults</td><td>off</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>
-                The querier's concurrency (16), the index (TSDB, schema
-                v13, a file a day), the chunks' encoding (snappy) and
-                target size (1,572,864 bytes) and the caches of results
-                (off) are the same in both. How Loki does on this corpus
-                with the adapter's settings has not been measured, and
-                nothing here says which of the differences would move a
-                figure or which way. Loki's records are to be made again
-                with the adapter's settings carried to this corpus.
-              </p>
-              <p>
-                The loads are each engine's own and are not the same work.
-                ClickHouse and DuckDB read the corpus's Parquet files from
-                the machine's disk, OpenSearch's loader reads them there and
-                sends the rows through the bulk API, and Siglake 1.0 takes
-                the rows as OTLP over HTTP. Loki is sent the same OTLP
-                requests through its own OTLP endpoint. Those requests were
-                made from the corpus's files before the loads, and making them
-                is in neither engine's time. OpenSearch's loader and
-                Quickwit's make their documents as they send them, inside
-                theirs. A run's load time
-                ends when every row can be asked for from S3: for ClickHouse
-                at the end of its inserts, after which it merges, for DuckDB
-                when its one sorted Parquet file is complete on S3, for
-                OpenSearch when its snapshot on S3 is mounted and answers,
-                and for Loki when its ingester holds no chunk after a flush
-                at the end of the sending.
-              </p>
+              <ul>
+                <li>
+                  <strong>Setup.</strong> It was run as one process with one
+                  stream label, the service's name, and the rest of a record as
+                  structured metadata, as its OTLP endpoint stores it. Its
+                  whole configuration is this repository's and not the
+                  published one, which its mark sets beside it, and its
+                  record's notes say each setting that is not Loki's default
+                  and why.
+                </li>
+                <li>
+                  <strong>Size.</strong> Its documentation sizes that
+                  one-process mode for about 20 GB a day. By what Loki counts,
+                  the corpus is about 8 GB for each of its ninety days at a
+                  billion rows, sent in one load of three and a half hours, and
+                  about 78 GB at ten billion, sent in one of 19.4 hours.
+                </li>
+                <li>
+                  <strong>Caches and filters.</strong> Its chunk cache is its
+                  default. It has no bloom filters, because they cannot be had
+                  in this way of running it: by
+                  <a href="https://grafana.com/docs/loki/latest/operations/bloom-filters/">Loki's documentation</a>
+                  "building and querying bloom filters are by design not
+                  supported in single binary deployment", and SearchBench's
+                  README for its Loki adapter says the same. Loki keeps on the
+                  machine's disk a copy of every index file it has fetched, 2.1
+                  GB at ten billion rows. The copy is emptied before a cold
+                  request, which reads its index from S3; a warm one reads its
+                  index from the copy and its chunks from S3 again.
+                </li>
+                <li>
+                  <strong>Questions.</strong> Every question is asked in LogQL,
+                  and where LogQL has no form of its own for one the nearest is
+                  used: a count over the whole table is asked over the corpus's
+                  ninety days, since LogQL takes a time range in every query,
+                  and the tenants are counted as the groups of a sum. It was
+                  not asked <code>latest_25</code>, because its OTLP endpoint
+                  keeps a record's <code>SpanId</code> and a log attribute
+                  named <code>span_id</code> under one name.
+                </li>
+                <li>
+                  <strong>Answers.</strong> At a billion rows the operations it
+                  answered within the rule's 60 seconds are over an hour or a
+                  day; those over all ninety days, and some over less, had no
+                  reply in that time. At ten billion it answered none of the
+                  fifteen operations it was asked within that time, and six of
+                  the forty-one queries. Its means are over what it answered,
+                  are shown with how many questions that is, and have no rank.
+                  What it counts as read for a request is the chunks it says it
+                  downloaded, without its index.
+                </li>
+              </ul>
+              <details>
+                <summary>Loki's configuration beside the published one</summary>
+                <p>
+                  ClickHouse, OpenSearch, DuckDB and Quickwit were set up by
+                  their SearchBench adapters. SearchBench also has an adapter
+                  for Loki 3.7.9 and published Hippodrome runs of it (its
+                  <code>loki</code> directory at commit <code>1c980fe</code>),
+                  and the Loki runs here did not use it. They ran a
+                  configuration written for this corpus.
+                </p>
+                <p>
+                  The adapter does not take this corpus as it is: its loader
+                  refuses one that spans an hour or more, and this one spans
+                  ninety days. Until 24 December 2026 this page said that
+                  SearchBench has no adapter for Loki, which was wrong.
+                </p>
+                <p>
+                  On the hard tests the mark of Loki's record has a table of
+                  what differs. The querier's concurrency (16), the index
+                  (TSDB, schema v13, a file a day), the chunks' encoding
+                  (snappy) and target size (1,572,864 bytes) and the caches of
+                  results (off) are the same in both.
+                </p>
+                <p>
+                  How Loki does on this corpus with the adapter's settings has
+                  not been measured, and nothing here says which of the
+                  differences would move a figure or which way. Loki's records
+                  are to be made again with the adapter's settings carried to
+                  this corpus.
+                </p>
+              </details>
 
-              <h2>Failed and not asked</h2>
+              <h2 id="method-failed">Failed and not asked</h2>
+              <ul>
+                <li>
+                  An engine has <strong>failed</strong> a question when it was
+                  asked it and any one of its requests was not answered within
+                  the deadline, gave another answer than the reference, ended
+                  in an error or ended the engine's own process. A failed
+                  question has no figure, whatever its other requests took.
+                </li>
+                <li>
+                  A question is <strong>not asked</strong> when the engine, or
+                  the adapter that asks it, cannot be asked it, for the reason
+                  its record gives.
+                </li>
+              </ul>
               <p>
-                An engine has <strong>failed</strong> a question when it was
-                asked it and any one of its requests was not answered within
-                the deadline, gave another answer than the reference or ended
-                in an error. A failed question has no figure, whatever its
-                other requests took. A question is <strong>not asked</strong>
-                when the engine, or the adapter that asks it, cannot be asked
-                it, for the reason its record gives. The two are counted
-                apart, and each is named wherever its figure would stand.
+                The two are counted apart, and each is named wherever its
+                figure would stand.
               </p>
               <p>
                 The order is one rule: engines that answered every question
@@ -793,9 +892,12 @@
                 not the same measure, since the questions an engine misses
                 the deadline on are its slowest. So it is always shown with
                 how many questions it is over, and it places no engine. The
-                sums of S3 traffic are ordered by the same rule. Loading and
-                storage are not over questions, and every engine with a
-                measurement is ranked by them.
+                sums of S3 traffic are ordered by the same rule.
+              </p>
+              <p>
+                Loading and storage are not over questions, and every engine
+                with a measurement is ranked by them, except a load made on
+                other hardware than the test's.
               </p>
               <p>
                 A third thing is a <strong>load that did not complete</strong>.
@@ -803,8 +905,9 @@
                 failed no question, and it has no rate, no stored size and no
                 latency. It stays in the test, says so in each figure's
                 place, and comes last in every comparison without a rank, in
-                both sets of questions. The method list gives each attempt at
-                the load: how far it came and the words it ended with.
+                both sets of questions. How far each attempt at the load came,
+                and the words it ended with, stand under
+                <a href="#method-ingestion">how each load was timed</a>.
               </p>
               <p>
                 To set such an engine beside the ranked ones, the leaderboard
@@ -814,7 +917,7 @@
                 every engine that answered that one question.
               </p>
 
-              <h2>The Hippodrome field</h2>
+              <h2 id="method-hippodrome">The Hippodrome field</h2>
               <h3>Published measurements</h3>
               <p>
                 Datadog BYOC, ClickHouse, OpenSearch and DuckDB appear on the
@@ -822,13 +925,16 @@
                 released. Each was loaded the way the publisher's adapter for
                 it loads it: a client sent the documents to Datadog BYOC and
                 to OpenSearch, and ClickHouse and DuckDB read the Parquet
-                file themselves. Siglake was sent the rows over HTTP, as OTLP
-                requests that had been made from the Parquet file before the
-                load. Making them is not in its time, where the two clients
-                made their documents as they sent them, inside theirs. The
-                notes on ingestion give a later load of Siglake's whose client
-                made the requests as it sent them. A dash marks an
-                unavailable value.
+                file themselves. A dash marks an unavailable value.
+              </p>
+              <p>
+                Siglake was sent the rows over HTTP, as OTLP requests that had
+                been made from the Parquet file before the load. Making them
+                is not in its time, where the two clients made their documents
+                as they sent them, inside theirs. On the Hippodrome test the
+                note on Siglake's load, under
+                <a href="#method-ingestion">how each load was timed</a>, gives
+                a later one whose client made the requests as it sent them.
               </p>
               <p>
                 The published load files record 180 seconds of settle check
@@ -838,11 +944,14 @@
                 seconds are shown for Datadog BYOC and 1,108.4 for
                 ClickHouse. The publisher's table gives 2,364 s and 1,288 s
                 with it. For Datadog BYOC the publisher's own notes on the
-                run call the check "excluded on the page". The load files of OpenSearch and DuckDB record no
-                such check, and their times are shown as they are:
-                OpenSearch's ends when its shards were merged and their
-                snapshot on S3 was mounted and counted, and DuckDB's, which
-                has no merges, when its one sorted Parquet file was on S3.
+                run call the check "excluded on the page".
+              </p>
+              <p>
+                The load files of OpenSearch and DuckDB record no such check,
+                and their times are shown as they are: OpenSearch's ends when
+                its shards were merged and their snapshot on S3 was mounted
+                and counted, and DuckDB's, which has no merges, when its one
+                sorted Parquet file was on S3.
               </p>
               <p>
                 The publisher ran Loki 3.7.9 on this workload too, more than
@@ -862,18 +971,14 @@
                 the same machine type in another region, the same 57 queries,
                 rule and statistic, and three rounds. Its figures are not the
                 publisher's, and wherever they stand they are marked as a
-                Lake Trials run. Two of that column's settings could not be
-                kept, and they are its mark: Quickwit 0.9.3 has neither
-                document clustering nor in-memory indexing. The adapter's
-                README says of the first “-33% split bytes at 10m, identical
-                results”, so the stored size here is of a Quickwit without
-                it. The second bears on the time of its load: that README,
-                whose figures are its publisher's and of another build,
-                gives 299.7 s until a hundred million rows were searchable
-                without it and 257.6 s with it. Limnion measured nothing of
-                it.
-                The record lists which of the published run's settings are
-                the same here, and what was not compared.
+                Lake Trials run.
+              </p>
+              <p>
+                Two of that column's settings could not be kept, and they are
+                its mark: Quickwit 0.9.3 has neither document clustering nor
+                in-memory indexing. The mark gives what the adapter's README
+                says of each. The record lists which of the published run's
+                settings are the same here, and what was not compared.
               </p>
               <p>
                 It failed seven of the queries. Q68 to Q75 ask for the
@@ -881,14 +986,16 @@
                 three of the answers compared, one a round, were wrong: 16
                 answers. Each was a hundred rows that are in the corpus, in
                 the right order, but newer ones were left out and rows 4 to
-                6 ms older stood in their place. The publisher's README for
-                the adapter describes a fault of this kind under "Sort by
-                timestamp desc drops results (Quickwit bug, fixed on our
-                build)": such a query "returned real but not-newest
-                documents", and "It is timing-dependent". What was seen here
-                agrees with that. That it is the cause was not proven. The
-                seven have no figure on this page. The means are over the
-                other 50, say so, and have no rank.
+                6 ms older stood in their place.
+              </p>
+              <p>
+                The publisher's README for the adapter describes a fault of
+                this kind under "Sort by timestamp desc drops results
+                (Quickwit bug, fixed on our build)": such a query "returned
+                real but not-newest documents", and "It is timing-dependent".
+                What was seen here agrees with that. That it is the cause was
+                not proven. The seven have no figure on this page. The means
+                are over the other 50, say so, and have no rank.
               </p>
               <p>
                 Quickwit's runs on the hard corpus do not change with this.
@@ -912,36 +1019,6 @@
                 <summary>How each published engine measured S3 reads</summary>
                 <dl class="method" id="published-telemetry"></dl>
               </details>
-              <h3>Cold and warm</h3>
-              <p>
-                Each published query ran three times in a round: three rounds
-                for Datadog BYOC, ClickHouse and OpenSearch, and one for
-                DuckDB.
-                The engine was restarted and the machine's page cache dropped
-                before the first request, which is the cold one. Two warm
-                requests follow. The published latency reduction takes the
-                median cold time across rounds and the lower median of the
-                two warm attempts. The headline latency is the geometric mean
-                across queries.
-              </p>
-              <h3>Leaderboard scoring</h3>
-              <p>
-                On Hippodrome, each query compares each engine with the
-                fastest time among the engines shown, caps the ratio at 100
-                and takes a geometric mean across queries. Scores are
-                normalized to the winner, so hiding or showing an engine
-                recalculates the field. On the hard corpus the score is the
-                geometric mean latency over the questions of the set on
-                screen, relative to the fastest engine that answered them
-                all.
-              </p>
-              <h3>What these results cover</h3>
-              <p>
-                The measurements cover a single query client. Concurrent
-                queries and relevance ranking are separate workloads. Cost
-                figures use a model of node time, storage and object
-                requests.
-              </p>
               <p>
                 <a href="https://hippodrome.datadoghq.com/" target="_blank" rel="external noopener"
                   >Publisher’s Hippodrome benchmark</a

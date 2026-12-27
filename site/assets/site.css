@@ -323,18 +323,16 @@ a.limnion-brand { text-decoration: none; }
 .unanswered a:hover { color: var(--ink); text-decoration-color: currentcolor; }
 .unanswered-box summary { font-weight: 400; }
 .unanswered-box[open] summary { margin-bottom: 2px; }
-.part-note { padding: 2px 0; }
-.part-note > strong { color: var(--sub); font-weight: 600; }
 
 /* What an asterisk beside an engine's name says, under every table and list with a figure of a marked record. */
 .mark-lines { margin-top: 8px; color: var(--sub); font-size: 12px; }
 .mark-lines p { max-width: 108ch; }
 .board > .mark-lines { padding-top: 8px; border-top: 1px solid var(--line); }
 .mark-record { margin-top: 8px; }
-.mark-record ul { margin-top: 2px; }
-.mark-record ul + ul { margin-top: 8px; }
-.mark-record li { margin-top: 2px; }
-.mark-record li > strong { color: var(--sub); font-weight: 600; }
+.mark-record > strong { color: var(--ink); font-weight: 600; }
+.mark-record + .mark-record { margin-top: 24px; }
+.mark-record .method { margin-top: 8px; }
+.mark-record .method-item { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); }
 
 /* Parts and sections */
 .part { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 32px; }
@@ -350,6 +348,16 @@ a.limnion-brand { text-decoration: none; }
 .section-note, .chart-note { margin-top: 4px; color: var(--muted); font-size: 12px; max-width: 120ch; }
 .section-note > span { display: block; }
 .section-note a { color: inherit; }
+/* What changes how a figure of the table under it is read: a line each. */
+.callouts { margin-top: 8px; color: var(--sub); max-width: 108ch; }
+.callouts > li { position: relative; padding-left: 14px; }
+.callouts > li + li { margin-top: 4px; }
+.callouts > li::before { content: ""; position: absolute; left: 0; top: .5em; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+.flagged { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.flagged > details[open] { flex-basis: 100%; }
+.callouts > li > a { white-space: nowrap; }
+.callouts a { color: inherit; text-decoration-color: var(--line-strong); }
+.callouts a:hover { color: var(--ink); text-decoration-color: currentcolor; }
 .run-note { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .quiet-link { color: var(--sub); font-size: 12px; text-decoration: none; white-space: nowrap; }
 .quiet-link:hover { color: var(--ink); text-decoration: underline; }
@@ -481,6 +489,11 @@ tr[data-missing] .swatch { opacity: .45; }
 .method-text { color: var(--ink); max-width: 120ch; }
 .method-text > span { display: block; }
 .method-text > .run-line { display: grid; grid-template-columns: 10px minmax(0, 22ch) minmax(0, 1fr); align-items: baseline; gap: 8px; }
+.method-text > p + p, .method-text > .say + .say, .method-text > span + .say, .method-text > .say + p { margin-top: 8px; }
+.method-text .table-scroll { margin-top: 0; }
+.facing li { position: relative; padding-left: 14px; }
+.facing li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+.read-full { margin-top: 12px; }
 .run-line .swatch { align-self: start; margin-top: 5px; }
 .run-name { color: var(--ink); font-weight: 600; }
 .ledger { margin-top: 32px; }
@@ -506,7 +519,41 @@ summary:hover { color: var(--ink); }
 .prose p { margin-top: 8px; color: var(--sub); max-width: 100ch; }
 .prose code { font: 12px var(--mono); }
 .prose .table-scroll { margin-top: 16px; }
-.prose details { margin-top: 16px; }
+.prose details { margin-top: 12px; }
+.prose ul, .prose ol { max-width: 100ch; color: var(--sub); }
+.prose > ul, .prose .steps { margin-top: 8px; padding-left: 18px; }
+.prose > ul { list-style: disc; }
+.prose .steps { list-style: decimal; }
+.prose > ul > li + li { margin-top: 6px; }
+.prose > ul > li::marker { color: var(--muted); }
+.prose details > p:last-child { margin-bottom: 8px; }
+/* A part's own address stops a little under the top of the window. */
+.prose [id^="method-"] { scroll-margin-top: 16px; }
+.glance { margin-top: 24px; padding: 4px 16px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.glance h2 { margin-top: 8px; }
+.glance p { margin-top: 0; }
+.glance .method { margin-top: 8px; }
+.glance .method-item { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); }
+.contents { margin-top: 16px; }
+.contents ul { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; }
+.contents a { color: var(--sub); font-size: 12px; }
+.contents a:hover { color: var(--ink); }
+/* What is said of one engine, an engine at a time. */
+.blocks > .say { margin-top: 16px; }
+.say > strong { color: var(--ink); font-weight: 600; }
+.prose .say p { margin-top: 2px; }
+.prose .say .table-scroll { margin-top: 4px; }
+.prose .say details { margin-top: 4px; }
+.prose .method-text p { color: var(--ink); }
+/* A long account, closed: its line, and behind it the whole. */
+.account summary { max-width: 100ch; }
+.account > :not(summary) { margin-left: 14px; }
+.account .mark-line { display: block; margin-left: 14px; font-weight: 400; }
+.blocks > .account { padding: 8px 0; margin-top: 0; border-top: 1px solid var(--line); }
+.blocks > .account:first-child { margin-top: 12px; }
+.word-table tbody th { min-width: 13ch; color: var(--sub); }
+.word-table td { min-width: 16ch; }
+.word-table thead th { white-space: nowrap; }
 .evidence { align-self: start; margin-top: 32px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
 .evidence h3 { margin-top: 4px; font-size: 15px; font-weight: 600; }
 .evidence p { margin-top: 4px; color: var(--sub); font-size: 12px; }
@@ -632,8 +679,9 @@ footer { margin-top: 48px; border-top: 1px solid var(--line); color: var(--muted
   .section { padding-top: 24px; }
   .part-title { font-size: 20px; line-height: 28px; }
   .data-table thead th, .data-table tbody th, .data-table td { padding-inline: 10px; }
-  .method-item { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .method-text > .run-line { grid-template-columns: 10px minmax(0, 1fr); }
+  .method-item, .glance .method-item, .mark-record .method-item { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .glance { padding-inline: 12px; }
+  .method-text > .run-line { grid-template-columns: 10px minmax(0, 1fr); gap: 0 8px; }
   .run-line .dim { grid-column: 2; }
   .filters label { flex: 1 1 40%; }
   .cta { display: none; }

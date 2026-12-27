@@ -231,6 +231,8 @@ function hippodromeEntrants(data, field) {
       measured: engine.measurement_date,
       rounds: engine.rounds,
       loaded: { until: engine.load_until, recorded: engine.load_wall_recorded, settle_check: engine.settle_check },
+      // What the publisher says its warm requests read, where that is not S3.
+      warmIs: engine.warm_is ?? null,
     });
   }
   return entrants;

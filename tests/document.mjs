@@ -53,8 +53,13 @@ class Node {
     return { width: 0, height: 0, left: 0, right: 0, top: 0, bottom: 0 };
   }
   focus() {}
+  scrollIntoView() {
+    scrolledTo.push(this);
+  }
 }
 
+/** Every element the page has scrolled to. */
+export const scrolledTo = [];
 const held = new Map();
 globalThis.document = {
   createElement: (tag) => new Node(tag),
@@ -102,5 +107,13 @@ export function words(node) {
   if (node.hidden) return "";
   return [node.text, ...node.nodes.map(words)].filter((text) => text.trim()).join(" ").replace(/\s+/g, " ").trim();
 }
+/** What a reader sees before opening anything: of a closed list or account, its own line and no more. */
+export function shown(node) {
+  if (node.hidden) return "";
+  const seen = node.tagName === "DETAILS" && !node.open ? node.nodes.slice(0, 1) : node.nodes;
+  return [node.text, ...seen.map(shown)].filter((text) => text.trim()).join(" ").replace(/\s+/g, " ").trim();
+}
+/** How many words that is: a sign that stands alone is none. */
+export const count = (...nodes) => nodes.map(shown).join(" ").split(" ").filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 export const byId = (id) => document.getElementById(id);
 export const hasClass = (name) => (node) => node.className.split(" ").includes(name);

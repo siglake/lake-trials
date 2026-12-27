@@ -688,9 +688,7 @@ class TheTrackedFiles(unittest.TestCase):
         # What was at work and due at the time shown, by the same statistics, and how long each engine's work went on after its time.
         self.assertEqual(ten["left"], {"old_merges_at_work": 4, "rows_at_work": 187_441_990, "rows_due": 1_966_543_245})
         self.assertEqual(one["left"], {"old_merges_at_work": 4, "rows_at_work": 190_956_909, "rows_due": 45_391_375})
-        self.assertIn(f"at ten billion rows {ten['left']['old_merges_at_work']} were at work on {ten['left']['rows_at_work']:,} rows and merges and folds of {ten['left']['rows_due']:,} more rows were due, "
-                      f"and at a billion {one['left']['old_merges_at_work']} were at work on {one['left']['rows_at_work']:,} rows and merges of {one['left']['rows_due']:,} more were due. The table was at rest {ten['at_rest']['seconds'] - ten['seconds']:.0f} seconds later "
-                      f"at ten billion and {one['at_rest']['seconds'] - one['seconds']:.0f} seconds later at a billion.", page)
+        # The page draws those from the files, a test at a time: page.test.mjs holds what it says of them.
         definitions = (REPO / "web/definitions.json").read_text()
         for engine, ten_billion, billion in (("quickwit", "ended {} seconds later at ten billion and {} at a billion;", "ended {} seconds later at a billion rows and {} at ten;"),
                                              ("clickhouse", "ended {} seconds later and {};", "ended {} seconds later and {};"), ("loki", "changed {} seconds later and {}.", "changed {} seconds later and {}.")):
@@ -701,9 +699,6 @@ class TheTrackedFiles(unittest.TestCase):
             self.assertIn(ten_billion.format(*went_on), page)
             self.assertIn(billion.format(*reversed(went_on)), definitions)
         # The table at rest, one measure on every test.
-        self.assertIn(f"at rest after {one['at_rest']['seconds']:,.1f} seconds, which is {one['at_rest']['rows_per_s']:,} rows a second.", page)
-        self.assertIn(f"the server worked {ten['at_rest']['seconds'] - ten['seconds']:.0f} seconds more than the time shown, on {ten['after']['old_merges']} merges of older files, "
-                      f"{ten['after']['folds']} folds that put {ten['after']['fold_rows']:,} late rows into their days, and {ten['after']['merges']} other merges: at rest after {ten['at_rest']['seconds']:,.1f} seconds, {ten['at_rest']['rows_per_s']:,} rows a second.", page)
         self.assertIn(f"after its last merge of any kind, {shown['seconds']:,.1f} seconds after the first request", page)
         self.assertIn(f"{one['seconds']:,.1f} seconds at a billion rows, with the table at rest at {one['at_rest']['seconds']:,.1f}, and "
                       f"{ten['seconds']:,.1f} at ten billion, with the table at rest at {ten['at_rest']['seconds']:,.1f}.", page)
@@ -753,9 +748,9 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertIn(f"no merge was under way when the last row was committed, at {then} seconds. {waited.capitalize()} then waited 30 seconds, until the server took the table to be quiet, before they were merged. "
                       "In this one the merge of the last rows began as they were committed. "
                       f"Counted until every row was in the table, this load is the slower one: {here}, where the earlier had {then} and {old['committed']['rows_per_s']:,}.", said)
-        for text in (page, hippodrome):
-            self.assertIn(f"The merge of its last rows began as they were committed. In the record of 20 December, which ended at {ms(old['seconds'])} seconds, {waited} first waited 30 seconds for the table to go quiet, and that wait and their merge are in its time.", text)
-            self.assertIn(f"counted until every row was in the table this load is the slower one, {here} where the earlier had {then} and {old['committed']['rows_per_s']:,}.", text)
+        # The page has this in the note alone, which it shows whole under its methodology; the benchmarks site says it itself.
+        self.assertIn(f"The merge of its last rows began as they were committed. In the record of 20 December, which ended at {ms(old['seconds'])} seconds, {waited} first waited 30 seconds for the table to go quiet, and that wait and their merge are in its time.", hippodrome)
+        self.assertIn(f"counted until every row was in the table this load is the slower one, {here} where the earlier had {then} and {old['committed']['rows_per_s']:,}.", hippodrome)
         # How the loads were sent, and the later load that made its requests as it sent them, by the two files of its run.
         run = lambda what: json.loads((trials / f"hippodrome-1b-siglake.adapter-run.{what}.json").read_text())
         sent, harness, line = run("load-client"), run("load-record"), notes["hippodrome-1b"]["load"]["line"]
