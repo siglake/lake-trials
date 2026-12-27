@@ -22,8 +22,8 @@ licence. trials/NOTICE says more of the two corpora.
      SearchBench's.
    - The texts of its Hippodrome queries, and figures from Datadog's published
      run runs/hippo-20261105, are in the Hippodrome data files under
-     lake-trials/site/data/ and web/site/data/, and in
-     lake-trials/site/data/published-field.json. We worked out totals, means and
+     site/data/ and web/site/data/, and in
+     site/data/published-field.json. We worked out totals, means and
      costs from those figures.
    - trials/records/hippodrome-1b-*-round-* are files that SearchBench wrote in
      runs of ours. trials/records/README.md says what was changed in Quickwit's.
@@ -64,7 +64,7 @@ licence. trials/NOTICE says more of the two corpora.
    trials/hard/shaped/word_characters.txt is worked out from two of its files,
    which it names.
 
-5. Fonts, in lake-trials/site/assets/fonts/ and web/site/assets/fonts/
+5. Fonts, in site/assets/fonts/ and web/site/assets/fonts/
    SIL Open Font License, Version 1.1, beside the fonts
 
    - inter.woff2: Copyright 2016 The Inter Project Authors

@@ -1,12 +1,10 @@
 {
-  // Static-assets Worker serving the benchmarks site as it lies in web/site: nothing is built.
-  // Its build command, `python3 web/scripts/build_data.py --check`, says whether its data files are what the records give.
-  // The Lake Trials page is a Worker of its own: lake-trials/wrangler.jsonc.
-  "name": "siglake-benchmarks",
-  "compatibility_date": "2026-07-01",
+  // Static-assets Worker serving the Lake Trials page as it is checked in:
+  // there is no build step. It is deployed from the public repository,
+  // siglake/lake-trials, where this file and `site` lie at the root.
+  "name": "lake-trials",
+  "compatibility_date": "2026-12-09",
   "assets": {
-    "directory": "./web/site",
-    // An address that has nothing gets web/site/404.html, with the status 404.
-    "not_found_handling": "404-page"
+    "directory": "./site"
   }
 }

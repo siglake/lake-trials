@@ -8,10 +8,12 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# The repository: the directory above the page's, or the page's own where the page lies at the repository's root.
+REPO = ROOT if (ROOT / "trials").is_dir() else ROOT.parent
 SPEC = importlib.util.spec_from_file_location("siglake_samples", ROOT / "scripts" / "siglake-samples.py")
 samples = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(samples)
-RECORDS = ROOT.parent / "trials" / "records"
+RECORDS = REPO / "trials" / "records"
 
 
 class TheTrackedFiles(unittest.TestCase):

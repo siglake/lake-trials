@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { all, byId, hasClass, words } from "../../lake-trials/tests/document.mjs";
+import { all, byId, hasClass, words } from "../../tests/document.mjs";
 
 const latency = (cold, asked = 2) => ({ asked, of: 2, cold_ms: cold, warm_ms: cold / 2 });
 const right = (cold) => ({ status: "right", requests: 18, answers_equal: 18, cold_ms: cold, warm_ms: cold / 2 });

@@ -30,7 +30,7 @@ Keys: `1` `2` `3` choose the test, `A` the set of questions on a hard test, `Q` 
 
 ## Local preview
 
-From this directory (`lake-trials/` of the repository), run the following command and open `http://localhost:8080`.
+From the directory that holds `site`, run the following command and open `http://localhost:8080`.
 
 ```sh
 python3 -m http.server 8080 --directory site
@@ -38,21 +38,20 @@ python3 -m http.server 8080 --directory site
 
 ## Cloudflare
 
-The page is served at https://trials.limnion.ai by a Cloudflare Worker of static assets of its own, `lake-trials` (`wrangler.jsonc` here). It is deployed through Workers Builds with these settings: a push to `main` of the repository it is connected to deploys the checked-in site, if it touches this directory. [Cloudflare's page on several Workers in one repository](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/) says what a root directory and build watch paths are. The benchmarks site has a Worker of its own, `siglake-benchmarks` ([its README](../web/README.md#deployment)).
+The page is served at https://trials.limnion.ai by a Cloudflare Worker of static assets of its own, `lake-trials`. It is deployed through Workers Builds from the public repository, `siglake/lake-trials`, where the page's `site`, `scripts`, `tests` and `wrangler.jsonc` lie at the root, with these settings: a push to `main` of that repository deploys the checked-in site. The benchmarks site has a Worker of its own, `siglake-benchmarks` ([its README](../web/README.md#deployment)).
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `lake-trials` |
+| Root directory | the repository's root |
 | Production branch | `main` |
 | Build command | none |
 | Deploy command | `npx wrangler deploy` |
-| Build watch paths | include `lake-trials/*` |
 
 The site serves static files, including its fonts and evidence, with the headers in `site/_headers`.
 
 ## Import the three tests
 
-`scripts/import-trials.py` reads Siglake’s datasets and, for the hard tests, the other engines’ records from the trials tree (default `../trials/records`, this repository’s own). Siglake’s datasets are Limnion’s own run records (`--records`) and files of a checkout of siglake (`--source`, default `../../siglake`). The run records are not in this repository, so nobody else can run this importer. What it writes is here, and so are the requests behind Siglake’s query figures, which `scripts/siglake-samples.py` computes them from again (below). It writes one versioned JSON and CSV file for each test under `site/data` and lists them under `tests` in `site/data/runs.json`. Nothing in those files is typed in by hand: run the importer again when the datasets or the records change, and it replaces its own earlier files.
+`scripts/import-trials.py` reads Siglake’s datasets and, for the hard tests, the other engines’ records from the trials tree (default this repository’s own `trials/records`). Siglake’s datasets are Limnion’s own run records (`--records`) and files of a checkout of siglake (`--source`, default a directory named `siglake` beside this repository). The run records are not in this repository, so nobody else can run this importer. What it writes is here, and so are the requests behind Siglake’s query figures, which `scripts/siglake-samples.py` computes them from again (below). It writes one versioned JSON and CSV file for each test under `site/data` and lists them under `tests` in `site/data/runs.json`. Nothing in those files is typed in by hand: run the importer again when the datasets or the records change, and it replaces its own earlier files.
 
 ```sh
 python3 scripts/import-trials.py --records DIR            # write the three tests

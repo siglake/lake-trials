@@ -21,7 +21,7 @@ import build_data  # noqa: E402
 
 DEFINITIONS = build_data.read_json(os.path.join(WEB, "definitions.json"))
 TRACKED = os.path.join(WEB, "site", "data")
-LAKE_TRIALS = os.path.join(WEB, "..", "lake-trials", "site", "data")
+LAKE_TRIALS = os.path.join(build_data.PAGE, "site", "data")
 TRIAL_RECORDS = os.path.join(WEB, "..", "trials", "records")
 TRACES = os.path.join(WEB, "..", "trials", "agent-traces")
 

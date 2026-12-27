@@ -26,7 +26,7 @@ shell_syntax() {
     while IFS= read -r -d '' file; do
         bash -n "$file" || rc=1
         seen=$((seen + 1))
-    done < <(find trials lake-trials web bench scripts -name '*.sh' -type f -print0)
+    done < <(find trials web bench scripts tests -name '*.sh' -type f -print0)
     printf '%d shell scripts\n' "$seen"
     (( seen > 0 )) && return "$rc"
 }
@@ -35,7 +35,7 @@ python_syntax() {
     python3 - <<'PY'
 import pathlib
 import sys
-files = sorted(path for top in ("trials", "lake-trials", "web", "bench") for path in pathlib.Path(top).rglob("*.py"))
+files = sorted(path for top in ("trials", "scripts", "tests", "web", "bench") for path in pathlib.Path(top).rglob("*.py"))
 bad = 0
 for path in files:
     try:
@@ -54,16 +54,16 @@ check "benchmarks site: the data files are what the records give" python3 web/sc
 check "benchmarks site: the questions' text is the tests' own" python3 web/scripts/collect_questions.py --check
 check "benchmarks site: the engines' queries are the tests' own" python3 web/scripts/collect_engine_queries.py --trials trials --check
 check "benchmarks site: importer's tests" python3 -m unittest discover -s web/tests
-check "Lake Trials page: Siglake's figures from its request samples" python3 lake-trials/scripts/siglake-samples.py
-check "Lake Trials page: importers' tests" python3 -m unittest discover -s lake-trials/tests
+check "Lake Trials page: Siglake's figures from its request samples" python3 scripts/siglake-samples.py
+check "Lake Trials page: importers' tests" python3 -m unittest discover -s tests
 if command -v node > /dev/null; then
     check "benchmarks site: page's tests" node --test web/tests/page.test.mjs
-    check "Lake Trials page: page's tests" node --test lake-trials/tests/page.test.mjs
+    check "Lake Trials page: page's tests" node --test tests/page.test.mjs
 else
-    missed+=("both pages' tests (web/tests/page.test.mjs, lake-trials/tests/page.test.mjs): node is not on this machine")
+    missed+=("both pages' tests (web/tests/page.test.mjs, tests/page.test.mjs): node is not on this machine")
 fi
-missed+=("lake-trials/scripts/import-trials.py --check: it reads Limnion's run records and a checkout of siglake, which are not in this repository")
-missed+=("lake-trials/scripts/import-published-field.py --check: it fetches SearchBench's files; run it by hand where there is a network")
+missed+=("scripts/import-trials.py --check: it reads Limnion's run records and a checkout of siglake, which are not in this repository")
+missed+=("scripts/import-published-field.py --check: it fetches SearchBench's files; run it by hand where there is a network")
 missed+=("the runs themselves: each needs an engine, a corpus and the machine its README names")
 
 printf '\nNot checked here:\n'

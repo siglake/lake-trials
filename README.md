@@ -3,7 +3,7 @@
 Log, trace and metric tests of database engines over object storage: the
 records of the runs, the scripts that most of them were made with, and the
 pages that show them. This repository is the project's home. It holds what
-https://trials.limnion.ai shows: the Lake Trials page is in `lake-trials/`, and
+https://trials.limnion.ai shows: the Lake Trials page is in `site/`, and
 the records of our runs on it are in `trials/records/`. `web/` holds the sources
 of the per-test pages shown at https://benchmarks.siglake.dev.
 
@@ -36,7 +36,9 @@ neither site.
 | [`trials/hard-metrics/`](trials/hard-metrics/README.md) | the metric test: generator, questions, engines, records |
 | [`trials/agent-traces/`](trials/agent-traces/README.md) | the agent-trace test: converter, questions, engines, records |
 | `trials/hippodrome/`, `trials/searchbench/` | the Hippodrome test: the script that runs an engine, the one that makes a record of a run, the script that fetches SearchBench and our five patches to it |
-| [`lake-trials/`](lake-trials/README.md) | the Lake Trials page as it is served, with its data files, importers and [deployment](lake-trials/README.md#cloudflare) |
+| `site/` | the Lake Trials page as it is served, with its data files |
+| `scripts/`, `tests/` | the page's importers and their tests, and `scripts/check.sh` ([below](#check-the-figures)) |
+| [`docs/page.md`](docs/page.md) | what the page shows, how its data files are made and checked, and its [deployment](docs/page.md#cloudflare) |
 | [`web/`](web/README.md) | the benchmarks site as it is served, with its data files, importer and [deployment](web/README.md#deployment) |
 | [`NOTICE`](NOTICE) | what here is other people's work, and its licences |
 
@@ -53,11 +55,11 @@ out, from the top of the repository:
 
 ```sh
 python3 web/scripts/build_data.py --check            # the benchmarks site's data files are what the records give
-python3 lake-trials/scripts/siglake-samples.py       # Siglake's query figures on the log tests, worked out again from its request samples
+python3 scripts/siglake-samples.py                   # Siglake's query figures on the log tests, worked out again from its request samples
 python3 trials/records/tables.py hard-1b-clickhouse.json hard-1b-duckdb.json     # the tables of trials/records/README.md
 python3 trials/records/hippodrome.py clickhouse duckdb opensearch quickwit       # our own Hippodrome rounds
-python3 lake-trials/scripts/import-published-field.py --check    # the published figures, against SearchBench's files (uses the network)
-python3 -m http.server 8080 --directory lake-trials/site         # the page, at http://127.0.0.1:8080
+python3 scripts/import-published-field.py --check                # the published figures, against SearchBench's files (uses the network)
+python3 -m http.server 8080 --directory site                     # the page, at http://127.0.0.1:8080
 ```
 
 A `*.samples.jsonl.gz` file has a line for each timed request.
@@ -81,8 +83,7 @@ were made by an earlier form of the scripts in `trials/hard/`. The form here has
 been run at ten million rows only:
 [`trials/README.md`](trials/README.md#quickwit) says so in full.
 
-`lake-trials/scripts/import-trials.py`, which writes the Lake Trials page's data
-files, reads Limnion's own run records. They are not here; what it writes is. So
+`scripts/import-trials.py`, which writes the Lake Trials page's data files, reads Limnion's own run records. They are not here; what it writes is. So
 Siglake's load rates, CPU time and stored bytes on the log tests cannot be
 checked from this repository; its query figures can.
 

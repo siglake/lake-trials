@@ -26,11 +26,11 @@ line as the adapter has them),
 questions were asked on) or `load_disk_added` (a table made on the test's
 machine with a disk added to it). A record whose engine took every row and does not
 count every row has the mark `count_not_equal`. The fields of each are in
-[`lake-trials/README.md`](../../lake-trials/README.md#import-the-three-tests).
+[`docs/page.md`](../../docs/page.md#import-the-three-tests).
 
 Siglake has no record here: its figures on both pages come from Limnion's own
 run records, which are not in this repository
-([`lake-trials/README.md`](../../lake-trials/README.md#import-the-three-tests)).
+([`docs/page.md`](../../docs/page.md#import-the-three-tests)).
 The requests they are computed from are here, one line a request, under the
 names a record's companions have ([below](#siglakes-request-lines)). So are three
 files of six loads of Siglake's that are no records of either page
@@ -921,8 +921,8 @@ what stood here before.
 | `shaped-10b-siglake.second-load.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same second table, in rounds of its own |
 
 ```bash
-python3 lake-trials/scripts/siglake-samples.py            # from the repository's root
-python3 lake-trials/scripts/siglake-samples.py --table    # with each question's figures
+python3 scripts/siglake-samples.py            # from the repository's root
+python3 scripts/siglake-samples.py --table    # with each question's figures
 ```
 
 computes each query figure of the Lake Trials page's data from the first five

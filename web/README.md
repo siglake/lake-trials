@@ -29,8 +29,8 @@ node --test web/tests/page.test.mjs
 
 | Test | Its records |
 |---|---|
-| Hippodrome, hard log corpus | `lake-trials/site/data`, the files the Lake Trials importer makes and checks: Siglake's own figures, the questions, and the published field, whose figures are marked as the publisher's and carry the address and SHA-256 of each file they were read from. |
-| Hard log corpus, the other engines | `trials/records/hard-<rows>-<engine>.json` and, for the second set of questions, `shaped-<rows>-<engine>.json`, each with the settings file of its run beside it (`.environment.txt`), from which its region is read. They are read as the Lake Trials importer reads them (`lake-trials/scripts/import-trials.py`, whose functions this importer calls), not from the copies that page's files hold of them. |
+| Hippodrome, hard log corpus | `site/data`, the files the Lake Trials importer makes and checks: Siglake's own figures, the questions, and the published field, whose figures are marked as the publisher's and carry the address and SHA-256 of each file they were read from. |
+| Hard log corpus, the other engines | `trials/records/hard-<rows>-<engine>.json` and, for the second set of questions, `shaped-<rows>-<engine>.json`, each with the settings file of its run beside it (`.environment.txt`), from which its region is read. They are read as the Lake Trials importer reads them (`scripts/import-trials.py`, whose functions this importer calls), not from the copies that page's files hold of them. |
 | Agent traces, hard metrics | `trials/agent-traces/records/*.json`, `trials/hard-metrics/records/*.json`. The metrics test has a record of each of its sizes; a size or a test without a record shows its corpus, sizes and questions and no figure. A size's manifest and truth, kept beside its records (`<size>.manifest.json`, `<size>.truth.json`, or the same packed with gzip), are not records and are passed over. So is a file with words after a dot in its name whose record says `table_state`: a record of a table as it stood before the one the test asks (`4-256-siglake.before-merge.json`). Under a tier's plain name such a record is refused. |
 
 The other engines' forms of the hard log corpus's questions, and the questions
@@ -157,7 +157,7 @@ can state that it was made with something other than the test's published
 rule or the engine's earlier settings: settings changed, an adapter's wait
 that the load outlasted, or a table made on another machine. The keys, their
 fields and what is refused are Lake Trials' importer's, which this one calls
-(`lake-trials/README.md`, "Import the three tests"). Here such a record has
+(`docs/page.md`, "Import the three tests"). Here such a record has
 `marked`, a list with an entry a mark (`kind`, `line`, `load_ranked`,
 `differs`, `why`, `means`, `reading`, `text`, and `earlier_attempt` with the
 `path` of the file that holds it). The page puts an asterisk beside the
@@ -359,12 +359,13 @@ reports to (`cloudflareinsights.com`), and nothing else.
 ## Deployment
 
 Two Cloudflare Workers of static assets serve the two sites, each deployed
-through Workers Builds. The Lake Trials page's is `lake-trials`, with the root
-directory `lake-trials`, and [its README](../lake-trials/README.md#cloudflare)
-gives its settings. This site's is `siglake-benchmarks`, with the settings
-below: every push to `main` of the repository it is connected to deploys it.
-The root `wrangler.jsonc` names `web/site` as its assets directory, with
-`404.html` for an address that has nothing.
+through Workers Builds. The Lake Trials page's is `lake-trials`, deployed from the
+public repository, `siglake/lake-trials`, with
+[the settings its own document gives](../docs/page.md#cloudflare).
+This site's is `siglake-benchmarks`, deployed from a
+repository of Limnion's own with the settings below: every push to its `main`
+deploys it. Its `wrangler.jsonc`, at that repository's root, names `web/site`
+as its assets directory, with `404.html` for an address that has nothing.
 
 | Setting | Value |
 | --- | --- |

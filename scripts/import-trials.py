@@ -4,7 +4,8 @@
 Reads Siglake's datasets and writes one versioned JSON and CSV file per test
 under site/data, then lists them under "tests" in site/data/runs.json. Those
 datasets lie in two directories outside this repository: a checkout of siglake
-(--source, default ../../siglake), which holds bench/, and Limnion's own run
+(--source, default a directory named siglake beside this repository), which
+holds bench/, and Limnion's own run
 records (--records), which hold the datasets and the result lines and are not
 published. What this program writes from them is in the tree. The tests:
 
@@ -13,7 +14,7 @@ published. What this program writes from them is in the tree. The tests:
   hard-10b       the hard 90-day corpus, ten billion rows, sixteen operations
 
 The other engines of a hard test are whatever records the trials tree holds for
-it (default ../trials/records, this repository's own): every
+it (default this repository's own trials/records): every
 <test>-<engine>.json there, one record an engine, with the settings file beside
 it. The figures of Datadog BYOC are its publisher's, and the importer reads no
 other record of it. A hard test is not written without that directory: the
@@ -73,6 +74,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+# The repository: the directory above the page's, or the page's own where the page lies at the repository's root.
+REPO = ROOT if (ROOT / "trials").is_dir() else ROOT.parent
 MIB = 1 << 20
 MEGABYTE = 1_000_000  # the datasets state what a question asked of the store in megabytes of 1e6 bytes
 # The registered 57-query Hippodrome workload: IDs, families, descriptions and SQL.
@@ -1617,11 +1620,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--records", type=Path, required=True,
                         help="directory of Limnion's own run records: Siglake's datasets and result lines, which are not published")
-    parser.add_argument("--source", type=Path, default=ROOT.parents[1] / "siglake",
-                        help="checkout of the program's repository, for bench/ (default: ../../siglake, beside this repository)")
-    parser.add_argument("--trials", type=Path, default=ROOT.parent / "trials/records",
+    parser.add_argument("--source", type=Path, default=REPO.parent / "siglake",
+                        help="checkout of the program's repository, for bench/ (default: a directory named siglake beside this repository)")
+    parser.add_argument("--trials", type=Path, default=REPO / "trials/records",
                         help="directory holding the trials tree's records of the other engines of the hard tests "
-                             "(default: ../trials/records, this repository's own)")
+                             "(default: this repository's own trials/records)")
     parser.add_argument("--engine", default="Siglake 1.0", help="public name of the measured engine")
     parser.add_argument("--stage", default="",
                         help="what the measured build is where it is not a release, such as pre-release")

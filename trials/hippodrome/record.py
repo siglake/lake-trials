@@ -118,7 +118,7 @@ def main():
     cli.add_argument("--rounds", type=int, default=3)
     cli.add_argument("--keep")
     cli.add_argument("--note", action="append", default=[])
-    cli.add_argument("--settings-apart", help="a file with the mark of that name (lake-trials/README.md)")
+    cli.add_argument("--settings-apart", help="a file with the mark of that name (docs/page.md)")
     cli.add_argument("-o", "--output", required=True)
     args = cli.parse_args()
     raw = open(args.truth, "rb").read()

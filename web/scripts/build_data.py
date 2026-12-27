@@ -7,7 +7,7 @@
 `web/definitions.json` says what each test is. The figures come from records:
 
   * the log tests from the Lake Trials page's data files
-    (`lake-trials/site/data`), which its own importer makes and checks:
+    (`site/data`), which its own importer makes and checks:
     Siglake's own figures, the questions and the published field. The other
     engines of the hard log test are read from the trials tree's records
     (`trials/records/*.json`, each with the settings file beside it) by that
@@ -44,6 +44,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.normpath(os.path.join(HERE, ".."))
 REPO = os.path.normpath(os.path.join(WEB, ".."))
+# The Lake Trials page's directory: `lake-trials` where the tree has one, and the repository's root where the
+# page lies there, as it does in the public repository.
+PAGE = os.path.join(REPO, "lake-trials") if os.path.isdir(os.path.join(REPO, "lake-trials", "site")) else REPO
 MIB = 1 << 20
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
@@ -504,7 +507,7 @@ def question_of(source, reference, forms):
 
 def record_reader():
     """The Lake Trials importer, whose reading of a trial record is the one reading of it in this repository."""
-    path = os.path.join(REPO, "lake-trials", "scripts", "import-trials.py")
+    path = os.path.join(PAGE, "scripts", "import-trials.py")
     spec = importlib.util.spec_from_file_location("lake_trials_importer", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -566,16 +569,17 @@ def lake_trials(definitions, test, directory, queries, trials_tree=None):
     """A log test from the Lake Trials page's data files, and the other engines of a hard test from the trials tree's records."""
     runs = {entry["id"]: entry for entry in read_json(os.path.join(directory, "runs.json"))["tests"]}
     field = read_json(os.path.join(directory, "published-field.json")) if test["source"].get("published_field") else None
-    digests = {"lake-trials/site/data/runs.json": sha256_of(os.path.join(directory, "runs.json"))}
+    # The page's files are named as the public repository has them, where the page lies at the root.
+    digests = {"site/data/runs.json": sha256_of(os.path.join(directory, "runs.json"))}
     if field:
-        digests["lake-trials/site/data/published-field.json"] = sha256_of(os.path.join(directory, "published-field.json"))
+        digests["site/data/published-field.json"] = sha256_of(os.path.join(directory, "published-field.json"))
     declared = {entry["id"]: entry for entry in test["sets"]}
     sets, sizes = {}, []
     for size in test["sizes"]:
         entry = runs[test["source"]["tests"][size["id"]]]
         name = os.path.basename(entry["data"])
         data = read_json(os.path.join(directory, name))
-        digests["lake-trials/site/data/" + name] = sha256_of(os.path.join(directory, name))
+        digests["site/data/" + name] = sha256_of(os.path.join(directory, name))
         per_unit, units = data.get("input_bytes_per_row"), data["rows"]
         require(bool(data.get("published_field")) == bool(field), "%s: the published field is not where definitions.json says" % name)
         # The sets of questions this file holds, the first at its top.
@@ -1824,7 +1828,7 @@ def built(definitions, sources):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--definitions", default=os.path.join(WEB, "definitions.json"))
-    parser.add_argument("--lake-trials", default=os.path.join(REPO, "lake-trials", "site", "data"), help="the Lake Trials page's data files")
+    parser.add_argument("--lake-trials", default=os.path.join(PAGE, "site", "data"), help="the Lake Trials page's data files")
     parser.add_argument("--trial-records", default=None, help="the trials tree's records of the other engines of the hard log test (default: where definitions.json says, trials/records)")
     parser.add_argument("--agent-traces", default=os.path.join(REPO, "trials", "agent-traces"), help="the agent-trace test's directory, for its records")
     parser.add_argument("--hard-metrics", default=os.path.join(REPO, "trials", "hard-metrics"), help="the metrics test's directory, for its records")

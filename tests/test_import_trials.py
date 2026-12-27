@@ -15,6 +15,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# The repository: the directory above the page's, or the page's own where the page lies at the repository's root.
+REPO = ROOT if (ROOT / "trials").is_dir() else ROOT.parent
+# The page's own README: docs/page.md where the page lies at the repository's root, whose README is the repository's.
+README = ROOT / "docs/page.md" if REPO == ROOT else ROOT / "README.md"
 SPEC = importlib.util.spec_from_file_location("import_trials", ROOT / "scripts" / "import-trials.py")
 importer = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(importer)
@@ -687,12 +691,12 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertIn(f"at ten billion rows {ten['left']['old_merges_at_work']} were at work on {ten['left']['rows_at_work']:,} rows and merges and folds of {ten['left']['rows_due']:,} more rows were due, "
                       f"and at a billion {one['left']['old_merges_at_work']} were at work on {one['left']['rows_at_work']:,} rows and merges of {one['left']['rows_due']:,} more were due. The table was at rest {ten['at_rest']['seconds'] - ten['seconds']:.0f} seconds later "
                       f"at ten billion and {one['at_rest']['seconds'] - one['seconds']:.0f} seconds later at a billion.", page)
-        definitions = (ROOT.parent / "web/definitions.json").read_text()
+        definitions = (REPO / "web/definitions.json").read_text()
         for engine, ten_billion, billion in (("quickwit", "ended {} seconds later at ten billion and {} at a billion;", "ended {} seconds later at a billion rows and {} at ten;"),
                                              ("clickhouse", "ended {} seconds later and {};", "ended {} seconds later and {};"), ("loki", "changed {} seconds later and {}.", "changed {} seconds later and {}.")):
             went_on = []
             for size in ("10b", "1b"):
-                load = json.loads((ROOT.parent / f"trials/records/hard-{size}-{engine}.json").read_text())["load"]
+                load = json.loads((REPO / f"trials/records/hard-{size}-{engine}.json").read_text())["load"]
                 went_on.append(f"{load['settled_seconds'] - load['quiet_seconds'] - load['visible_seconds']:,.0f}")
             self.assertIn(ten_billion.format(*went_on), page)
             self.assertIn(billion.format(*reversed(went_on)), definitions)
@@ -709,14 +713,14 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertIn("The server ran on the release's own defaults, and so did the reader of the fully cached figure.", page)
         self.assertIn("Siglake's own records, which are of its defaults, carry none.", page)
         for stem in ("hippodrome-1b", "hard-1b", "hard-10b"):
-            server, = re.findall(r"^SERVER=(.*)$", (ROOT.parent / "trials/records" / f"{stem}-siglake.environment.txt").read_text(), re.M)
+            server, = re.findall(r"^SERVER=(.*)$", (REPO / "trials/records" / f"{stem}-siglake.environment.txt").read_text(), re.M)
             self.assertEqual(re.findall(r"--([a-z-]+)", server), ["sink", "wal-dir", "scratch-dir"])
         for name in ("hippodrome-1b-records.csv", "hard-logs-1b-records.csv", "hard-logs-10b-records.csv"):
-            with open(ROOT.parent / "web/site/data" / name, encoding="utf-8", newline="") as handle:
+            with open(REPO / "web/site/data" / name, encoding="utf-8", newline="") as handle:
                 self.assertEqual([row["mark"] for row in csv.DictReader(handle) if row["engine"] == "siglake"], [""], name)
 
     def test_what_is_said_of_the_earlier_records_is_what_the_two_sets_of_records_hold(self):
-        trials = ROOT.parent / "trials/records"
+        trials = REPO / "trials/records"
         held = json.loads((trials / importer.SIGLAKE_NOTES).read_text())
         earlier, shown, repeat, notes = held["earlier"], held["shown"], held["repeat"], held["notes"]
         data = {test["id"]: json.loads((ROOT / "site" / test["data"]).read_text()) for test in json.loads((ROOT / "site/data/runs.json").read_text())["tests"]}
@@ -724,7 +728,7 @@ class TheTrackedFiles(unittest.TestCase):
         now = {name: held["siglake"] for name, held in sets.items()}
         question = {name: {q["id"]: q["siglake"] for q in held["questions"]} for name, held in sets.items()}
         page = " ".join((ROOT / "site/index.html").read_text().split())
-        benchmarks = json.loads((ROOT.parent / "web/definitions.json").read_text())["tests"]
+        benchmarks = json.loads((REPO / "web/definitions.json").read_text())["tests"]
         hippodrome, hard = ({"text": " ".join(next(test for test in benchmarks if test["id"] == name)["method"])}["text"] for name in ("hippodrome", "hard-logs"))
         ms = lambda value: f"{value:,.1f}"
         # The one setting that was not the default, by the program that says what a setting off its default is.
@@ -899,7 +903,7 @@ class TheTrackedFiles(unittest.TestCase):
         return importer.geomean([statistics.median(held) for held in taken.values()])
 
     def lines_of(self, stem):
-        with gzip.open(samples.sample_path(ROOT.parent / "trials/records", stem), "rt", encoding="utf-8") as lines:
+        with gzip.open(samples.sample_path(REPO / "trials/records", stem), "rt", encoding="utf-8") as lines:
             return [json.loads(line) for line in lines]
 
     def first_requests(self, stem, without):
@@ -913,7 +917,7 @@ class TheTrackedFiles(unittest.TestCase):
         return found
 
     def test_the_lines_of_the_second_load_are_no_record(self):
-        trials = ROOT.parent / "trials/records"
+        trials = REPO / "trials/records"
         again = sorted(path.name for path in trials.iterdir() if ".second-load." in path.name)
         self.assertEqual(again, [f"{stem}-siglake.second-load.samples.jsonl.gz" for stem in ("hard-10b", "shaped-10b")])
         with tempfile.TemporaryDirectory() as root:
@@ -957,7 +961,7 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertEqual(kinds["hard-10b"]["opensearch"], ["settings_apart", "adapter_wait_not_kept", "load_disk_added"])
 
     def test_the_page_says_who_made_it_before_any_figure_is_explained(self):
-        page, readme = (" ".join(path.read_text().split()) for path in (ROOT / "site/index.html", ROOT / "README.md"))
+        page, readme = (" ".join(path.read_text().split()) for path in (ROOT / "site/index.html", README))
         said = page.index("Limnion makes Siglake, one of the engines measured here, and wrote the hard corpus.")
         self.assertLess(page.index('id="method-title"'), said)
         self.assertLess(said, page.index('id="method-list-full"'))

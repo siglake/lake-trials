@@ -19,12 +19,12 @@ bytes of the store and the state of its answer, each set's and family's means,
 the summed requests and bytes, the rounds and the number of askings. It ends
 with a failure when one differs. --table prints each question's figures.
 
-  python3 lake-trials/scripts/siglake-samples.py [--table]
+  python3 scripts/siglake-samples.py [--table]
 
 With --write it makes the five files from the rewrite's result lines, each from
 the run named for it, and then compares as above:
 
-  python3 lake-trials/scripts/siglake-samples.py --records DIR --write \\
+  python3 scripts/siglake-samples.py --records DIR --write \\
       hippodrome-1b=RUN hard-1b=RUN shaped-1b=RUN hard-10b=RUN shaped-10b=RUN
 
 The ten billion rows were loaded a second time, a repeat and no record. Its lines
@@ -32,7 +32,7 @@ are in hard-10b-siglake.second-load.samples.jsonl.gz and
 shaped-10b-siglake.second-load.samples.jsonl.gz, and no record and no place on the
 page is taken from them. They are made in the same way, by themselves:
 
-  python3 lake-trials/scripts/siglake-samples.py --records DIR --write \\
+  python3 scripts/siglake-samples.py --records DIR --write \\
       hard-10b.second-load=RUN shaped-10b.second-load=RUN
 
 What a line holds is in trials/records/README.md ("Siglake's request lines").
@@ -49,6 +49,8 @@ from statistics import median
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+# The repository: the directory above the page's, or the page's own where the page lies at the repository's root.
+REPO = ROOT if (ROOT / "trials").is_dir() else ROOT.parent
 MEGABYTE = 1_000_000  # the page's data gives bytes in tenths of a megabyte of 1e6 bytes
 # The sample files: the test of the page's data each belongs to, and which of the test's sets of questions it holds.
 FILES = {
@@ -253,7 +255,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--records", type=Path,
                         help="with --write: directory of Limnion's own run records, which hold the result lines and are not published")
-    parser.add_argument("--trials", type=Path, default=ROOT.parent / "trials/records", help="directory of the sample files (default: ../trials/records)")
+    parser.add_argument("--trials", type=Path, default=REPO / "trials/records", help="directory of the sample files (default: this repository's trials/records)")
     parser.add_argument("--data", type=Path, default=ROOT / "site/data", help="the page's data (default: site/data)")
     parser.add_argument("--table", action="store_true", help="print each question's figures")
     parser.add_argument("--write", nargs="+", metavar="FILE=RUN", help="make the sample files from the result lines of the runs named")
