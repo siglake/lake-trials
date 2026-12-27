@@ -16,9 +16,11 @@ Limnion makes Siglake, one of the engines measured, and wrote the hard
 corpus. Siglake was developed against that corpus and against Hippodrome's
 public rows and queries, and its release 1.0.1 was changed after what 1.0.0 did
 on the trace and metric tests; its changelog says how. Before 1.0.1 was first
-measured on these tests, on 20 December 2026, earlier builds had loaded
-Hippodrome's billion rows 82 times, the hard corpus's billion 99 times and its
-ten billion 15 times. No other engine was developed against the hard corpus. The
+measured on these tests, on 20 December 2026, earlier builds of the 1.0 code had
+loaded Hippodrome's billion rows at least 166 times, the hard corpus's billion
+at least 195 times and its ten billion at least 15 times. Siglake 1.0 is a
+rewrite, and any loads by the code before it are not counted. No other engine
+was developed against the hard corpus. The
 other engines were set up and run by us, and we have not asked their
 makers to review these runs. A correction to an engine's setup is welcome as an issue
 in this repository.
