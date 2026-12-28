@@ -396,6 +396,8 @@ def load_records(trials, spec, stem=None):
     require(trials.is_dir(), f"the trials records directory {trials} is absent, and {spec['id']} is not written "
                              f"without the other engines' records: name the directory with --trials")
     for path in sorted(trials.glob(f"{stem}-*.json")):
+        if re.fullmatch(rf"{re.escape(stem)}-siglake(\.[a-z0-9-]+)+\.json", path.name):
+            continue  # kept beside Siglake's own record, whose figures are in no file of this directory
         key = re.fullmatch(rf"{re.escape(stem)}-([a-z0-9]+)\.json", path.name)
         require(key, f"{path.name}: its name is not {stem} and one engine's. An engine has one record at a size, and the "
                      f"record of an earlier attempt is named attempt-<size>-<engine>-<what it was>.json")

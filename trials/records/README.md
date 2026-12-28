@@ -32,9 +32,10 @@ Siglake has no record here: its figures on both pages come from Limnion's own
 run records, which are not in this repository
 ([`docs/page.md`](../../docs/page.md#import-the-three-tests)).
 The requests they are computed from are here, one line a request, under the
-names a record's companions have ([below](#siglakes-request-lines)). So are four
-files of seven loads of Siglake's that are no records of either page
-([below](#how-siglakes-loads-were-sent)).
+names a record's companions have ([below](#siglakes-request-lines)). So are seven
+files of eight loads of Siglake's that are no records of either page: four of
+[how its loads were sent](#how-siglakes-loads-were-sent) and three of [a load at
+a held rate](#the-ten-billion-rows-at-a-held-rate).
 
 `attempt-<size>-<engine>-<what>.json`, with its companions, is the record of
 an earlier attempt whose load did not complete. The mark of the record that
@@ -1117,6 +1118,82 @@ file here.
 These loads are a note on the record and no records of their own. No importer
 reads their files, and a test holds the note's figures (`siglake-notes.json`)
 and these tables' to them.
+
+### The ten billion rows at a held rate
+
+The record at ten billion rows was sent as fast as the server answered, and
+its table was at rest 2,741 seconds after its last commit. On 28 December 2026
+the same rows were loaded once more with the client held to 2,200,000 rows a
+second (`siglake loadgen --rows-per-second`), 1,726 MiB/s, to see whether the
+server keeps up with its merges of older files and its folds of late rows
+below the full rate. The release, the server's defaults, the type of machine
+and the script were the record's. The requests were made again from the same
+Parquet files by the same program, and their thousand parts are the same as
+the record's in rows, bytes and requests, not compared byte for byte.
+
+| | The record, 27 December | Held at 2.2 million rows/s, 28 December |
+| --- | ---: | ---: |
+| Every row acknowledged, s | 3,549.2 | 4,545.5 |
+| Rows/s to there | 2,817,556 | 2,199,998 |
+| Every row committed, s | 3,555.8 | 4,551.3 |
+| Rows/s to there | 2,812,289 | 2,197,185 |
+| No merge of rows just written under way, s | 3,555.8 | 4,564.3 |
+| Rows/s to there | 2,812,288 | 2,190,908 |
+| Table at rest, s | 6,297.2 | 4,657.4 |
+| Rows/s to there | 1,588,000 | 2,147,121 |
+| Processors the server used until the last commit, of 16 | 15.5 | 13.0 |
+| Server's CPU until the last commit, s | 55,202 | 59,279 |
+| Server's CPU from then to the table at rest, s | 3,512 | 229 |
+| Rows waiting for merges of older files and for folds, at the last commit | 2,017,918,848 | 0 |
+| Rows in merges and folds under way, at the last commit | 184,920,716 | 62,343,863 |
+
+Three marks were written down before the load began. The record holds none of
+them, and this load all three.
+
+| | The record | Held at 2.2 million rows/s |
+| --- | ---: | ---: |
+| The rows waiting and under way do not climb: their slope over the last two thirds of the load, under 2% of the rate of the rows committed | 21.7% | 0.1% |
+| At least half of the folds end before the last commit | 0 of 31 | 26 of 27 |
+| The table is at rest within 300 s of the last commit | 2,741.4 s | 106.1 s |
+
+At rest 8,336,009 of its late rows stood in two files of several days each,
+where the record has every late row in a file of its day. By the server's rule
+such a file is folded once it has five million rows or has waited a day, and
+each of these has fewer.
+
+What it does not show:
+
+- Where between 2.2 and 2.8 million rows a second the server stops keeping up:
+  no rate between the two was tried.
+- More than 76 minutes of such a load, another corpus or another machine: it
+  is one load.
+- The server with the machine to itself: in both loads the client and a reader
+  that was asked a question every 30 seconds ran beside it.
+- How fast its table answers: of the test's questions only H05
+  (hot_tenant_scattered) was asked of it, by the reader beside the load and
+  not by the test's rule.
+
+DuckDB counted ten billion rows in both tables, the rows of the files that
+PyIceberg finds listed in each add up to as many, and neither load had an
+error. The files are beside the record's:
+
+- `hard-10b-siglake.held-rate.load-client.json`: the line the client wrote,
+  without the run's label and the server's settings (`send_seconds`,
+  `committed_seconds`, `merged_seconds`, `settled_seconds`,
+  `paced_rows_per_s`).
+- `hard-10b-siglake.held-rate.load-record.json`: the figures of both loads and
+  the marks, as they stand here.
+- `hard-10b-siglake.held-rate.server-statistics.jsonl.gz`: a line a second of
+  each server's own statistics, from the first request to the table at rest,
+  `load` saying whose (`record`, `held_rate`). `old_rows_waiting` is the rows
+  waiting for merges of older files and for folds, `merge_rows_under_way`
+  those of the merges and folds under way.
+
+This load is a note on the record and no record of its own. No importer reads
+its files. A test works the processors, the server's CPU, the rows waiting and
+under way, the folds and the marks out again from the statistics, and this
+load's four moments from its client's line; the late rows at rest and the rows
+counted stand in the load record alone.
 
 ## Not run, or not over
 

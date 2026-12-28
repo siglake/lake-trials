@@ -523,6 +523,12 @@ class TheRecordsDirectory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hard-2b-madeup-again.json: its name is not hard-2b and one engine's. An engine has one record at a size"):
             self.read({"hard-2b-madeup.json": unloaded_record(), "hard-2b-madeup-again.json": record(1.0, 1.0, 1.0, 1.0)})
 
+    def test_a_file_kept_beside_siglakes_own_record_is_passed_over_and_one_beside_anothers_is_refused(self):
+        _, records, said = self.read({"hard-2b-madeup.json": unloaded_record(), "hard-2b-siglake.another-way.load-client.json": {}})
+        self.assertEqual((list(records), said), (["madeup"], []))
+        with self.assertRaisesRegex(ValueError, "hard-2b-madeup.another-way.json: its name is not hard-2b and one engine's"):
+            self.read({"hard-2b-madeup.json": unloaded_record(), "hard-2b-madeup.another-way.json": {}})
+
 
 class ARunOfOursBesideThePublishedField(unittest.TestCase):
     """trials/records/hippodrome-1b-<engine>.json, the reduced record of our own rounds."""
@@ -947,6 +953,90 @@ class TheTrackedFiles(unittest.TestCase):
         load = repeat["hard-10b"]["load"]
         self.assertIn(f"{ms(load['seconds'])} seconds to the time shown, {ms(load['at_rest']['seconds'])} to the table at rest, {repeat['hard-10b']['stored_bytes_per_row']} bytes a row, and cold means of {ms(repeat['hard-10b']['latency']['cold_ms'])} and {ms(repeat['shaped-10b']['latency']['cold_ms'])} ms.", readme)
         self.assertIn("than the one before it; at a billion rows the list was of both sets together, the 41 first, so the sixteen were asked in one order in every round.", page)
+
+    def test_the_load_at_a_held_rate_is_no_record_and_its_figures_are_those_of_both_servers_statistics(self):
+        trials, stem = REPO / "trials/records", "hard-10b-siglake.held-rate."
+        beside = json.loads((trials / f"{stem}load-record.json").read_text())
+        client = json.loads((trials / f"{stem}load-client.json").read_text())
+        with gzip.open(trials / f"{stem}server-statistics.jsonl.gz", "rt", encoding="utf-8") as held:
+            lines = [json.loads(line) for line in held]
+        test = next(test for test in json.loads((ROOT / "site/data/runs.json").read_text())["tests"] if test["id"] == "hard-10b")
+        own = json.loads((ROOT / "site" / test["data"]).read_text())["siglake"]
+        sent = json.loads((trials / importer.SIGLAKE_NOTES).read_text())["otlp_bytes"]["hard-10b"]
+        loads, marks = beside["loads"], beside["marks"]["each"]
+        record, slower = loads["record"], loads["held_rate"]
+        # One release, one kind of machine and the same rows, and the rate the client says it was held to.
+        settings = dict(line.split("=", 1) for line in (trials / "hard-10b-siglake.environment.txt").read_text().splitlines())
+        self.assertEqual((beside["version"], beside["version"].split()[0], beside["machine"], beside["region"]), (client["version"], own["release"], settings["MACHINE"], settings["AWS_REGION"]))
+        self.assertEqual((client["rows"], client["otlp_bytes"], client["errors"], client["committed"], client["settled"], client["label"], client["server_config"]), (test["rows"], sent, 0, True, True, "", ""))
+        self.assertEqual((client["paced_rows_per_s"], beside["held_to"]["rows_per_s"], beside["held_to"]["mib_per_s"]), (2_200_000, 2_200_000, round(2_200_000 * sent / test["rows"] / (1 << 20))))
+        for name, key, rate in (("acknowledged", "send_seconds", "rows_per_s"), ("committed", "committed_seconds", "committed_rows_per_s"), ("merged", "merged_seconds", "merged_rows_per_s"), ("at_rest", "settled_seconds", "settled_rows_per_s")):
+            self.assertEqual(slower[name], {"seconds": round(client[key], 3), "rows_per_s": round(client[rate]), "mib_per_s": round(sent / client[key] / (1 << 20))}, name)
+        # The other of the two is the record the page shows, by the page's own figures.
+        for shown, there in ((own["load"], record["merged"]), (own["load"]["at_rest"], record["at_rest"])):
+            self.assertAlmostEqual(shown["seconds"], there["seconds"], delta=0.01)
+            self.assertEqual(shown["rows_per_s"], there["rows_per_s"])
+        self.assertEqual((own["load"]["acknowledged_rows_per_s"], own["load"]["left"]["rows_due"], own["load"]["left"]["rows_at_work"], own["load"]["after"]["folds"]),
+                         (record["acknowledged"]["rows_per_s"], record["at_the_last_commit"]["rows_waiting"], record["at_the_last_commit"]["rows_under_way"], record["folds"]))
+        self.assertEqual([load["rows_counted"] for load in (record, slower)], [{"duckdb": test["rows"], "pyiceberg": test["rows"]}] * 2)
+        # Processors, rows waiting, folds and the three marks, from the statistics: a line a second of each server's.
+        cpu = lambda line: line["cpu_user_s"] + line["cpu_sys_s"]
+        for name, load in loads.items():
+            of = [line for line in lines if line["load"] == name]
+            last = next(n for n, line in enumerate(of) if line["rows_committed"] == test["rows"])
+            seconds = [load["committed"]["seconds"] + (line["unix_ms"] - of[last]["unix_ms"]) / 1000 for line in of]
+            self.assertTrue(-1 < seconds[0] < 1 and 0 <= seconds[-1] - load["at_rest"]["seconds"] < 2, name)
+            self.assertAlmostEqual((cpu(of[last]) - cpu(of[0])) / (seconds[last] - seconds[0]), load["processors_until_the_last_commit"], delta=0.0051)
+            self.assertEqual({"until_the_last_commit": round(cpu(of[last]) - cpu(of[0])), "from_then_to_the_table_at_rest": round(cpu(of[-1]) - cpu(of[last]))}, load["server_cpu_seconds"])
+            self.assertEqual({"rows_waiting": of[last]["old_rows_waiting"], "rows_under_way": of[last]["merge_rows_under_way"], "merges_of_older_files_and_folds_under_way": of[last]["old_merges_in_flight"],
+                              "folds_ended": of[last]["folds"]}, load["at_the_last_commit"])
+            self.assertEqual((of[-1]["folds"], of[-1]["old_rows_waiting"], of[-1]["merge_rows_under_way"], of[-1]["old_merges_in_flight"]), (load["folds"], 0, 0, 0))
+            points = [(at, line["old_rows_waiting"] + line["merge_rows_under_way"]) for at, line in zip(seconds, of) if load["committed"]["seconds"] / 3 <= at <= load["committed"]["seconds"]]
+            slope = 100 * statistics.linear_regression(*zip(*points)).slope / load["committed"]["rows_per_s"]
+            rests = load["at_rest"]["seconds"] - load["committed"]["seconds"]
+            figures = [mark[name] for mark in marks]
+            self.assertAlmostEqual(figures[0]["figure"], slope, delta=0.051)
+            self.assertEqual((figures[1]["figure"], figures[1]["of"], figures[2]["figure"]), (of[last]["folds"], of[-1]["folds"], round(rests, 1)))
+            self.assertEqual([figure["holds"] for figure in figures], [slope < 2, 2 * of[last]["folds"] >= of[-1]["folds"], rests <= 300])
+            self.assertEqual({figure["holds"] for figure in figures}, {name == "held_rate"})
+            if name == "record":
+                # One merge of older files under way for nearly all of the load, and more rows waiting at each eighth of it than at the one before.
+                self.assertGreater(sum(line["old_merges_in_flight"] == 1 for line in of[:last]) / last, 0.95)
+                waiting = [of[last * n // 8]["old_rows_waiting"] for n in range(8)]
+                self.assertEqual(waiting, sorted(set(waiting)))
+        # What the pages and the records' README say of it.
+        after = {name: load["at_rest"]["seconds"] - load["committed"]["seconds"] for name, load in loads.items()}
+        said = [f"was sent as fast as the server answered, {record['acknowledged']['rows_per_s'] / 1e6:.1f} million rows a second, and at that rate the server put part of its merging off.",
+                f"Until the last commit it used {record['processors_until_the_last_commit']:.1f} of the machine's 16 processors and had one merge of older files under way for nearly all of the load.",
+                f"The rows waiting for such merges and for folds grew through the load and were {record['at_the_last_commit']['rows_waiting'] / 1e6:,.0f} million at the last commit, and no fold had ended by then.",
+                f"On 28 December 2026 the same release, on its defaults and the same type of machine, was sent the same rows held at {client['paced_rows_per_s'] / 1e6:.1f} million a second ({beside['held_to']['mib_per_s']:,} MiB/s).",
+                f"It used {slower['processors_until_the_last_commit']:.1f} of the 16 processors, had no rows waiting at its last commit and had ended {slower['at_the_last_commit']['folds_ended']} of its {slower['folds']} folds by then, "
+                f"and its table was at rest {after['held_rate']:,.0f} seconds later, at {slower['at_rest']['seconds']:,.1f} seconds.",
+                "That is one load and no record, and no rate between the two was tried.",
+                "In both, the load's client and a reader that was asked a question every 30 seconds ran on the same machine."]
+        self.assertEqual((beside["loads"]["held_rate"]["date"], slower["at_the_last_commit"]["rows_waiting"], record["at_the_last_commit"]["folds_ended"]), ("2026-12-28", 0, 0))
+        self.assertTrue(own["notes"]["load"]["text"].endswith("The questions were asked of the table at rest. The load shown " + " ".join(said)))
+        method = next(test for test in json.loads((REPO / "web/definitions.json").read_text())["tests"] if test["id"] == "hard-logs")["method"]
+        self.assertIn("Siglake's record at ten billion rows " + " ".join(said), method)
+        readme = (trials / "README.md").read_text()
+        one, three = lambda value: f"{value:,.1f}", lambda value: f"{value:,.0f}"
+        for name, show in (("Every row acknowledged", "acknowledged"), ("Every row committed", "committed"), ("No merge of rows just written under way", "merged"), ("Table at rest", "at_rest")):
+            self.assertIn(f"| {name}, s | {one(record[show]['seconds'])} | {one(slower[show]['seconds'])} |\n| Rows/s to there | {three(record[show]['rows_per_s'])} | {three(slower[show]['rows_per_s'])} |\n", readme)
+        for name, show in (("Processors the server used until the last commit, of 16", lambda load: one(load["processors_until_the_last_commit"])), ("Server's CPU until the last commit, s", lambda load: three(load["server_cpu_seconds"]["until_the_last_commit"])),
+                           ("Server's CPU from then to the table at rest, s", lambda load: three(load["server_cpu_seconds"]["from_then_to_the_table_at_rest"])),
+                           ("Rows waiting for merges of older files and for folds, at the last commit", lambda load: three(load["at_the_last_commit"]["rows_waiting"])),
+                           ("Rows in merges and folds under way, at the last commit", lambda load: three(load["at_the_last_commit"]["rows_under_way"]))):
+            self.assertIn(f"| {name} | {show(record)} | {show(slower)} |\n", readme)
+        self.assertRegex(readme, r"under 2% of the rate of the rows committed \| {record[0]:.1f}% \| {slower[0]:.1f}% \|\n\| [^|]+ \| {record[1]} of {of[0]} \| {slower[1]} of {of[1]} \|\n\| [^|]+ \| {record[2]:,.1f} s \| {slower[2]:,.1f} s \|\n".format(
+            record=[mark["record"]["figure"] for mark in marks], slower=[mark["held_rate"]["figure"] for mark in marks], of=[marks[1][name]["of"] for name in loads]))
+        flat = " ".join(readme.split())
+        self.assertIn(f"At rest {slower['late_rows_at_rest']['in_files_of_several_days']:,} of its late rows stood in two files of several days each, where the record has every late row in a file of its day.", flat)
+        self.assertEqual((slower["late_rows_at_rest"]["such_files"], record["late_rows_at_rest"]["in_files_of_several_days"], record["late_rows_at_rest"]["in_files_of_one_day"]), (2, 0, own["load"]["after"]["fold_rows"]))
+        for limit in beside["does_not_show"]:
+            self.assertIn("- " + limit, flat)
+        # It is a note on the record: no importer lists it, and the main view's line on this load says nothing of it.
+        self.assertEqual([name for name in importer.load_records(trials, {"id": "hard-10b"}, "hard-10b")[1] if "siglake" in name], [])
+        self.assertEqual(own["notes"]["load"]["line"].count("seconds"), 1)
 
     def mean_from_the_lines(self, stem, keep, without=()):
         """The geometric mean of a set's medians, unrounded, of the requests kept, over the questions but these, from Siglake's request lines."""

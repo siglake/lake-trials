@@ -8,7 +8,7 @@
       "questions": 57,
       "release": "1.0.3",
       "measured": "27 December, release 1.0.3",
-      "data": "data/hippodrome-1b-eaf3a3c82e7c6f9a.json",
+      "data": "data/hippodrome-1b-de7a1cd651f30c4d.json",
       "csv": "data/hippodrome-1b-bb53c0a3aa6db129.csv"
     },
     {
@@ -43,7 +43,7 @@
       "questions": 16,
       "release": "1.0.3",
       "measured": "27 December, release 1.0.3",
-      "data": "data/hard-10b-07c922fd70bb1a75.json",
+      "data": "data/hard-10b-7b59345cd629f4b8.json",
       "csv": "data/hard-10b-ce4cccaa9482f7e5.csv",
       "sets": [
         {
