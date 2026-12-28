@@ -12,27 +12,25 @@ earlier form of its scripts than the one here, which has been run at ten
 million rows only: [Quickwit](#quickwit) says so in full. Its Hippodrome run is
 `hippodrome/run.sh quickwit`, below.
 
-Limnion makes Siglake, one of the engines measured, and wrote the hard
-corpus. Siglake was developed against that corpus and against Hippodrome's
-public rows and queries, and its release 1.0.1 was changed after what 1.0.0 did
-on the trace and metric tests; its changelog says how. Before 1.0.1 was first
-measured on these tests, on 20 December 2026, earlier builds of the 1.0 code had
-loaded Hippodrome's billion rows at least 166 times, the hard corpus's billion
-at least 195 times and its ten billion at least 15 times. Siglake 1.0 is a
-rewrite, and any loads by the code before it are not counted. No other engine
-was developed against the hard corpus. The
-other engines were set up and run by us, and we have not asked their
-makers to review these runs. A correction to an engine's setup is welcome as an issue
-in this repository.
+Limnion makes Siglake, one of the engines measured, and wrote the hard corpus.
+Siglake was developed against that corpus and against Hippodrome's public rows
+and queries, and its release 1.0.1 was changed after what 1.0.0 did on the trace
+and metric tests; its changelog says how. Before 1.0.1 was first measured on
+these tests, on 20 December 2026, earlier builds of the 1.0 code had loaded
+Hippodrome's billion rows at least 166 times, the hard corpus's billion at least
+195 times and its ten billion at least 15 times. From then until 1.0.3 was first
+measured on them, on 27 December, they were loaded at least 101, 114 and 8 times
+more. Siglake 1.0 is a rewrite, and any loads by the code before it are not
+counted. No other engine was developed against the hard corpus. The other
+engines were set up and run by us, and we have not asked their makers to review
+these runs. A correction to an engine's setup is welcome as an issue in this
+repository.
 
 Siglake's own server ran on the release's defaults on these three tests (the
 `SERVER` line of each `records/*-siglake.environment.txt`). Before the records
-shown now, the pages showed those of 20 December 2026, of the same release, made
-with one setting of the server off its default: `--index` was given the default
-list without the values of the resource's and the scope's attributes
-(`resource-attributes`), for which no question of the three asks. [Both sets of
-figures](records/README.md#the-records-these-replaced) stand side by side in the
-records' README.
+shown now, the pages showed those of 24 December 2026, of release 1.0.1, also on
+its defaults. [Their figures](records/README.md#the-records-these-replaced)
+stand beside these in the records' README.
 
 There are three tests.
 

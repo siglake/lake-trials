@@ -102,7 +102,9 @@ def questions_of(data, stem):
 def one_line(raw, turn, reader, name, answer):
     """A result line as the sample files have it. Nothing measured is changed or left out."""
     require(set(raw) <= TRY_KEYS, f"a result line of {raw['label']} holds {sorted(set(raw) - TRY_KEYS)}, which this program does not know")
-    require(raw["round"] == 1 and all(isinstance(v, (int, float)) for v in raw["stats"].values()), f"{raw['label']} {raw['id']} is not a line of numbers of one round")
+    # Since 1.0.3 a reader's counts hold one group of numbers: what it planned to read before it read.
+    counts = [*(v for k, v in raw["stats"].items() if k != "planned"), *raw["stats"].get("planned", {}).values()]
+    require(raw["round"] == 1 and all(isinstance(v, (int, float)) for v in counts), f"{raw['label']} {raw['id']} is not a line of numbers of one round")
     stats = dict(raw["stats"])
     first = raw["try"] == 1
     line = {"engine": "siglake", "id": raw["id"]}

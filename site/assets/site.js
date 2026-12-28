@@ -168,7 +168,7 @@ function renderSets() {
   );
   const count = trial.questions.length + " " + trial.units;
   byId("set-about").textContent = trial.second
-    ? "Counts, group-bys and time-window fetches in the shape of Hippodrome's queries" + (trial.unrun ? " · not yet run at " + rowsWord(trial.rows) + " rows" : "")
+    ? "Counts, group-bys and row fetches in the shape of Hippodrome's queries" + (trial.unrun ? " · not yet run at " + rowsWord(trial.rows) + " rows" : "")
     : "The " + count + " of the 90-day workload";
 }
 function setSet(id) {

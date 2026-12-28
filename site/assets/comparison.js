@@ -1222,7 +1222,7 @@ function against(trial, next, peer) {
   if (!both.length) return peer.part ? ["No " + trial.unit + " that both answered."] : [];
   const said = both.map(({ attempt, of, faster }, index) =>
     attempt + (index ? " " : " faster on ") + faster + " of " + of + (of < trial.questions.length && of !== both[index - 1]?.of ? " both answered" : ""));
-  const lines = [sentence(said.join(", ")) + "." + (!readsOwnDisk(trial, peer) ? "" : peer.run ? " Its warm requests read the node's disk." : " By its publisher's account " + peer.name + "'s warm requests read the node's disk.")];
+  const lines = [sentence(said.join(", ")) + "." + (!readsOwnDisk(trial, peer) ? "" : (peer.run ? " " : " By its publisher's account ") + peer.label + "'s warm requests read the node's disk.")];
   const slower = both.filter(({ behind }) => behind.length);
   if (!slower.length) return lines;
   const list = element("ul", undefined, "unanswered");
@@ -1406,7 +1406,7 @@ export function renderGlance(view, target) {
     ]],
     ["Runs", entrants.map((entrant) => {
       const kind = entrant.id === "siglake-next" ? "run by Limnion, its maker" : entrant.loaded && !entrant.ours ? "published result" : "Lake Trials run";
-      const [version, day] = entrant.id === "siglake-next" ? [entrant.own.release, entrant.own.measured.replace(/, release .*$/, "")] : [entrant.version.replace(/ \(.*\)$/, ""), longDate(entrant.measured)];
+      const [version, day] = entrant.id === "siglake-next" ? [entrant.own.release, longDate(entrant.own.measured_on)] : [entrant.version.replace(/ \(.*\)$/, ""), longDate(entrant.measured)];
       return runLine(entrant, [version, day, kind].join(" · "));
     })],
     ["Read with this in mind", [list]],
@@ -1432,7 +1432,7 @@ export function renderMethod(view, target) {
       : "The hard 90-day corpus · " + decimal(trial.rows, 0) + " log rows · " + decimal(trial.perRow, 1) + " bytes a row as OTLP protobuf",
     count + (trial.families.length ? " in " + trial.families.length + " groups." : "."),
     trial.second
-      ? "These are the corpus's second set of questions: counts, group-bys and time-window fetches in the shape of Hippodrome's queries, over the corpus's own words, fields and times. Its " +
+      ? "These are the corpus's second set of questions: counts, group-bys and row fetches in the shape of Hippodrome's queries, over the corpus's own words, fields and times. Its " +
         first.count + " " + first.units + " are the other set."
       : other ? "The corpus is also asked a second set of questions, " + other.count + " " + other.units + " in the shape of Hippodrome's, chosen under the test selector." : "",
     ...(trial.unrun ? notYetRun(trial, entrants) : []),
@@ -1579,9 +1579,7 @@ export function renderMethod(view, target) {
       "Ingestion is priced on engine CPU time at one vCPU's share of the node. A search is priced on its mean cold latency in machine time plus its mean cold GET requests. The model holds machine time, stored bytes and GET requests, for every engine alike. Not in it: the PUT and other requests of a load, any engine's licence or support price, staff time, data transfer and idle capacity.",
     ]]);
   }
-  // The release's day is written without its year: a run of another day is one whose date does not begin with it.
-  const day = next?.own.measured.replace(/, release .*$/, "");
-  const otherDay = runs.some((entrant) => !longDate(entrant.run.collected).startsWith(day + " "));
+  const otherDay = runs.some((entrant) => entrant.run.collected !== next?.own.measured_on);
   items.push(["Limits", [
     "One machine and one query client at a time. Concurrent queries and relevance ranking are separate workloads.",
     mine ? mine.full + ": one set of " + mine.own.turns + " rounds on one day. Sets asked at other hours have differed." : "",
@@ -1594,7 +1592,7 @@ export function renderMethod(view, target) {
   const unasked = "not yet run on these " + trial.units;
   const lines = entrants.map((entrant) => {
     if (entrant.id === "siglake-next")
-      return runLine(entrant, [entrant.subtitle, entrant.own.measured.replace(/, release .*$/, ""), entrant.machine, entrant.pending ? unasked : "median of " + entrant.own.turns + " rounds"].join(" · "));
+      return runLine(entrant, [entrant.subtitle, longDate(entrant.own.measured_on), entrant.machine, entrant.pending ? unasked : "median of " + entrant.own.turns + " rounds"].join(" · "));
     if (entrant.run) {
       const run = entrant.run;
       const text = [run.engine, "Lake Trials run", "collected " + run.collected, entrant.machine, roundsWord(run.rounds), run.adapter ? run.adapter.of + " adapter at " + run.adapter.commit : "", entrant.pending ? unasked : flagText(trial, entrant)];

@@ -32,8 +32,8 @@ Siglake has no record here: its figures on both pages come from Limnion's own
 run records, which are not in this repository
 ([`docs/page.md`](../../docs/page.md#import-the-three-tests)).
 The requests they are computed from are here, one line a request, under the
-names a record's companions have ([below](#siglakes-request-lines)). So are three
-files of six loads of Siglake's that are no records of either page
+names a record's companions have ([below](#siglakes-request-lines)). So are four
+files of seven loads of Siglake's that are no records of either page
 ([below](#how-siglakes-loads-were-sent)).
 
 `attempt-<size>-<engine>-<what>.json`, with its companions, is the record of
@@ -904,11 +904,11 @@ published test and are not kept here.
 
 ## Siglake's request lines
 
-Every request behind the query figures the two pages show of Siglake on the
-log tests, as the asker wrote them on 24 December 2026. The build is release
-1.0.1 as its release page holds it, run on its own defaults, and each run's
-settings are in the `.environment.txt`. [Below](#the-records-these-replaced) is
-what stood here before.
+Every request behind the query figures the two pages show of Siglake on the log
+tests, as the asker wrote them on 27 December 2026. The build is release 1.0.3
+as its release page holds it, run on its own defaults, and each run's settings
+are in the `.environment.txt`. [Below](#the-records-these-replaced) is what
+stood here before.
 
 | File | Questions | Rounds | Requests a round | Lines | Settings |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -917,7 +917,7 @@ what stood here before.
 | `shaped-1b-siglake.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same: one run asked both sets |
 | `hard-10b-siglake.samples.jsonl.gz` | 16 | 3 | 6 | 576 | `hard-10b-siglake.environment.txt` |
 | `shaped-10b-siglake.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same table, in rounds of its own |
-| `hard-10b-siglake.second-load.samples.jsonl.gz` | 16 | 3 | 6 | 576 | as `hard-10b-siglake.environment.txt`, but for the table and the hour |
+| `hard-10b-siglake.second-load.samples.jsonl.gz` | 16 | 3 | 6 | 576 | release 1.0.1 on its defaults, 24 December |
 | `shaped-10b-siglake.second-load.samples.jsonl.gz` | 41 | 3 | 6 | 1,476 | the same second table, in rounds of its own |
 
 ```bash
@@ -927,10 +927,10 @@ python3 scripts/siglake-samples.py --table    # with each question's figures
 
 computes each query figure of the Lake Trials page's data from the first five
 files alone and fails if one is not the page's. The benchmarks page reads the
-same data. The last two are of a second load of the ten billion rows, a repeat
-and no record: no record and no place on either page is taken from them. The
-pages' notes say what that load showed, and a test works those figures out from
-these two files.
+same data. The last two are of a second load of the ten billion rows, by release
+1.0.1 on 24 December, a repeat and no record: no record and no place on either
+page is taken from them. The pages' words set its means beside the record's, and
+a test works them out from these two files.
 
 A round asks every question of a reader started with `--keep-no-data`, the
 benchmarks' rule (`"reader": "keep-no-data"`), and then every question of one
@@ -945,8 +945,7 @@ were asked in one order in every round; at ten billion each set has its own.
 - Cold is the first request to the first reader, warm the later ones, and fully
   cached (`"phase": "cached"`) the later ones to the second. The first requests
   to the second reader are as cold, and are in no table or ranking of either
-  page. The notes on the cold means at ten billion rows name figures over the
-  first requests of both readers, six a question.
+  page.
 - On the hard corpus a figure is the median of its phase over all rounds, and
   so are the GETs and bytes. On Hippodrome the rule is the publisher's: cold
   the median of the first requests, warm and fully cached the lower of the
@@ -956,49 +955,53 @@ were asked in one order in every round; at ten billion each set has its own.
   reply's body has been read, before the reply is decoded or compared. The asker is
   on the reader's machine.
 - `gets`, `bytes` and all of `stats` are the reader's own counts for the
-  request. What a reader asks of the store before it says it is ready (the
-  table's version and its list of files) is outside them and stands on a
-  round's first line as `ready_gets` and `ready_bytes`, with the time from
-  starting the process until it was ready and until the first answer
-  (`launch_to_ready_ms`, `launch_to_first_ms`).
+  request. `stats` holds more than it did in the records of release 1.0.1, among
+  it `planned`, a group of its own: what the question's plan left its scans to
+  read. What a reader asks of the store before it says it is ready (the table's
+  version and its list of files) is outside them and stands on a round's first
+  line as `ready_gets` and `ready_bytes`, with the time from starting the
+  process until it was ready and until the first answer (`launch_to_ready_ms`,
+  `launch_to_first_ms`).
 - `answer` is `matches` where the reply was compared with the reference and
   equal to it. Only a round's first request was compared: 1,368 of the 6,156 of
   the first five files and 342 of the 2,052 of the last two, and all of them
   match. The others say `not compared`: they were answered without an error, and
   nothing more is known of them. On the hard corpus the other engines' answers
   were compared at every request.
-- The asker gave a request 120 s where the hard corpus's rule is 60. The
-  longest took 7.8 s.
+- The asker gave a request 120 s where the hard corpus's rule is 60. The longest
+  took 8.2 s.
 
 The lines carry no time of day. The billion-row tests' two tables were asked
 turn about in one session.
 
 ### The records these replaced
 
-Before the records shown now, the pages showed those of 20 December 2026, of the
-same release on the same type of machine, made with one setting of the server
-off its default: `--index` was given the default list without the values of the
-resource's and the scope's attributes (`resource-attributes`). The records shown
-now are of the release as it runs when nothing is set. Each is of the first load
-that was made for it. A second load of the ten billion rows, made on 24
-December, is a repeat and no record: 3,518.2 seconds to the time shown, 4,373.2
-to the table at rest, 60.2 bytes a row, and cold means of 226.1 and 703.1 ms.
-`siglake-notes.json` holds its figures under `repeat`, and its request lines are
-the two `second-load` files above. The six questions that read far more (H15,
-G14, G24, G25, G30 and G31) were also asked again, of the first table and of the
-one of 20 December, three cold requests each. Two other questions were asked
-with them, and all eight also of the second table, of the billion-row tables,
-and by a reader told to read each index directory whole. Those requests are in
-no figure, and their lines are not here.
+Before the records shown now, the pages showed those of 24 December 2026, of
+release 1.0.1 on its defaults, made in the same way on the same type of machine.
+The requests of both tests of a billion rows were the same files, by their
+SHA-256; those of the ten billion were made again from the same Parquet files by
+the same program, and their thousand parts are the same as before in rows, bytes
+and requests, not compared byte for byte. Before those they showed the ones of
+20 December, of release 1.0.1 too, made with one setting of the server off its
+default: `--index` was given the default list without the values of the
+resource's and the scope's attributes (`resource-attributes`). Each record is of
+the first load that was made for it. A second load of the ten billion rows by
+release 1.0.1, made on 24 December, is a repeat and no record: 3,518.2 seconds
+to the time shown, 4,373.2 to the table at rest, 60.2 bytes a row, and cold
+means of 226.1 and 703.1 ms. `siglake-notes.json` holds its figures under
+`repeat`, and its request lines are the two `second-load` files above.
 
 | Test | Record of | Load, s | Rows/s | At rest, s | Stored, bytes a row | Latency, ms | The 41, ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hippodrome 1B | 20 December | 213.1 | 4,693,391 | 213.1 | 29.8 | 137.7 / 67.5 / 20.8 |  |
-| Hippodrome 1B | 24 December | 188.7 | 5,300,222 | 188.7 | 33.7 | 129.3 / 63.7 / 20.1 |  |
-| Hard 1B | 20 December | 351.4 | 2,845,547 | 371.0 | 54.1 | 119.3 / 38.7 / 7.5 | 268.7 / 124.9 / 39.4 |
-| Hard 1B | 24 December | 362.8 | 2,756,426 | 394.2 | 61.4 | 115.6 / 24.4 / 6.1 | 257.6 / 112.1 / 31.0 |
-| Hard 10B | 20 December | 3,364.6 | 2,972,098 | 4,061.4 | 53.0 | 197.9 / 88.8 / 10.2 | 673.3 / 439.5 / 107.7 |
-| Hard 10B | 24 December | 3,547.2 | 2,819,162 | 4,394.7 | 60.2 | 218.9 / 88.8 / 11.0 | 702.3 / 444.9 / 106.8 |
+| Hippodrome 1B | 20 December, 1.0.1 | 213.1 | 4,693,391 | 213.1 | 29.8 | 137.7 / 67.5 / 20.8 |  |
+| Hippodrome 1B | 24 December, 1.0.1 | 188.7 | 5,300,222 | 188.7 | 33.7 | 129.3 / 63.7 / 20.1 |  |
+| Hippodrome 1B | 27 December, 1.0.3 | 215.0 | 4,650,843 | 215.0 | 33.7 | 126.4 / 61.0 / 16.0 |  |
+| Hard 1B | 20 December, 1.0.1 | 351.4 | 2,845,547 | 371.0 | 54.1 | 119.3 / 38.7 / 7.5 | 268.7 / 124.9 / 39.4 |
+| Hard 1B | 24 December, 1.0.1 | 362.8 | 2,756,426 | 394.2 | 61.4 | 115.6 / 24.4 / 6.1 | 257.6 / 112.1 / 31.0 |
+| Hard 1B | 27 December, 1.0.3 | 358.7 | 2,788,100 | 395.9 | 61.5 | 119.8 / 25.4 / 6.4 | 248.4 / 113.2 / 33.3 |
+| Hard 10B | 20 December, 1.0.1 | 3,364.6 | 2,972,098 | 4,061.4 | 53.0 | 197.9 / 88.8 / 10.2 | 673.3 / 439.5 / 107.7 |
+| Hard 10B | 24 December, 1.0.1 | 3,547.2 | 2,819,162 | 4,394.7 | 60.2 | 218.9 / 88.8 / 11.0 | 702.3 / 444.9 / 106.8 |
+| Hard 10B | 27 December, 1.0.3 | 3,555.8 | 2,812,288 | 6,297.2 | 60.3 | 212.8 / 89.2 / 11.9 | 627.6 / 389.5 / 106.1 |
 
 The load's time and rate are at the end each test's notes name: on Hippodrome
 the table at rest, on the hard corpus the first moment at which every row was
@@ -1007,21 +1010,16 @@ rest beside it. The latencies, cold, warm and fully cached, are geometric means
 over the 57 queries or the sixteen operations, and over the 41, of one figure a
 question: the median of its requests of that kind, and for a warm or fully
 cached figure of Hippodrome the lower of the medians of the second requests and
-of the third. At a billion rows the hard corpus was asked in six rounds of
-three requests on 20 December, and in three of six on 24 December; the requests
-of a kind are 15 where they were 12 for a warm figure, and 3 where they were 6
-for a cold one.
+of the third. At a billion rows the hard corpus was asked in six rounds of three
+requests on 20 December, and in three of six since; the requests of a kind are
+15 where they were 12 for a warm figure, and 3 where they were 6 for a cold one.
 
-No lower figure of 24 December is to be read as a gain of the defaults. Each
-record is of one load, and on the hard corpus at a billion rows a round had six
-requests where it had three: by the first three alone the sixteen's warm mean is
-25.8 ms and the 41's 115.7. Of two lower figures the cause is known: the shorter
-load on Hippodrome, and most of the fall in the sixteen's warm mean at a billion
-rows. The two cold means at ten billion rows are slower than they were.
-`siglake-notes.json` holds what both pages say beside these four, and the
-figures that the pages' words name and their data does not hold. The earlier
-records' request lines and settings are in this repository's history, under the
-names above.
+Each record is of one load. What a second load of one release gives was measured
+with release 1.0.1 at ten billion rows, and for the loading alone with 1.0.3 on
+Hippodrome (below). `siglake-notes.json` holds what both pages say beside a
+figure of Siglake's, and the figures that the pages' words name and their data
+does not hold. The earlier records' request lines and settings, and what the
+pages said of them, are in this repository's history, under the names above.
 
 ### How Siglake's loads were sent
 
@@ -1034,26 +1032,31 @@ The clients of the adapters for Datadog BYOC, OpenSearch and Quickwit read the
 Parquet and make their documents as they send them, and ClickHouse and DuckDB
 read the Parquet themselves, all inside their load times.
 
-On 26 December 2026 the billion rows of Hippodrome were also loaded with the
-step in the time, through an adapter for SearchBench that Limnion has prepared:
-`siglake loadgen --parquet` of release 1.0.2 read the Parquet file and made the
-requests as it sent them. The machine was of the same type (one m8gd.4xlarge in
-us-west-2, the table on S3 in the same region), the client ran on it beside the
+The billion rows of Hippodrome were also loaded with the step in the time,
+twice: `siglake loadgen --parquet` read the Parquet file and made the requests
+as it sent them. On 26 December 2026 an adapter for SearchBench that Limnion has
+prepared made the whole load, of release 1.0.2. On 27 December the same adapter
+started the server of release 1.0.3, and a script of ours ran that release's
+client as the adapter runs it. The machines were of the same type (m8gd.4xlarge
+in us-west-2, the table on S3 in the same region), the client ran beside the
 server, over sixteen connections as before, and the server had its defaults.
 
-| | The record, 24 December | The load of 26 December |
-| --- | ---: | ---: |
-| Release | 1.0.1 | 1.0.2 |
-| Requests | made beforehand, zstd | made while sending, not compressed |
-| Every row committed, s | 185.1 | 298.3 |
-| Rows/s to there | 5,403,537 | 3,351,823 |
-| Last merge ended, s | 188.7 | 329.5 |
-| Rows/s to there | 5,300,222 | 3,034,776 |
-| Wait for the table to go quiet before the last merge, s | none | about 30 |
-| Server's CPU, s | 2,821 | 3,223 |
-| Stored, bytes a row | 33.7 | 34.0 |
+| | The record, 27 December | Made while sending, 27 December | Made while sending, through the adapter, 26 December |
+| --- | ---: | ---: | ---: |
+| Release | 1.0.3 | 1.0.3 | 1.0.2 |
+| Requests | made beforehand, zstd | made while sending, not compressed | made while sending, not compressed |
+| Every row committed, s | 184.0 | 290.7 | 298.3 |
+| Rows/s to there | 5,433,676 | 3,440,012 | 3,351,823 |
+| Last merge ended, s | 215.0 | 322.7 | 329.5 |
+| Rows/s to there | 4,650,843 | 3,099,176 | 3,034,776 |
+| Wait for the table to go quiet before the last merge, s | about 30 | about 30 | about 30 |
+| Server's CPU, s | 2,772 | 3,142 | 3,223 |
+| Stored, bytes a row | 33.7 | 34.0 | 34.0 |
 
-The second column is read from two files here, as the run wrote them:
+The second column is read from
+`hippodrome-1b-siglake.while-sending.load-client.json`, the line its client
+wrote (without the run's label), and what it stored from a listing of the table.
+The third is read from two files here, as the run wrote them:
 
 - `hippodrome-1b-siglake.adapter-run.load-client.json`: the line the client
   wrote (`committed_seconds`, `settled_seconds`, their `_rows_per_s`,
@@ -1064,35 +1067,43 @@ The second column is read from two files here, as the run wrote them:
   (`phases.check`), the start of a reader and the count. `loaded_by` is a path
   on the test's machine.
 
-A server begins the last merges of a table 30 seconds after its last row
-(`--merge-quiet-secs`), which is the wait in the second column; `phases`
-gives 31.2 s from the last commit to the end of the merge.
+What decides the wait in the table is told below; `phases` of the third column's
+load gives 31.2 s from the last commit to the end of the merge.
 
-Five more loads of 26 December show what makes the difference between the two.
-All are of release 1.0.2 on one m8gd.4xlarge, the server on its defaults and
-started as the adapter starts it, the client beside it, sixteen connections, and
-an empty table on S3 each time.
+Five more loads of 26 December show what makes the difference between the two
+ways. All are of release 1.0.2 on one m8gd.4xlarge, the server on its defaults
+and started as the adapter starts it, the client beside it, sixteen connections,
+and an empty table on S3 each time.
 
 | | Requests | Every row committed, s | Last merge ended, s |
 | --- | --- | ---: | ---: |
-| The record, 1.0.1 | made beforehand, zstd | 185.1 | 188.7 |
+| The record of 24 December, 1.0.1 | made beforehand, zstd | 185.1 | 188.7 |
 | A | made beforehand, zstd | 183.3 | 214.5 |
 | A again | made beforehand, zstd | 183.5 | 214.3 |
 | B | made beforehand, not compressed | 221.2 | 253.2 |
 | C | made while sending, not compressed | 296.3 | 327.2 |
 | D | made while sending, zstd | 295.1 | 326.6 |
 
-- **The release is not the cause.** A was sent the record's requests, the same
-  file by its SHA-256, and had every row committed no later than the record.
+- **The release is not the cause.** A was sent the requests of the record of 24
+  December, the same file by its SHA-256, and had every row committed no later
+  than that record. The record shown now, sent the same file, had them at 184.0
+  s.
 - **Making the requests on the server's machine while sending them** costs 75 s
   (C against B) to 112 s (D against A) to the last commit.
 - **Sending them not compressed** costs 38 s where they were made beforehand (B
   against A). Where they are made while sending it is about the same either way
   (C against D). How the 38 s divide between client and server is not shown.
 - **The wait for a quiet table** was 30.1 s in each of the five, by the server's
-  own statistics, read once a second. The record's load had none: its last merge
-  began as the rows were committed. Why is not shown. The release does not decide
-  it, for 1.0.1 waited 30 s in the record of 20 December.
+  own statistics, read once a second. How many rows the last commits leave
+  decides it: a server merges freshly committed rows at once when ten million of
+  them have gathered (`--merge-target-rows`) or ten commits of about one size
+  (`--merge-factor`), and fewer when no row has been committed for 30 s
+  (`--merge-quiet-secs`). The five left 1.2 to 3.0 million and waited, as did
+  the record of 20 December, which left 9.1 million; that of 24 December left
+  11.0 million and did not. The record shown now left 1.7 million and waited.
+  Release 1.0.3 was loaded twice more in the same way, as repeats and no record:
+  at rest at 212.6 and 212.3 seconds, with every row in the table at 181.6 and
+  181.4. The wait came in all three loads.
 
 A billion rows were counted after each of the five, and no load had an error. B,
 C and D were run once each. `siglake prep` of 1.0.2 made the requests of A and B
@@ -1103,9 +1114,9 @@ order above (`label`, `mode`, `encoding`, `committed_seconds`,
 `settled_seconds`). The server's statistics and the time of `prep` are in no
 file here.
 
-The loads of 26 December are a note on the record and no records of their own.
-No importer reads their files, and a test holds the note's figures
-(`siglake-notes.json`) and these tables' to them.
+These loads are a note on the record and no records of their own. No importer
+reads their files, and a test holds the note's figures (`siglake-notes.json`)
+and these tables' to them.
 
 ## Not run, or not over
 

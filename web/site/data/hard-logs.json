@@ -49,11 +49,11 @@
   ]
  },
  "method": [
-  "Siglake's figures are of its release, run with the programs the release page holds. One machine did all the work and wrote its table to S3 in the same region: a load generator on it sent the rows as OTLP over HTTP, and the server synced each request to its write-ahead log before replying. The requests had been made from the test's Parquet files before the load began, and making them is in none of the load times shown. The server ran on the release's own defaults. Before the records shown now, this page showed those of 20 December 2026, of the same release, made with one setting of the server off its default: --index was given the default list without the values of the resource's and the scope's attributes (resource-attributes), for which no question of this test asks. On its defaults Siglake loads slower and stores more: at a billion and at ten billion rows 362.8 and 3,547.2 seconds to the time shown, and 61.4 and 60.2 bytes a row, where those records have 351.4 and 3,364.6, and 54.1 and 53.0. At a billion rows both times hold one merge that was under way when the last row was committed, 14.7 seconds of it in the earlier and 3.9 in this one. Counted until every row was in the table, the two are 336.7 and 358.9 seconds. At ten billion its cold means are slower too, 218.9 ms over the sixteen operations and 702.3 over the 41 queries, where they were 197.9 and 673.3: six questions, H15, G14, G24, G25, G30 and G31, read far more than they did. Over the first requests of both readers, which are as cold, the means are 5.3% and 3.9% slower. Asked again on 24 December, each table read as many megabytes for the six as before, so the difference is the table's. A second load on the defaults, made that day as a repeat, read 1 to 2% more than the first in each of the six, 10.3 GB cold between them, with cold means of 226.1 and 703.1 ms. In it the sixteen are slower without H15 too, by 4.4% over both readers. With the earlier setting there is one table of this size. The record is the first load. The sixteen's warm mean at a billion rows, 24.4 ms where it was 38.7, is not to be read as a gain of the defaults. The notes of its row say more of each. The questions were then asked of the table the server left, of a reader just started with the page cache dropped. Every request behind its query figures is a line of trials/records/hard-1b-, shaped-1b-, hard-10b- or shaped-10b-siglake.samples.jsonl.gz in this site's repository, and every one of the second load's a line of hard-10b- or shaped-10b-siglake.second-load.samples.jsonl.gz beside them.",
-  "The other engines' figures are runs of ours, not results from their publishers. All but Quickwit's were made with this repository's harness; Quickwit's were made by an earlier form of its scripts than the one here, which has been run at ten million rows only. There is one record an engine at a size, its table in S3, and where a record has a mark, what differed is said of it. Some engines were loaded or asked more than once. At a billion rows the sixteen operations were asked again of DuckDB and OpenSearch, each of a second table loaded the same way, and of Quickwit, whose table was opened from S3 on another node of the same type; the 41 queries were asked twice of Quickwit, and seven of them twice of OpenSearch. The later figures are shown, so Quickwit's load there is of one node and its query figures are of another. ClickHouse was loaded once more, the same way, for its 41. OpenSearch's merge at ten billion rows took longer than its adapter waits, the steps after it were run by a script of ours, line by line as the adapter has them, and its table was made with a volume added to the machine, so its load is not ranked. At ten billion Quickwit's sixteen were asked three times and the second asking is shown. The records keep the others and say why. None was run often enough to say how much its figures vary. Each engine's row gives its version, date, setup and rule as its own record states them. Siglake's requests had 120 seconds where the other engines' had 60; the longest of them took 7.8 seconds, so no answer turned on it.",
-  "The loads are each engine's own and are not the same work: an engine's row says what it was given and when its load was taken to have ended. Siglake's ends when every row was committed and no merge of rows just written was under way, 362.8 and 3,547.2 seconds in. Merges of older files were still going on: at a billion rows 4 were at work on 190,956,909 rows, and merges of 45,391,375 more rows were due; at ten billion 4 were at work on 187,441,990 rows, and merges and folds of 1,966,543,245 more rows were due. Its server ended those and what followed them, and the table was at rest at 394.2 and 4,394.7 seconds, which is 2,537,032 and 2,275,488 rows a second.",
-  "Quickwit's and ClickHouse's times also end with merges still going on, and Loki's with its index still being written. Quickwit's ends when every row could be searched, and its merges ended 94 seconds later at a billion rows and 73 at ten; ClickHouse's when the last of its inserts ended, and its merges ended 467 seconds later and 3,049; Loki's when its ingester held no chunk, and its index last changed 431 seconds later and 373. Siglake's table was at rest 31 seconds after its shown time at a billion rows and 848 at ten. OpenSearch's and DuckDB's times end with nothing left to do, which is the moment of Siglake's later figure. A row's settled time says when nothing changed any more, with the quiet wait that showed it where the record counts one.",
-  "Siglake's table is at rest after its last merge of any kind. The server's own wait before it merges what a quiet table has left is in that time, and what the sender and the run's script then waited is not, since nothing was merged in it. At ten billion rows the server worked 848 seconds more than the time shown, on 39 merges of older files, 30 folds that put 340,316,805 late rows into their days, and 145 other merges. The CPU time shown for its load is to that moment, at both sizes.",
+  "Siglake's figures are of its release, run with the programs the release page holds. One machine did all the work and wrote its table to S3 in the same region: a load generator on it sent the rows as OTLP over HTTP, and the server synced each request to its write-ahead log before replying. The requests had been made from the test's Parquet files before the load began, and making them is in none of the load times shown. The server ran on the release's own defaults. Before the records shown now, this page showed those of 24 December 2026, of release 1.0.1, also on its defaults, made in the same way and asked by the same rule. The billion's requests were the same file, by its SHA-256. Those of the ten billion were made again from the same Parquet files by the same program; their thousand parts are the same as before in rows, bytes and requests, and were not compared byte for byte. At a billion and at ten billion rows this release takes 358.7 and 3,555.8 seconds to the time shown and stores 61.5 and 60.3 bytes a row, where those records have 362.8 and 3,547.2, and 61.4 and 60.2. Counted until every row was in the table, this load of a billion took 358.4 seconds and the earlier one 358.9. At a billion rows the sixteen operations take 119.8 ms cold and 25.4 warm, where they took 115.6 and 24.4, and the 41 queries take 248.4 and 113.2, where they took 257.6 and 112.1. At ten billion rows the sixteen take 212.8 ms cold and 89.2 warm, where they took 218.9 and 88.8, and the 41 queries take 627.6 and 389.5, where they took 702.3 and 444.9. What a second load of one release gives was measured at this size: release 1.0.1 was loaded twice on 24 December, and the second table, a repeat, gave 226.1 and 89.5 ms over the sixteen and 703.1 and 446.0 over the 41. One of the 41 is slower by more than a tenth at both sizes, cold and warm: G12 (the commonest pair of words, as a phrase) takes 671.0 ms cold and 615.7 warm at a billion rows, where it took 569.4 and 534.7, and 3,765.5 and 3,764.5 at ten billion, where it took 3,270.8 and 3,243.9. None is faster by more than a tenth at both sizes, cold and warm. At ten billion rows alone five, which fetch the newest hundred rows with given words, take less than half as long warm: G32, G33, G35, G36 and G37. The questions were then asked of the table the server left, of a reader just started with the page cache dropped. Every request behind its query figures is a line of trials/records/hard-1b-, shaped-1b-, hard-10b- or shaped-10b-siglake.samples.jsonl.gz in this site's repository, and every one of that second load of release 1.0.1 a line of hard-10b- or shaped-10b-siglake.second-load.samples.jsonl.gz beside them.",
+  "The other engines' figures are runs of ours, not results from their publishers. All but Quickwit's were made with this repository's harness; Quickwit's were made by an earlier form of its scripts than the one here, which has been run at ten million rows only. There is one record an engine at a size, its table in S3, and where a record has a mark, what differed is said of it. Some engines were loaded or asked more than once. At a billion rows the sixteen operations were asked again of DuckDB and OpenSearch, each of a second table loaded the same way, and of Quickwit, whose table was opened from S3 on another node of the same type; the 41 queries were asked twice of Quickwit, and seven of them twice of OpenSearch. The later figures are shown, so Quickwit's load there is of one node and its query figures are of another. ClickHouse was loaded once more, the same way, for its 41. OpenSearch's merge at ten billion rows took longer than its adapter waits, the steps after it were run by a script of ours, line by line as the adapter has them, and its table was made with a volume added to the machine, so its load is not ranked. At ten billion Quickwit's sixteen were asked three times and the second asking is shown. The records keep the others and say why. None was run often enough to say how much its figures vary. Each engine's row gives its version, date, setup and rule as its own record states them. Siglake's requests had 120 seconds where the other engines' had 60; the longest of them took 8.2 seconds, so no answer turned on it.",
+  "The loads are each engine's own and are not the same work: an engine's row says what it was given and when its load was taken to have ended. Siglake's ends when every row was committed and no merge of rows just written was under way, 358.7 and 3,555.8 seconds in. Merges of older files were still going on: at a billion rows 4 were at work on 190,069,656 rows, and merges of 45,765,039 more rows were due; at ten billion 4 were at work on 184,920,716 rows, and merges and folds of 2,017,918,848 more rows were due. Its server ended those and what followed them, and the table was at rest at 395.9 and 6,297.2 seconds, which is 2,526,144 and 1,588,000 rows a second.",
+  "Quickwit's and ClickHouse's times also end with merges still going on, and Loki's with its index still being written. Quickwit's ends when every row could be searched, and its merges ended 94 seconds later at a billion rows and 73 at ten; ClickHouse's when the last of its inserts ended, and its merges ended 467 seconds later and 3,049; Loki's when its ingester held no chunk, and its index last changed 431 seconds later and 373. Siglake's table was at rest 37 seconds after its shown time at a billion rows and 2,741 at ten. OpenSearch's and DuckDB's times end with nothing left to do, which is the moment of Siglake's later figure. A row's settled time says when nothing changed any more, with the quiet wait that showed it where the record counts one.",
+  "Siglake's table is at rest after its last merge of any kind. The server's own wait before it merges what a quiet table has left is in that time, and what the sender and the run's script then waited is not, since nothing was merged in it. At ten billion rows the server worked 2,741 seconds more than the time shown, on 40 merges of older files, 31 folds that put 348,339,558 late rows into their days, and 154 other merges. In the record of 24 December, of release 1.0.1, it was 848 seconds more. Since release 1.0.2 the folds of a server share 8 GiB of its scratch disk by default, or less on a small disk (--merge-fold-room-mib), and in this load they ran one at a time, but for a smaller one near the end that ran beside another. A load of the release candidate 1.0.3-rc.1 with 32 GiB and no other setting changed ran about four at a time and was at rest after 4,427.6 seconds. That is one load and no record, and several folds at once need the memory for them. The CPU time shown for its load is to that moment, at both sizes.",
   "An engine that was not asked every question of a set, or did not answer one, is left out of the ranking for that set. Its mean and its sums of object-store traffic are over the questions it answered right, and each says how many those are.",
   "Datadog BYOC is in the Hippodrome test by its publisher's figures. It is not in the hard tests, because this site publishes no measurement of it that Datadog did not publish."
  ],
@@ -77,8 +77,8 @@
     {
      "engine": "siglake",
      "name": "Siglake",
-     "version": "1.0.1",
-     "date": "2026-12-24",
+     "version": "1.0.3",
+     "date": "2026-12-27",
      "origin": {
       "kind": "own"
      },
@@ -88,27 +88,27 @@
       "region": "us-west-2"
      },
      "load": {
-      "per_s": 2756426,
-      "mib_per_s": 2163,
-      "ack_per_s": 2865082,
-      "ack_mib_per_s": 2248,
-      "seconds": 362.78862556078053,
-      "engine_cpu_seconds": 5597,
+      "per_s": 2788100,
+      "mib_per_s": 2188,
+      "ack_per_s": 2874322,
+      "ack_mib_per_s": 2255,
+      "seconds": 358.66719271188265,
+      "engine_cpu_seconds": 5581,
       "until": "every row was committed and no merge of rows just written was under way",
       "settled": {
-       "seconds": 394.161,
+       "seconds": 395.86,
        "quiet_seconds": 0,
-       "per_s": 2537032
+       "per_s": 2526144
       }
      },
      "stored": {
-      "bytes": 61400000000,
-      "per_unit": 61.4,
-      "data_per_unit": 42.3,
+      "bytes": 61500000000,
+      "per_unit": 61.5,
+      "data_per_unit": 42.4,
       "index_per_unit": 19.1,
       "objects": {
        "kind": "files",
-       "count": 31
+       "count": 29
       }
      },
      "counted": 1000000000,
@@ -119,27 +119,27 @@
        "latency": {
         "asked": 16,
         "of": 16,
-        "cold_ms": 115.6,
-        "warm_ms": 24.4,
-        "cached_ms": 6.1
+        "cold_ms": 119.8,
+        "warm_ms": 25.4,
+        "cached_ms": 6.4
        },
        "checked": {
         "right": 16,
         "of": 16
        },
        "reads": {
-        "cold_gets": 681,
-        "cold_bytes": 695100000,
-        "warm_gets": 358,
-        "warm_bytes": 215600000,
+        "cold_gets": 664,
+        "cold_bytes": 713000000,
+        "warm_gets": 353,
+        "warm_bytes": 235000000,
         "questions": 16
        },
        "questions": {
         "H01": {
          "status": "right",
-         "cold_ms": 2.1,
-         "warm_ms": 0.6,
-         "cached_ms": 0.7,
+         "cold_ms": 2.3,
+         "warm_ms": 0.8,
+         "cached_ms": 0.8,
          "cold_gets": 0,
          "cold_bytes": 0,
          "warm_gets": 0,
@@ -147,181 +147,178 @@
         },
         "H02": {
          "status": "right",
-         "cold_ms": 82.2,
-         "warm_ms": 1.0,
-         "cached_ms": 1.0,
-         "cold_gets": 31,
-         "cold_bytes": 49100000,
+         "cold_ms": 93.5,
+         "warm_ms": 1.2,
+         "cached_ms": 1.1,
+         "cold_gets": 29,
+         "cold_bytes": 48200000,
          "warm_gets": 0,
          "warm_bytes": 0
         },
         "H03": {
          "status": "right",
-         "cold_ms": 81.3,
-         "warm_ms": 1.0,
-         "cached_ms": 1.0,
-         "cold_gets": 31,
-         "cold_bytes": 49100000,
+         "cold_ms": 79.1,
+         "warm_ms": 1.1,
+         "cached_ms": 1.1,
+         "cold_gets": 29,
+         "cold_bytes": 48200000,
          "warm_gets": 0,
          "warm_bytes": 0
         },
         "H04": {
          "status": "right",
-         "cold_ms": 166.6,
-         "warm_ms": 64.5,
-         "cached_ms": 27.2,
-         "cold_gets": 130,
-         "cold_bytes": 64200000,
-         "warm_gets": 93,
-         "warm_bytes": 15100000
+         "cold_ms": 175.7,
+         "warm_ms": 69.7,
+         "cached_ms": 30.9,
+         "cold_gets": 124,
+         "cold_bytes": 63100000,
+         "warm_gets": 91,
+         "warm_bytes": 15000000
         },
         "H05": {
          "status": "right",
-         "cold_ms": 198.3,
-         "warm_ms": 156.2,
-         "cached_ms": 19.6,
-         "cold_gets": 93,
-         "cold_bytes": 174300000,
-         "warm_gets": 68,
+         "cold_ms": 198.4,
+         "warm_ms": 157.7,
+         "cached_ms": 18.4,
+         "cold_gets": 87,
+         "cold_bytes": 173400000,
+         "warm_gets": 64,
          "warm_bytes": 125200000
         },
         "H06": {
          "status": "right",
-         "cold_ms": 75.0,
-         "warm_ms": 30.1,
-         "cached_ms": 1.1,
+         "cold_ms": 78.6,
+         "warm_ms": 30.9,
+         "cached_ms": 1.2,
          "cold_gets": 11,
-         "cold_bytes": 6300000,
+         "cold_bytes": 6500000,
          "warm_gets": 6,
          "warm_bytes": 0
         },
         "H07": {
          "status": "right",
-         "cold_ms": 64.9,
-         "warm_ms": 27.3,
+         "cold_ms": 55.3,
+         "warm_ms": 27.0,
          "cached_ms": 1.1,
          "cold_gets": 4,
-         "cold_bytes": 1200000,
+         "cold_bytes": 1300000,
          "warm_gets": 2,
          "warm_bytes": 0
         },
         "H08": {
          "status": "right",
-         "cold_ms": 389.9,
-         "warm_ms": 164.4,
-         "cached_ms": 58.0,
-         "cold_gets": 43,
-         "cold_bytes": 40600000,
+         "cold_ms": 398.0,
+         "warm_ms": 165.2,
+         "cached_ms": 57.1,
+         "cold_gets": 42,
+         "cold_bytes": 40900000,
          "warm_gets": 22,
-         "warm_bytes": 20500000
+         "warm_bytes": 20800000
         },
         "H09": {
          "status": "right",
-         "cold_ms": 252.1,
-         "warm_ms": 89.2,
-         "cached_ms": 17.4,
-         "cold_gets": 13,
-         "cold_bytes": 13600000,
-         "warm_gets": 6,
-         "warm_bytes": 8600000
+         "cold_ms": 255.3,
+         "warm_ms": 99.5,
+         "cached_ms": 23.1,
+         "cold_gets": 16,
+         "cold_bytes": 20900000,
+         "warm_gets": 9,
+         "warm_bytes": 15400000
         },
         "H10": {
          "status": "right",
-         "cold_ms": 547.5,
-         "warm_ms": 160.8,
-         "cached_ms": 44.7,
-         "cold_gets": 67,
-         "cold_bytes": 71300000,
+         "cold_ms": 542.9,
+         "warm_ms": 162.7,
+         "cached_ms": 44.1,
+         "cold_gets": 70,
+         "cold_bytes": 77100000,
          "warm_gets": 32,
-         "warm_bytes": 26100000
+         "warm_bytes": 31900000
         },
         "H11": {
          "status": "right",
-         "cold_ms": 266.0,
-         "warm_ms": 102.1,
-         "cached_ms": 5.9,
-         "cold_gets": 19,
-         "cold_bytes": 12300000,
-         "warm_gets": 12,
-         "warm_bytes": 7300000
+         "cold_ms": 264.8,
+         "warm_ms": 112.9,
+         "cached_ms": 7.2,
+         "cold_gets": 22,
+         "cold_bytes": 19400000,
+         "warm_gets": 15,
+         "warm_bytes": 13900000
         },
         "H12": {
          "status": "right",
-         "cold_ms": 85.2,
-         "warm_ms": 1.0,
-         "cached_ms": 1.0,
-         "cold_gets": 31,
-         "cold_bytes": 49100000,
+         "cold_ms": 147.0,
+         "warm_ms": 1.1,
+         "cached_ms": 1.1,
+         "cold_gets": 30,
+         "cold_bytes": 48200000,
          "warm_gets": 0,
          "warm_bytes": 0
         },
         "H13": {
          "status": "right",
-         "cold_ms": 109.6,
-         "warm_ms": 32.6,
-         "cached_ms": 1.2,
-         "cold_gets": 45,
-         "cold_bytes": 49100000,
-         "warm_gets": 15,
+         "cold_ms": 121.3,
+         "warm_ms": 32.3,
+         "cached_ms": 1.3,
+         "cold_gets": 44,
+         "cold_bytes": 48300000,
+         "warm_gets": 14,
          "warm_bytes": 100000
         },
         "H14": {
          "status": "right",
-         "cold_ms": 129.6,
-         "warm_ms": 51.4,
-         "cached_ms": 15.9,
-         "cold_gets": 62,
-         "cold_bytes": 50500000,
-         "warm_gets": 34,
+         "cold_ms": 114.1,
+         "warm_ms": 46.6,
+         "cached_ms": 15.8,
+         "cold_gets": 58,
+         "cold_bytes": 49500000,
+         "warm_gets": 31,
          "warm_bytes": 1400000
         },
         "H15": {
          "status": "right",
-         "cold_ms": 137.7,
-         "warm_ms": 75.8,
-         "cached_ms": 32.9,
-         "cold_gets": 91,
-         "cold_bytes": 53600000,
-         "warm_gets": 64,
-         "warm_bytes": 4600000
+         "cold_ms": 133.4,
+         "warm_ms": 73.9,
+         "cached_ms": 32.7,
+         "cold_gets": 84,
+         "cold_bytes": 52600000,
+         "warm_gets": 59,
+         "warm_bytes": 4400000
         },
         "H16": {
          "status": "right",
-         "cold_ms": 187.3,
-         "warm_ms": 96.0,
-         "cached_ms": 51.9,
-         "cold_gets": 10,
-         "cold_bytes": 10800000,
-         "warm_gets": 4,
-         "warm_bytes": 6700000
+         "cold_ms": 178.5,
+         "warm_ms": 85.8,
+         "cached_ms": 32.1,
+         "cold_gets": 14,
+         "cold_bytes": 15400000,
+         "warm_gets": 8,
+         "warm_bytes": 6900000
         }
        },
        "families": {
         "count": {
          "asked": 14,
          "of": 14,
-         "cold_ms": 110.229,
-         "warm_ms": 20.29,
-         "cached_ms": 4.662
+         "cold_ms": 115.653,
+         "warm_ms": 21.609,
+         "cached_ms": 5.043
         },
         "group_by": {
          "asked": 1,
          "of": 1,
-         "cold_ms": 137.7,
-         "warm_ms": 75.8,
-         "cached_ms": 32.9
+         "cold_ms": 133.4,
+         "warm_ms": 73.9,
+         "cached_ms": 32.7
         },
         "recent": {
          "asked": 1,
          "of": 1,
-         "cold_ms": 187.3,
-         "warm_ms": 96.0,
-         "cached_ms": 51.9
+         "cold_ms": 178.5,
+         "warm_ms": 85.8,
+         "cached_ms": 32.1
         }
        },
-       "notes": [
-        "This warm mean is lower than the 38.7 ms of the record this one replaced, of 20 December 2026, and that is not to be read as a gain of the defaults. Most of it is two of the sixteen, scattered_word (H02) and clustered_word (H03): 22.8 and 26.6 ms then, with one request of the store each, and 1.0 ms each here with none. The end of that load had left a file of 76,173 late rows, whose index does not list the word of either in its directory, and that request was for a block of it. The smallest file this load left holds 1,399,223 rows. Over the other fourteen the mean is 38.4 ms here and was 41.3."
-       ],
        "place": {
         "cold": 1,
         "warm": 1
@@ -333,454 +330,454 @@
        "latency": {
         "asked": 41,
         "of": 41,
-        "cold_ms": 257.6,
-        "warm_ms": 112.1,
-        "cached_ms": 31.0
+        "cold_ms": 248.4,
+        "warm_ms": 113.2,
+        "cached_ms": 33.3
        },
        "checked": {
         "right": 41,
         "of": 41
        },
        "reads": {
-        "cold_gets": 6870,
-        "cold_bytes": 5001200000,
-        "warm_gets": 5644,
-        "warm_bytes": 3462500000,
+        "cold_gets": 6610,
+        "cold_bytes": 5144100000,
+        "warm_gets": 5494,
+        "warm_bytes": 3600100000,
         "questions": 41
        },
        "questions": {
         "G01": {
          "status": "right",
-         "cold_ms": 101.3,
-         "warm_ms": 1.0,
-         "cached_ms": 1.0,
-         "cold_gets": 31,
-         "cold_bytes": 49100000,
+         "cold_ms": 88.5,
+         "warm_ms": 1.2,
+         "cached_ms": 1.1,
+         "cold_gets": 29,
+         "cold_bytes": 48200000,
          "warm_gets": 0,
          "warm_bytes": 0
         },
         "G02": {
          "status": "right",
-         "cold_ms": 84.0,
-         "warm_ms": 1.0,
-         "cached_ms": 1.0,
-         "cold_gets": 31,
-         "cold_bytes": 49100000,
+         "cold_ms": 89.0,
+         "warm_ms": 1.2,
+         "cached_ms": 1.2,
+         "cold_gets": 29,
+         "cold_bytes": 48200000,
          "warm_gets": 0,
          "warm_bytes": 0
         },
         "G03": {
          "status": "right",
-         "cold_ms": 149.5,
-         "warm_ms": 35.8,
-         "cached_ms": 1.2,
-         "cold_gets": 61,
-         "cold_bytes": 49200000,
-         "warm_gets": 30,
+         "cold_ms": 106.9,
+         "warm_ms": 33.8,
+         "cached_ms": 1.4,
+         "cold_gets": 55,
+         "cold_bytes": 48300000,
+         "warm_gets": 27,
          "warm_bytes": 200000
         },
         "G04": {
          "status": "right",
-         "cold_ms": 101.4,
-         "warm_ms": 31.7,
-         "cached_ms": 1.1,
-         "cold_gets": 34,
-         "cold_bytes": 49100000,
+         "cold_ms": 102.4,
+         "warm_ms": 29.3,
+         "cached_ms": 1.3,
+         "cold_gets": 32,
+         "cold_bytes": 48200000,
          "warm_gets": 3,
          "warm_bytes": 0
         },
         "G05": {
          "status": "right",
-         "cold_ms": 177.7,
-         "warm_ms": 84.9,
-         "cached_ms": 45.3,
-         "cold_gets": 93,
-         "cold_bytes": 93000000,
-         "warm_gets": 65,
+         "cold_ms": 147.5,
+         "warm_ms": 85.3,
+         "cached_ms": 41.0,
+         "cold_gets": 87,
+         "cold_bytes": 92100000,
+         "warm_gets": 62,
          "warm_bytes": 44000000
         },
         "G06": {
          "status": "right",
-         "cold_ms": 149.1,
-         "warm_ms": 76.0,
-         "cached_ms": 31.5,
-         "cold_gets": 94,
-         "cold_bytes": 79700000,
-         "warm_gets": 66,
+         "cold_ms": 148.7,
+         "warm_ms": 71.3,
+         "cached_ms": 29.8,
+         "cold_gets": 88,
+         "cold_bytes": 78800000,
+         "warm_gets": 63,
          "warm_bytes": 30700000
         },
         "G07": {
          "status": "right",
-         "cold_ms": 173.1,
-         "warm_ms": 70.5,
-         "cached_ms": 19.6,
-         "cold_gets": 96,
-         "cold_bytes": 62500000,
-         "warm_gets": 65,
+         "cold_ms": 140.9,
+         "warm_ms": 57.1,
+         "cached_ms": 19.2,
+         "cold_gets": 88,
+         "cold_bytes": 61600000,
+         "warm_gets": 59,
          "warm_bytes": 13400000
         },
         "G08": {
          "status": "right",
-         "cold_ms": 174.5,
-         "warm_ms": 62.3,
-         "cached_ms": 14.9,
-         "cold_gets": 104,
-         "cold_bytes": 53000000,
-         "warm_gets": 63,
+         "cold_ms": 164.8,
+         "warm_ms": 55.5,
+         "cached_ms": 15.5,
+         "cold_gets": 97,
+         "cold_bytes": 52100000,
+         "warm_gets": 58,
          "warm_bytes": 4000000
         },
         "G09": {
          "status": "right",
-         "cold_ms": 206.0,
-         "warm_ms": 89.9,
-         "cached_ms": 45.8,
-         "cold_gets": 94,
-         "cold_bytes": 93000000,
-         "warm_gets": 65,
+         "cold_ms": 158.3,
+         "warm_ms": 85.8,
+         "cached_ms": 41.3,
+         "cold_gets": 87,
+         "cold_bytes": 92100000,
+         "warm_gets": 62,
          "warm_bytes": 44000000
         },
         "G10": {
          "status": "right",
-         "cold_ms": 190.9,
-         "warm_ms": 67.7,
-         "cached_ms": 22.0,
-         "cold_gets": 144,
-         "cold_bytes": 64500000,
-         "warm_gets": 96,
+         "cold_ms": 190.4,
+         "warm_ms": 62.5,
+         "cached_ms": 21.7,
+         "cold_gets": 134,
+         "cold_bytes": 63600000,
+         "warm_gets": 88,
          "warm_bytes": 15500000
         },
         "G11": {
          "status": "right",
-         "cold_ms": 173.7,
-         "warm_ms": 60.4,
-         "cached_ms": 15.1,
-         "cold_gets": 147,
-         "cold_bytes": 49700000,
-         "warm_gets": 94,
-         "warm_bytes": 700000
+         "cold_ms": 193.7,
+         "warm_ms": 57.0,
+         "cached_ms": 15.3,
+         "cold_gets": 139,
+         "cold_bytes": 48800000,
+         "warm_gets": 87,
+         "warm_bytes": 600000
         },
         "G12": {
          "status": "right",
-         "cold_ms": 569.4,
-         "warm_ms": 534.7,
-         "cached_ms": 441.5,
-         "cold_gets": 187,
-         "cold_bytes": 149900000,
-         "warm_gets": 132,
+         "cold_ms": 671.0,
+         "warm_ms": 615.7,
+         "cached_ms": 528.2,
+         "cold_gets": 175,
+         "cold_bytes": 149000000,
+         "warm_gets": 127,
          "warm_bytes": 100800000
         },
         "G13": {
          "status": "right",
-         "cold_ms": 215.8,
-         "warm_ms": 84.3,
-         "cached_ms": 31.6,
-         "cold_gets": 194,
-         "cold_bytes": 80800000,
-         "warm_gets": 130,
+         "cold_ms": 212.4,
+         "warm_ms": 80.2,
+         "cached_ms": 34.0,
+         "cold_gets": 185,
+         "cold_bytes": 79900000,
+         "warm_gets": 117,
          "warm_bytes": 31700000
         },
         "G14": {
          "status": "right",
-         "cold_ms": 290.7,
-         "warm_ms": 188.6,
-         "cached_ms": 89.8,
-         "cold_gets": 336,
-         "cold_bytes": 169100000,
-         "warm_gets": 247,
-         "warm_bytes": 120000000
+         "cold_ms": 292.0,
+         "warm_ms": 210.1,
+         "cached_ms": 89.1,
+         "cold_gets": 316,
+         "cold_bytes": 168200000,
+         "warm_gets": 228,
+         "warm_bytes": 120100000
         },
         "G15": {
          "status": "right",
-         "cold_ms": 236.4,
-         "warm_ms": 99.9,
-         "cached_ms": 38.2,
-         "cold_gets": 143,
-         "cold_bytes": 104800000,
-         "warm_gets": 108,
+         "cold_ms": 173.4,
+         "warm_ms": 93.5,
+         "cached_ms": 35.8,
+         "cold_gets": 132,
+         "cold_bytes": 103900000,
+         "warm_gets": 105,
          "warm_bytes": 55700000
         },
         "G16": {
          "status": "right",
-         "cold_ms": 202.7,
-         "warm_ms": 62.6,
-         "cached_ms": 21.1,
-         "cold_gets": 107,
-         "cold_bytes": 65300000,
-         "warm_gets": 62,
+         "cold_ms": 159.9,
+         "warm_ms": 66.6,
+         "cached_ms": 19.3,
+         "cold_gets": 99,
+         "cold_bytes": 64400000,
+         "warm_gets": 58,
          "warm_bytes": 16200000
         },
         "G17": {
          "status": "right",
-         "cold_ms": 298.8,
-         "warm_ms": 164.1,
-         "cached_ms": 50.5,
-         "cold_gets": 1224,
-         "cold_bytes": 125800000,
-         "warm_gets": 1150,
-         "warm_bytes": 76800000
+         "cold_ms": 302.0,
+         "warm_ms": 157.4,
+         "cached_ms": 47.7,
+         "cold_gets": 1143,
+         "cold_bytes": 123800000,
+         "warm_gets": 1079,
+         "warm_bytes": 75600000
         },
         "G18": {
          "status": "right",
-         "cold_ms": 177.4,
-         "warm_ms": 93.3,
-         "cached_ms": 47.5,
-         "cold_gets": 93,
-         "cold_bytes": 93000000,
-         "warm_gets": 66,
+         "cold_ms": 146.4,
+         "warm_ms": 86.1,
+         "cached_ms": 42.4,
+         "cold_gets": 87,
+         "cold_bytes": 92100000,
+         "warm_gets": 62,
          "warm_bytes": 44000000
         },
         "G19": {
          "status": "right",
-         "cold_ms": 177.3,
-         "warm_ms": 79.4,
-         "cached_ms": 35.8,
-         "cold_gets": 127,
-         "cold_bytes": 83600000,
-         "warm_gets": 98,
+         "cold_ms": 153.5,
+         "warm_ms": 77.8,
+         "cached_ms": 34.8,
+         "cold_gets": 117,
+         "cold_bytes": 82700000,
+         "warm_gets": 93,
          "warm_bytes": 34500000
         },
         "G20": {
          "status": "right",
-         "cold_ms": 565.3,
-         "warm_ms": 142.9,
-         "cached_ms": 25.9,
-         "cold_gets": 56,
-         "cold_bytes": 42700000,
+         "cold_ms": 496.6,
+         "warm_ms": 149.1,
+         "cached_ms": 27.6,
+         "cold_gets": 52,
+         "cold_bytes": 42100000,
          "warm_gets": 29,
-         "warm_bytes": 23900000
+         "warm_bytes": 24600000
         },
         "G21": {
          "status": "right",
-         "cold_ms": 568.4,
-         "warm_ms": 187.3,
-         "cached_ms": 57.4,
-         "cold_gets": 79,
-         "cold_bytes": 51100000,
-         "warm_gets": 46,
-         "warm_bytes": 29300000
+         "cold_ms": 535.2,
+         "warm_ms": 196.3,
+         "cached_ms": 56.7,
+         "cold_gets": 80,
+         "cold_bytes": 48000000,
+         "warm_gets": 48,
+         "warm_bytes": 26300000
         },
         "G22": {
          "status": "right",
-         "cold_ms": 354.0,
-         "warm_ms": 171.0,
-         "cached_ms": 28.4,
-         "cold_gets": 59,
-         "cold_bytes": 41000000,
-         "warm_gets": 47,
-         "warm_bytes": 22100000
+         "cold_ms": 387.7,
+         "warm_ms": 185.0,
+         "cached_ms": 31.3,
+         "cold_gets": 52,
+         "cold_bytes": 39200000,
+         "warm_gets": 41,
+         "warm_bytes": 21700000
         },
         "G23": {
          "status": "right",
-         "cold_ms": 121.7,
-         "warm_ms": 56.2,
-         "cached_ms": 18.3,
-         "cold_gets": 93,
-         "cold_bytes": 58700000,
-         "warm_gets": 66,
+         "cold_ms": 155.0,
+         "warm_ms": 66.9,
+         "cached_ms": 18.4,
+         "cold_gets": 87,
+         "cold_bytes": 57900000,
+         "warm_gets": 62,
          "warm_bytes": 9700000
         },
         "G24": {
          "status": "right",
-         "cold_ms": 239.1,
-         "warm_ms": 191.8,
-         "cached_ms": 84.6,
-         "cold_gets": 224,
-         "cold_bytes": 164700000,
-         "warm_gets": 202,
-         "warm_bytes": 115700000
+         "cold_ms": 239.8,
+         "warm_ms": 183.5,
+         "cached_ms": 77.5,
+         "cold_gets": 215,
+         "cold_bytes": 163600000,
+         "warm_gets": 193,
+         "warm_bytes": 115500000
         },
         "G25": {
          "status": "right",
-         "cold_ms": 290.5,
-         "warm_ms": 240.0,
-         "cached_ms": 258.7,
-         "cold_gets": 194,
-         "cold_bytes": 145600000,
-         "warm_gets": 166,
-         "warm_bytes": 96600000
+         "cold_ms": 283.3,
+         "warm_ms": 232.8,
+         "cached_ms": 252.1,
+         "cold_gets": 187,
+         "cold_bytes": 144500000,
+         "warm_gets": 163,
+         "warm_bytes": 96300000
         },
         "G26": {
          "status": "right",
-         "cold_ms": 1018.2,
-         "warm_ms": 911.8,
-         "cached_ms": 423.7,
-         "cold_gets": 948,
-         "cold_bytes": 961500000,
-         "warm_gets": 984,
-         "warm_bytes": 912400000
+         "cold_ms": 992.2,
+         "warm_ms": 916.0,
+         "cached_ms": 419.9,
+         "cold_gets": 931,
+         "cold_bytes": 959800000,
+         "warm_gets": 957,
+         "warm_bytes": 911700000
         },
         "G27": {
          "status": "right",
-         "cold_ms": 843.5,
-         "warm_ms": 498.9,
-         "cached_ms": 274.1,
-         "cold_gets": 204,
-         "cold_bytes": 196300000,
-         "warm_gets": 152,
-         "warm_bytes": 177400000
+         "cold_ms": 835.1,
+         "warm_ms": 498.8,
+         "cached_ms": 277.2,
+         "cold_gets": 218,
+         "cold_bytes": 227500000,
+         "warm_gets": 163,
+         "warm_bytes": 210000000
         },
         "G28": {
          "status": "right",
-         "cold_ms": 649.0,
-         "warm_ms": 491.0,
-         "cached_ms": 256.8,
-         "cold_gets": 161,
-         "cold_bytes": 211600000,
-         "warm_gets": 157,
-         "warm_bytes": 192800000
+         "cold_ms": 715.5,
+         "warm_ms": 517.1,
+         "cached_ms": 261.1,
+         "cold_gets": 167,
+         "cold_bytes": 252300000,
+         "warm_gets": 165,
+         "warm_bytes": 234800000
         },
         "G29": {
          "status": "right",
-         "cold_ms": 713.8,
-         "warm_ms": 505.7,
+         "cold_ms": 699.9,
+         "warm_ms": 508.5,
          "cached_ms": 258.2,
-         "cold_gets": 188,
-         "cold_bytes": 196800000,
-         "warm_gets": 182,
-         "warm_bytes": 177900000
+         "cold_gets": 183,
+         "cold_bytes": 227700000,
+         "warm_gets": 186,
+         "warm_bytes": 210200000
         },
         "G30": {
          "status": "right",
-         "cold_ms": 740.7,
-         "warm_ms": 713.9,
-         "cached_ms": 698.9,
-         "cold_gets": 338,
-         "cold_bytes": 264500000,
-         "warm_gets": 309,
-         "warm_bytes": 215500000
+         "cold_ms": 704.7,
+         "warm_ms": 639.2,
+         "cached_ms": 613.5,
+         "cold_gets": 315,
+         "cold_bytes": 263300000,
+         "warm_gets": 308,
+         "warm_bytes": 215200000
         },
         "G31": {
          "status": "right",
-         "cold_ms": 233.0,
-         "warm_ms": 178.9,
-         "cached_ms": 82.3,
-         "cold_gets": 224,
-         "cold_bytes": 155200000,
-         "warm_gets": 200,
-         "warm_bytes": 106200000
+         "cold_ms": 215.6,
+         "warm_ms": 175.8,
+         "cached_ms": 74.0,
+         "cold_gets": 213,
+         "cold_bytes": 154200000,
+         "warm_gets": 193,
+         "warm_bytes": 106000000
         },
         "G32": {
          "status": "right",
-         "cold_ms": 337.5,
-         "warm_ms": 243.9,
-         "cached_ms": 39.6,
-         "cold_gets": 71,
-         "cold_bytes": 133700000,
-         "warm_gets": 54,
-         "warm_bytes": 122000000
+         "cold_ms": 339.4,
+         "warm_ms": 260.2,
+         "cached_ms": 46.3,
+         "cold_gets": 75,
+         "cold_bytes": 146400000,
+         "warm_gets": 62,
+         "warm_bytes": 130700000
         },
         "G33": {
          "status": "right",
-         "cold_ms": 278.3,
-         "warm_ms": 214.4,
-         "cached_ms": 30.1,
-         "cold_gets": 60,
-         "cold_bytes": 136200000,
-         "warm_gets": 54,
-         "warm_bytes": 133600000
+         "cold_ms": 263.0,
+         "warm_ms": 216.4,
+         "cached_ms": 34.0,
+         "cold_gets": 63,
+         "cold_bytes": 134100000,
+         "warm_gets": 59,
+         "warm_bytes": 130200000
         },
         "G34": {
          "status": "right",
-         "cold_ms": 666.3,
-         "warm_ms": 209.9,
-         "cached_ms": 39.6,
-         "cold_gets": 239,
-         "cold_bytes": 188700000,
+         "cold_ms": 630.1,
+         "warm_ms": 229.4,
+         "cached_ms": 43.5,
+         "cold_gets": 237,
+         "cold_bytes": 181300000,
          "warm_gets": 143,
-         "warm_bytes": 90700000
+         "warm_bytes": 89400000
         },
         "G35": {
          "status": "right",
-         "cold_ms": 257.1,
-         "warm_ms": 205.8,
-         "cached_ms": 24.6,
-         "cold_gets": 74,
-         "cold_bytes": 137100000,
-         "warm_gets": 67,
-         "warm_bytes": 126400000
+         "cold_ms": 276.5,
+         "warm_ms": 228.1,
+         "cached_ms": 33.5,
+         "cold_gets": 79,
+         "cold_bytes": 141400000,
+         "warm_gets": 76,
+         "warm_bytes": 137200000
         },
         "G36": {
          "status": "right",
-         "cold_ms": 286.1,
-         "warm_ms": 218.7,
-         "cached_ms": 35.6,
-         "cold_gets": 65,
-         "cold_bytes": 140500000,
-         "warm_gets": 59,
-         "warm_bytes": 136600000
+         "cold_ms": 285.0,
+         "warm_ms": 232.2,
+         "cached_ms": 38.1,
+         "cold_gets": 75,
+         "cold_bytes": 157200000,
+         "warm_gets": 66,
+         "warm_bytes": 145300000
         },
         "G37": {
          "status": "right",
-         "cold_ms": 428.3,
-         "warm_ms": 288.6,
-         "cached_ms": 62.1,
-         "cold_gets": 86,
-         "cold_bytes": 145900000,
-         "warm_gets": 71,
-         "warm_bytes": 129700000
+         "cold_ms": 419.7,
+         "warm_ms": 299.7,
+         "cached_ms": 68.3,
+         "cold_gets": 89,
+         "cold_bytes": 168000000,
+         "warm_gets": 77,
+         "warm_bytes": 137300000
         },
         "G38": {
          "status": "right",
-         "cold_ms": 222.9,
-         "warm_ms": 132.4,
-         "cached_ms": 5.4,
-         "cold_gets": 96,
-         "cold_bytes": 27600000,
-         "warm_gets": 82,
-         "warm_bytes": 7700000
+         "cold_ms": 213.5,
+         "warm_ms": 134.7,
+         "cached_ms": 6.5,
+         "cold_gets": 105,
+         "cold_bytes": 34300000,
+         "warm_gets": 93,
+         "warm_bytes": 10400000
         },
         "G39": {
          "status": "right",
-         "cold_ms": 187.9,
-         "warm_ms": 98.9,
-         "cached_ms": 12.3,
-         "cold_gets": 27,
-         "cold_bytes": 22400000,
-         "warm_gets": 9,
-         "warm_bytes": 2400000
+         "cold_ms": 210.3,
+         "warm_ms": 108.7,
+         "cached_ms": 15.9,
+         "cold_gets": 24,
+         "cold_bytes": 27000000,
+         "warm_gets": 8,
+         "warm_bytes": 3100000
         },
         "G40": {
          "status": "right",
-         "cold_ms": 101.3,
-         "warm_ms": 59.2,
-         "cached_ms": 3.0,
+         "cold_ms": 105.8,
+         "warm_ms": 63.2,
+         "cached_ms": 5.6,
          "cold_gets": 16,
-         "cold_bytes": 7200000,
+         "cold_bytes": 13400000,
          "warm_gets": 6,
-         "warm_bytes": 500000
+         "warm_bytes": 1000000
         },
         "G41": {
          "status": "right",
-         "cold_ms": 112.9,
-         "warm_ms": 72.5,
-         "cached_ms": 5.0,
+         "cold_ms": 131.7,
+         "warm_ms": 76.3,
+         "cached_ms": 13.6,
          "cold_gets": 28,
-         "cold_bytes": 8000000,
-         "warm_gets": 19,
-         "warm_bytes": 1200000
+         "cold_bytes": 14900000,
+         "warm_gets": 18,
+         "warm_bytes": 2500000
         }
        },
        "families": {
         "count": {
          "asked": 23,
          "of": 23,
-         "cold_ms": 205.5,
-         "warm_ms": 62.5,
-         "cached_ms": 19.6
+         "cold_ms": 191.8,
+         "warm_ms": 62.4,
+         "cached_ms": 20.0
         },
         "group_by": {
          "asked": 8,
          "of": 8,
-         "cold_ms": 512.6,
-         "warm_ms": 400.7,
-         "cached_ms": 236.2
+         "cold_ms": 505.8,
+         "warm_ms": 393.7,
+         "cached_ms": 226.6
         },
         "recent": {
          "asked": 10,
          "of": 10,
-         "cold_ms": 249.7,
-         "warm_ms": 155.0,
-         "cached_ms": 17.5
+         "cold_ms": 255.0,
+         "warm_ms": 164.5,
+         "cached_ms": 23.3
         }
        },
        "place": {
@@ -792,13 +789,13 @@
      "notes": [],
      "cost": {
       "load": {
-       "usd_per_billion": 0.09297063177704269,
+       "usd_per_billion": 0.09191444591896514,
        "usd_per_hour": 0.92256,
        "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
        "why_not": null
       },
       "stored": {
-       "usd_per_month_per_billion": 1.3152137398719788,
+       "usd_per_month_per_billion": 1.3173557817935944,
        "usd_per_gb_month": 0.023,
        "price": "$0.023 per GB - first 50 TB / month of storage used",
        "store": "Amazon S3 Standard",
@@ -5495,7 +5492,7 @@
    "downloads": {
     "records": {
      "file": "data/hard-logs-1b-records.csv",
-     "bytes": 5863
+     "bytes": 5862
     },
     "sets": {
      "operations": {
@@ -5505,11 +5502,11 @@
       },
       "families": {
        "file": "data/hard-logs-1b-operations-families.csv",
-       "bytes": 12600
+       "bytes": 12601
       },
       "questions": {
        "file": "data/hard-logs-1b-operations-questions.csv",
-       "bytes": 75012
+       "bytes": 75015
       }
      },
      "shaped": {
@@ -5519,11 +5516,11 @@
       },
       "families": {
        "file": "data/hard-logs-1b-shaped-families.csv",
-       "bytes": 13024
+       "bytes": 12976
       },
       "questions": {
        "file": "data/hard-logs-1b-shaped-questions.csv",
-       "bytes": 190411
+       "bytes": 190414
       }
      }
     }
@@ -5546,8 +5543,8 @@
     {
      "engine": "siglake",
      "name": "Siglake",
-     "version": "1.0.1",
-     "date": "2026-12-24",
+     "version": "1.0.3",
+     "date": "2026-12-27",
      "origin": {
       "kind": "own"
      },
@@ -5557,27 +5554,27 @@
       "region": "us-west-2"
      },
      "load": {
-      "per_s": 2819162,
-      "mib_per_s": 2212,
-      "ack_per_s": 2839050,
-      "ack_mib_per_s": 2228,
-      "seconds": 3547.1533739458746,
-      "engine_cpu_seconds": 58162,
+      "per_s": 2812288,
+      "mib_per_s": 2207,
+      "ack_per_s": 2817556,
+      "ack_mib_per_s": 2211,
+      "seconds": 3555.8235856356105,
+      "engine_cpu_seconds": 58723,
       "until": "every row was committed and no merge of rows just written was under way",
       "settled": {
-       "seconds": 4394.662,
+       "seconds": 6297.228,
        "quiet_seconds": 0,
-       "per_s": 2275488
+       "per_s": 1588000
       }
      },
      "stored": {
-      "bytes": 602000000000,
-      "per_unit": 60.2,
-      "data_per_unit": 41.6,
+      "bytes": 603000000000,
+      "per_unit": 60.3,
+      "data_per_unit": 41.7,
       "index_per_unit": 18.6,
       "objects": {
        "kind": "files",
-       "count": 325
+       "count": 368
       }
      },
      "counted": 10000000000,
@@ -5588,27 +5585,27 @@
        "latency": {
         "asked": 16,
         "of": 16,
-        "cold_ms": 218.9,
-        "warm_ms": 88.8,
-        "cached_ms": 11.0
+        "cold_ms": 212.8,
+        "warm_ms": 89.2,
+        "cached_ms": 11.9
        },
        "checked": {
         "right": 16,
         "of": 16
        },
        "reads": {
-        "cold_gets": 12561,
-        "cold_bytes": 2876100000,
-        "warm_gets": 4847,
-        "warm_bytes": 1545400000,
+        "cold_gets": 13217,
+        "cold_bytes": 2948000000,
+        "warm_gets": 5339,
+        "warm_bytes": 1560200000,
         "questions": 16
        },
        "questions": {
         "H01": {
          "status": "right",
-         "cold_ms": 2.1,
-         "warm_ms": 0.7,
-         "cached_ms": 0.7,
+         "cold_ms": 2.3,
+         "warm_ms": 0.9,
+         "cached_ms": 0.9,
          "cold_gets": 0,
          "cold_bytes": 0,
          "warm_gets": 0,
@@ -5616,181 +5613,178 @@
         },
         "H02": {
          "status": "right",
-         "cold_ms": 310.8,
-         "warm_ms": 63.9,
-         "cached_ms": 2.4,
-         "cold_gets": 1195,
-         "cold_bytes": 98300000,
-         "warm_gets": 349,
-         "warm_bytes": 1900000
+         "cold_ms": 180.9,
+         "warm_ms": 61.3,
+         "cached_ms": 2.7,
+         "cold_gets": 1269,
+         "cold_bytes": 105000000,
+         "warm_gets": 391,
+         "warm_bytes": 2100000
         },
         "H03": {
          "status": "right",
-         "cold_ms": 161.4,
-         "warm_ms": 68.4,
-         "cached_ms": 2.5,
-         "cold_gets": 1175,
-         "cold_bytes": 98400000,
-         "warm_gets": 348,
-         "warm_bytes": 1900000
+         "cold_ms": 163.8,
+         "warm_ms": 58.3,
+         "cached_ms": 2.8,
+         "cold_gets": 1269,
+         "cold_bytes": 105000000,
+         "warm_gets": 395,
+         "warm_bytes": 2100000
         },
         "H04": {
          "status": "right",
-         "cold_ms": 438.8,
-         "warm_ms": 289.2,
-         "cached_ms": 208.7,
-         "cold_gets": 2219,
-         "cold_bytes": 246900000,
-         "warm_gets": 1319,
-         "warm_bytes": 150700000
+         "cold_ms": 407.5,
+         "warm_ms": 297.7,
+         "cached_ms": 227.8,
+         "cold_gets": 2265,
+         "cold_bytes": 254100000,
+         "warm_gets": 1415,
+         "warm_bytes": 153700000
         },
         "H05": {
          "status": "right",
-         "cold_ms": 1306.9,
-         "warm_ms": 1168.0,
-         "cached_ms": 160.4,
-         "cold_gets": 2561,
-         "cold_bytes": 1365800000,
-         "warm_gets": 1374,
-         "warm_bytes": 1270700000
+         "cold_ms": 1279.2,
+         "warm_ms": 1160.7,
+         "cached_ms": 160.5,
+         "cold_gets": 2631,
+         "cold_bytes": 1374100000,
+         "warm_gets": 1541,
+         "warm_bytes": 1271200000
         },
         "H06": {
          "status": "right",
-         "cold_ms": 132.0,
-         "warm_ms": 29.3,
-         "cached_ms": 1.1,
+         "cold_ms": 167.2,
+         "warm_ms": 28.6,
+         "cached_ms": 1.3,
          "cold_gets": 15,
-         "cold_bytes": 9800000,
+         "cold_bytes": 12800000,
          "warm_gets": 4,
          "warm_bytes": 0
         },
         "H07": {
          "status": "right",
-         "cold_ms": 75.9,
-         "warm_ms": 30.6,
-         "cached_ms": 1.3,
+         "cold_ms": 85.5,
+         "warm_ms": 33.0,
+         "cached_ms": 1.4,
          "cold_gets": 27,
-         "cold_bytes": 8300000,
+         "cold_bytes": 8600000,
          "warm_gets": 9,
          "warm_bytes": 0
         },
         "H08": {
          "status": "right",
-         "cold_ms": 483.4,
-         "warm_ms": 183.8,
-         "cached_ms": 25.8,
-         "cold_gets": 30,
-         "cold_bytes": 46900000,
-         "warm_gets": 14,
-         "warm_bytes": 31800000
+         "cold_ms": 454.0,
+         "warm_ms": 203.1,
+         "cached_ms": 28.5,
+         "cold_gets": 36,
+         "cold_bytes": 59600000,
+         "warm_gets": 20,
+         "warm_bytes": 44500000
         },
         "H09": {
          "status": "right",
-         "cold_ms": 291.4,
-         "warm_ms": 166.1,
-         "cached_ms": 23.1,
-         "cold_gets": 46,
-         "cold_bytes": 13300000,
-         "warm_gets": 19,
-         "warm_bytes": 11700000
+         "cold_ms": 269.5,
+         "warm_ms": 144.0,
+         "cached_ms": 9.5,
+         "cold_gets": 48,
+         "cold_bytes": 4800000,
+         "warm_gets": 18,
+         "warm_bytes": 2500000
         },
         "H10": {
          "status": "right",
-         "cold_ms": 664.5,
-         "warm_ms": 190.6,
-         "cached_ms": 7.3,
-         "cold_gets": 623,
-         "cold_bytes": 62700000,
-         "warm_gets": 182,
-         "warm_bytes": 5400000
+         "cold_ms": 436.7,
+         "warm_ms": 149.0,
+         "cached_ms": 9.3,
+         "cold_gets": 614,
+         "cold_bytes": 66600000,
+         "warm_gets": 184,
+         "warm_bytes": 8200000
         },
         "H11": {
          "status": "right",
-         "cold_ms": 305.7,
-         "warm_ms": 185.7,
-         "cached_ms": 8.9,
-         "cold_gets": 74,
-         "cold_bytes": 15400000,
-         "warm_gets": 49,
+         "cold_ms": 395.5,
+         "warm_ms": 180.1,
+         "cached_ms": 9.9,
+         "cold_gets": 80,
+         "cold_bytes": 15500000,
+         "warm_gets": 50,
          "warm_bytes": 12800000
         },
         "H12": {
          "status": "right",
-         "cold_ms": 178.3,
-         "warm_ms": 58.7,
-         "cached_ms": 2.4,
-         "cold_gets": 1180,
-         "cold_bytes": 98300000,
-         "warm_gets": 347,
-         "warm_bytes": 1900000
+         "cold_ms": 190.9,
+         "warm_ms": 63.8,
+         "cached_ms": 2.7,
+         "cold_gets": 1276,
+         "cold_bytes": 105000000,
+         "warm_gets": 395,
+         "warm_bytes": 2100000
         },
         "H13": {
          "status": "right",
-         "cold_ms": 135.9,
-         "warm_ms": 53.9,
-         "cached_ms": 2.0,
-         "cold_gets": 800,
-         "cold_bytes": 59700000,
-         "warm_gets": 141,
+         "cold_ms": 137.4,
+         "warm_ms": 54.6,
+         "cached_ms": 2.3,
+         "cold_gets": 857,
+         "cold_bytes": 66400000,
+         "warm_gets": 147,
          "warm_bytes": 800000
         },
         "H14": {
          "status": "right",
-         "cold_ms": 312.8,
-         "warm_ms": 183.1,
-         "cached_ms": 139.9,
-         "cold_gets": 1223,
-         "cold_bytes": 31200000,
-         "warm_gets": 341,
-         "warm_bytes": 15000000
+         "cold_ms": 327.0,
+         "warm_ms": 203.9,
+         "cached_ms": 163.8,
+         "cold_gets": 1315,
+         "cold_bytes": 32800000,
+         "warm_gets": 380,
+         "warm_bytes": 15900000
         },
         "H15": {
          "status": "right",
-         "cold_ms": 858.5,
-         "warm_ms": 264.4,
-         "cached_ms": 232.6,
-         "cold_gets": 1365,
-         "cold_bytes": 703300000,
-         "warm_gets": 345,
-         "warm_bytes": 34300000
+         "cold_ms": 863.9,
+         "warm_ms": 289.6,
+         "cached_ms": 252.3,
+         "cold_gets": 1491,
+         "cold_bytes": 717100000,
+         "warm_gets": 384,
+         "warm_bytes": 35900000
         },
         "H16": {
          "status": "right",
-         "cold_ms": 248.3,
-         "warm_ms": 97.9,
-         "cached_ms": 41.5,
-         "cold_gets": 28,
-         "cold_bytes": 17800000,
+         "cold_ms": 221.8,
+         "warm_ms": 94.7,
+         "cached_ms": 54.6,
+         "cold_gets": 24,
+         "cold_bytes": 20600000,
          "warm_gets": 6,
-         "warm_bytes": 6500000
+         "warm_bytes": 8400000
         }
        },
        "families": {
         "count": {
          "asked": 14,
          "of": 14,
-         "cold_ms": 196.858,
-         "warm_ms": 81.597,
-         "cached_ms": 8.099
+         "cold_ms": 191.931,
+         "warm_ms": 81.644,
+         "cached_ms": 8.567
         },
         "group_by": {
          "asked": 1,
          "of": 1,
-         "cold_ms": 858.5,
-         "warm_ms": 264.4,
-         "cached_ms": 232.6
+         "cold_ms": 863.9,
+         "warm_ms": 289.6,
+         "cached_ms": 252.3
         },
         "recent": {
          "asked": 1,
          "of": 1,
-         "cold_ms": 248.3,
-         "warm_ms": 97.9,
-         "cached_ms": 41.5
+         "cold_ms": 221.8,
+         "warm_ms": 94.7,
+         "cached_ms": 54.6
         }
        },
-       "notes": [
-        "This cold mean is 10.6% slower than that of the record this one replaced, of 20 December 2026: 218.9 ms where it was 197.9. One of the sixteen reads far more: top_services (H15), 703.3 MB in 858.5 ms where it was 116.0 in 375.0. Over the first requests of both readers, which are as cold and are in the request lines, the mean is 5.3% slower. Without H15 it is level, 185.6 ms where it was 185.7, but archived_hour (H06) is slower too: 115.6 ms where it took 87.0, reading 9.8 MB where it read 1.1. Asked again on 24 December, each table gave its own figures for H15, so the difference is the table's. A second load on the defaults, made that day as a repeat, read 717.2 MB in 858.6 ms for H15. Its cold mean is 226.1 ms. Without H15 it is 193.9 over both readers, 4.4% slower than on 20 December, all of it H06, at 190.5. With the earlier setting there is one table of this size. The record is the first load."
-       ],
        "place": {
         "cold": 1,
         "warm": 1
@@ -5802,458 +5796,457 @@
        "latency": {
         "asked": 41,
         "of": 41,
-        "cold_ms": 702.3,
-        "warm_ms": 444.9,
-        "cached_ms": 106.8
+        "cold_ms": 627.6,
+        "warm_ms": 389.5,
+        "cached_ms": 106.1
        },
        "checked": {
         "right": 41,
         "of": 41
        },
        "reads": {
-        "cold_gets": 89894,
-        "cold_bytes": 32651600000,
-        "warm_gets": 62263,
-        "warm_bytes": 27365900000,
+        "cold_gets": 91362,
+        "cold_bytes": 29434600000,
+        "warm_gets": 63414,
+        "warm_bytes": 23843600000,
         "questions": 41
        },
        "questions": {
         "G01": {
          "status": "right",
-         "cold_ms": 178.2,
-         "warm_ms": 61.8,
-         "cached_ms": 2.5,
-         "cold_gets": 1181,
-         "cold_bytes": 104200000,
-         "warm_gets": 351,
-         "warm_bytes": 2800000
+         "cold_ms": 181.1,
+         "warm_ms": 68.0,
+         "cached_ms": 2.8,
+         "cold_gets": 1269,
+         "cold_bytes": 109000000,
+         "warm_gets": 394,
+         "warm_bytes": 3000000
         },
         "G02": {
          "status": "right",
-         "cold_ms": 178.5,
-         "warm_ms": 63.6,
-         "cached_ms": 2.5,
-         "cold_gets": 1181,
-         "cold_bytes": 111500000,
-         "warm_gets": 348,
-         "warm_bytes": 3600000
+         "cold_ms": 191.6,
+         "warm_ms": 71.3,
+         "cached_ms": 2.9,
+         "cold_gets": 1273,
+         "cold_bytes": 117300000,
+         "warm_gets": 396,
+         "warm_bytes": 3900000
         },
         "G03": {
          "status": "right",
-         "cold_ms": 226.7,
-         "warm_ms": 70.5,
-         "cached_ms": 2.3,
-         "cold_gets": 1191,
-         "cold_bytes": 43800000,
-         "warm_gets": 346,
-         "warm_bytes": 2000000
+         "cold_ms": 198.5,
+         "warm_ms": 62.0,
+         "cached_ms": 2.6,
+         "cold_gets": 1295,
+         "cold_bytes": 50200000,
+         "warm_gets": 397,
+         "warm_bytes": 2300000
         },
         "G04": {
          "status": "right",
-         "cold_ms": 128.4,
-         "warm_ms": 46.1,
-         "cached_ms": 1.9,
-         "cold_gets": 590,
-         "cold_bytes": 25200000,
-         "warm_gets": 30,
+         "cold_ms": 160.9,
+         "warm_ms": 35.3,
+         "cached_ms": 2.1,
+         "cold_gets": 634,
+         "cold_bytes": 26500000,
+         "warm_gets": 29,
          "warm_bytes": 200000
         },
         "G05": {
          "status": "right",
-         "cold_ms": 665.4,
-         "warm_ms": 527.9,
-         "cached_ms": 338.4,
-         "cold_gets": 1881,
-         "cold_bytes": 544300000,
-         "warm_gets": 1050,
-         "warm_bytes": 483100000
+         "cold_ms": 647.5,
+         "warm_ms": 521.0,
+         "cached_ms": 307.0,
+         "cold_gets": 1971,
+         "cold_bytes": 550300000,
+         "warm_gets": 1157,
+         "warm_bytes": 484700000
         },
         "G06": {
          "status": "right",
-         "cold_ms": 484.9,
-         "warm_ms": 405.4,
-         "cached_ms": 245.7,
-         "cold_gets": 1832,
-         "cold_bytes": 413500000,
-         "warm_gets": 1045,
-         "warm_bytes": 352300000
+         "cold_ms": 491.8,
+         "warm_ms": 410.4,
+         "cached_ms": 232.3,
+         "cold_gets": 1965,
+         "cold_bytes": 419500000,
+         "warm_gets": 1150,
+         "warm_bytes": 353900000
         },
         "G07": {
          "status": "right",
-         "cold_ms": 499.1,
-         "warm_ms": 276.5,
-         "cached_ms": 154.8,
-         "cold_gets": 2685,
-         "cold_bytes": 273000000,
-         "warm_gets": 1377,
-         "warm_bytes": 173700000
+         "cold_ms": 468.7,
+         "warm_ms": 269.6,
+         "cached_ms": 162.1,
+         "cold_gets": 2608,
+         "cold_bytes": 284900000,
+         "warm_gets": 1490,
+         "warm_bytes": 175300000
         },
         "G08": {
          "status": "right",
-         "cold_ms": 428.5,
-         "warm_ms": 222.8,
-         "cached_ms": 126.1,
-         "cold_gets": 2221,
-         "cold_bytes": 116500000,
-         "warm_gets": 1228,
-         "warm_bytes": 46000000
+         "cold_ms": 384.5,
+         "warm_ms": 224.1,
+         "cached_ms": 136.2,
+         "cold_gets": 2302,
+         "cold_bytes": 123600000,
+         "warm_gets": 1288,
+         "warm_bytes": 46800000
         },
         "G09": {
          "status": "right",
-         "cold_ms": 613.4,
-         "warm_ms": 524.1,
-         "cached_ms": 335.1,
-         "cold_gets": 1813,
-         "cold_bytes": 544300000,
-         "warm_gets": 1052,
-         "warm_bytes": 483100000
+         "cold_ms": 605.6,
+         "warm_ms": 528.2,
+         "cached_ms": 307.7,
+         "cold_gets": 1963,
+         "cold_bytes": 550300000,
+         "warm_gets": 1159,
+         "warm_bytes": 484700000
         },
         "G10": {
          "status": "right",
-         "cold_ms": 578.7,
-         "warm_ms": 297.8,
-         "cached_ms": 178.4,
-         "cold_gets": 3588,
-         "cold_bytes": 329100000,
-         "warm_gets": 2051,
-         "warm_bytes": 197900000
+         "cold_ms": 527.9,
+         "warm_ms": 289.8,
+         "cached_ms": 183.4,
+         "cold_gets": 3671,
+         "cold_bytes": 341400000,
+         "warm_gets": 2141,
+         "warm_bytes": 202400000
         },
         "G11": {
          "status": "right",
-         "cold_ms": 449.1,
-         "warm_ms": 217.4,
-         "cached_ms": 130.6,
-         "cold_gets": 2703,
-         "cold_bytes": 115000000,
-         "warm_gets": 1456,
-         "warm_bytes": 12000000
+         "cold_ms": 416.2,
+         "warm_ms": 218.9,
+         "cached_ms": 137.6,
+         "cold_gets": 2789,
+         "cold_bytes": 126700000,
+         "warm_gets": 1508,
+         "warm_bytes": 13600000
         },
         "G12": {
          "status": "right",
-         "cold_ms": 3270.8,
-         "warm_ms": 3243.9,
-         "cached_ms": 3070.6,
-         "cold_gets": 3388,
-         "cold_bytes": 1114900000,
-         "warm_gets": 2264,
-         "warm_bytes": 987000000
+         "cold_ms": 3765.5,
+         "warm_ms": 3764.5,
+         "cached_ms": 3576.6,
+         "cold_gets": 3606,
+         "cold_bytes": 1123300000,
+         "warm_gets": 2457,
+         "warm_bytes": 990100000
         },
         "G13": {
          "status": "right",
-         "cold_ms": 667.5,
-         "warm_ms": 407.1,
-         "cached_ms": 238.5,
-         "cold_gets": 3429,
-         "cold_bytes": 451600000,
-         "warm_gets": 2068,
-         "warm_bytes": 320800000
+         "cold_ms": 638.5,
+         "warm_ms": 415.0,
+         "cached_ms": 249.8,
+         "cold_gets": 3603,
+         "cold_bytes": 460500000,
+         "warm_gets": 2211,
+         "warm_bytes": 327900000
         },
         "G14": {
          "status": "right",
-         "cold_ms": 1620.4,
-         "warm_ms": 1156.3,
-         "cached_ms": 547.0,
-         "cold_gets": 5461,
-         "cold_bytes": 1702600000,
-         "warm_gets": 3877,
-         "warm_bytes": 1201800000
+         "cold_ms": 1572.5,
+         "warm_ms": 1142.0,
+         "cached_ms": 535.7,
+         "cold_gets": 5670,
+         "cold_bytes": 1670400000,
+         "warm_gets": 4099,
+         "warm_bytes": 1207100000
         },
         "G15": {
          "status": "right",
-         "cold_ms": 681.3,
-         "warm_ms": 584.5,
-         "cached_ms": 281.3,
-         "cold_gets": 1995,
-         "cold_bytes": 587800000,
-         "warm_gets": 1506,
-         "warm_bytes": 547800000
+         "cold_ms": 652.1,
+         "warm_ms": 582.5,
+         "cached_ms": 267.0,
+         "cold_gets": 2078,
+         "cold_bytes": 593900000,
+         "warm_gets": 1664,
+         "warm_bytes": 548300000
         },
         "G16": {
          "status": "right",
-         "cold_ms": 442.6,
-         "warm_ms": 272.3,
-         "cached_ms": 164.8,
-         "cold_gets": 1667,
-         "cold_bytes": 202100000,
-         "warm_gets": 696,
-         "warm_bytes": 154000000
+         "cold_ms": 431.8,
+         "warm_ms": 266.8,
+         "cached_ms": 155.1,
+         "cold_gets": 1825,
+         "cold_bytes": 208200000,
+         "warm_gets": 793,
+         "warm_bytes": 154400000
         },
         "G17": {
          "status": "right",
-         "cold_ms": 1328.5,
-         "warm_ms": 1141.0,
-         "cached_ms": 596.2,
-         "cold_gets": 11523,
-         "cold_bytes": 1325600000,
-         "warm_gets": 11065,
-         "warm_bytes": 1244900000
+         "cold_ms": 1279.2,
+         "warm_ms": 1142.1,
+         "cached_ms": 589.1,
+         "cold_gets": 11685,
+         "cold_bytes": 1334600000,
+         "warm_gets": 11149,
+         "warm_bytes": 1252500000
         },
         "G18": {
          "status": "right",
-         "cold_ms": 606.6,
-         "warm_ms": 525.2,
-         "cached_ms": 345.7,
-         "cold_gets": 1843,
-         "cold_bytes": 544300000,
-         "warm_gets": 1050,
-         "warm_bytes": 483100000
+         "cold_ms": 602.3,
+         "warm_ms": 526.0,
+         "cached_ms": 314.1,
+         "cold_gets": 1963,
+         "cold_bytes": 550300000,
+         "warm_gets": 1155,
+         "warm_bytes": 484700000
         },
         "G19": {
          "status": "right",
-         "cold_ms": 534.4,
-         "warm_ms": 444.9,
-         "cached_ms": 273.1,
-         "cold_gets": 2765,
-         "cold_bytes": 479500000,
-         "warm_gets": 1739,
-         "warm_bytes": 394200000
+         "cold_ms": 574.1,
+         "warm_ms": 447.3,
+         "cached_ms": 269.1,
+         "cold_gets": 2925,
+         "cold_bytes": 491500000,
+         "warm_gets": 1892,
+         "warm_bytes": 396500000
         },
         "G20": {
          "status": "right",
-         "cold_ms": 609.8,
-         "warm_ms": 212.9,
-         "cached_ms": 31.3,
-         "cold_gets": 200,
-         "cold_bytes": 36900000,
-         "warm_gets": 71,
-         "warm_bytes": 19700000
+         "cold_ms": 594.6,
+         "warm_ms": 243.6,
+         "cached_ms": 56.6,
+         "cold_gets": 248,
+         "cold_bytes": 57300000,
+         "warm_gets": 95,
+         "warm_bytes": 33000000
         },
         "G21": {
          "status": "right",
-         "cold_ms": 833.3,
-         "warm_ms": 296.9,
-         "cached_ms": 49.1,
-         "cold_gets": 141,
-         "cold_bytes": 69500000,
-         "warm_gets": 70,
-         "warm_bytes": 43800000
+         "cold_ms": 597.8,
+         "warm_ms": 219.5,
+         "cached_ms": 22.7,
+         "cold_gets": 150,
+         "cold_bytes": 108500000,
+         "warm_gets": 83,
+         "warm_bytes": 83700000
         },
         "G22": {
          "status": "right",
-         "cold_ms": 499.1,
-         "warm_ms": 259.0,
-         "cached_ms": 35.7,
-         "cold_gets": 395,
-         "cold_bytes": 57900000,
-         "warm_gets": 245,
-         "warm_bytes": 36500000
+         "cold_ms": 588.4,
+         "warm_ms": 302.0,
+         "cached_ms": 59.5,
+         "cold_gets": 477,
+         "cold_bytes": 81200000,
+         "warm_gets": 313,
+         "warm_bytes": 51400000
         },
         "G23": {
          "status": "right",
-         "cold_ms": 487.6,
-         "warm_ms": 250.7,
-         "cached_ms": 152.2,
-         "cold_gets": 2509,
-         "cold_bytes": 235800000,
-         "warm_gets": 1313,
-         "warm_bytes": 135400000
+         "cold_ms": 365.9,
+         "warm_ms": 239.1,
+         "cached_ms": 153.4,
+         "cold_gets": 2529,
+         "cold_bytes": 243200000,
+         "warm_gets": 1402,
+         "warm_bytes": 136400000
         },
         "G24": {
          "status": "right",
-         "cold_ms": 1647.2,
-         "warm_ms": 1040.9,
-         "cached_ms": 591.8,
-         "cold_gets": 3477,
-         "cold_bytes": 1876700000,
-         "warm_gets": 2420,
-         "warm_bytes": 1184900000
+         "cold_ms": 1617.2,
+         "warm_ms": 1030.6,
+         "cached_ms": 518.8,
+         "cold_gets": 3637,
+         "cold_bytes": 1896300000,
+         "warm_gets": 2575,
+         "warm_bytes": 1189100000
         },
         "G25": {
          "status": "right",
-         "cold_ms": 1752.0,
-         "warm_ms": 1284.5,
-         "cached_ms": 1592.6,
-         "cold_gets": 3344,
-         "cold_bytes": 1482600000,
-         "warm_gets": 1984,
-         "warm_bytes": 770100000
+         "cold_ms": 1599.2,
+         "warm_ms": 1162.3,
+         "cached_ms": 1628.2,
+         "cold_gets": 3462,
+         "cold_bytes": 1496800000,
+         "warm_gets": 2127,
+         "warm_bytes": 768000000
         },
         "G26": {
          "status": "right",
-         "cold_ms": 7807.7,
-         "warm_ms": 7584.4,
-         "cached_ms": 7627.0,
-         "cold_gets": 11252,
-         "cold_bytes": 9218800000,
-         "warm_gets": 10148,
-         "warm_bytes": 9140200000
+         "cold_ms": 7738.8,
+         "warm_ms": 7611.4,
+         "cached_ms": 7986.6,
+         "cold_gets": 11353,
+         "cold_bytes": 9226400000,
+         "warm_gets": 10299,
+         "warm_bytes": 9143100000
         },
         "G27": {
          "status": "right",
-         "cold_ms": 1248.5,
-         "warm_ms": 834.0,
-         "cached_ms": 295.0,
-         "cold_gets": 957,
-         "cold_bytes": 754800000,
-         "warm_gets": 811,
-         "warm_bytes": 669000000
+         "cold_ms": 1219.1,
+         "warm_ms": 812.1,
+         "cached_ms": 280.6,
+         "cold_gets": 1003,
+         "cold_bytes": 752000000,
+         "warm_gets": 854,
+         "warm_bytes": 663500000
         },
         "G28": {
          "status": "right",
-         "cold_ms": 1061.6,
-         "warm_ms": 818.8,
-         "cached_ms": 283.5,
-         "cold_gets": 914,
-         "cold_bytes": 756700000,
-         "warm_gets": 811,
-         "warm_bytes": 670900000
+         "cold_ms": 1087.6,
+         "warm_ms": 806.7,
+         "cached_ms": 262.6,
+         "cold_gets": 973,
+         "cold_bytes": 751200000,
+         "warm_gets": 852,
+         "warm_bytes": 663300000
         },
         "G29": {
          "status": "right",
-         "cold_ms": 1221.5,
-         "warm_ms": 860.3,
-         "cached_ms": 277.3,
-         "cold_gets": 1167,
-         "cold_bytes": 771000000,
-         "warm_gets": 984,
-         "warm_bytes": 677800000
+         "cold_ms": 1104.2,
+         "warm_ms": 813.8,
+         "cached_ms": 271.0,
+         "cold_gets": 1229,
+         "cold_bytes": 769300000,
+         "warm_gets": 1077,
+         "warm_bytes": 673200000
         },
         "G30": {
          "status": "right",
-         "cold_ms": 5016.8,
-         "warm_ms": 4827.6,
-         "cached_ms": 4853.9,
-         "cold_gets": 4832,
-         "cold_bytes": 2635300000,
-         "warm_gets": 3481,
-         "warm_bytes": 1936800000
+         "cold_ms": 4696.1,
+         "warm_ms": 4492.8,
+         "cached_ms": 4642.7,
+         "cold_gets": 5052,
+         "cold_bytes": 2651300000,
+         "warm_gets": 3637,
+         "warm_bytes": 1937100000
         },
         "G31": {
          "status": "right",
-         "cold_ms": 1547.3,
-         "warm_ms": 943.3,
-         "cached_ms": 566.1,
-         "cold_gets": 3558,
-         "cold_bytes": 1795000000,
-         "warm_gets": 2382,
-         "warm_bytes": 1070700000
+         "cold_ms": 1549.4,
+         "warm_ms": 939.9,
+         "cached_ms": 498.2,
+         "cold_gets": 3712,
+         "cold_bytes": 1814000000,
+         "warm_gets": 2532,
+         "warm_bytes": 1074300000
         },
         "G32": {
          "status": "right",
-         "cold_ms": 970.1,
-         "warm_ms": 818.5,
-         "cached_ms": 50.2,
-         "cold_gets": 324,
-         "cold_bytes": 533000000,
-         "warm_gets": 283,
-         "warm_bytes": 643200000
+         "cold_ms": 615.9,
+         "warm_ms": 329.1,
+         "cached_ms": 45.0,
+         "cold_gets": 104,
+         "cold_bytes": 30400000,
+         "warm_gets": 43,
+         "warm_bytes": 11000000
         },
         "G33": {
          "status": "right",
-         "cold_ms": 948.5,
-         "warm_ms": 844.5,
-         "cached_ms": 42.5,
-         "cold_gets": 326,
-         "cold_bytes": 734700000,
-         "warm_gets": 303,
-         "warm_bytes": 741100000
+         "cold_ms": 409.2,
+         "warm_ms": 279.3,
+         "cached_ms": 41.9,
+         "cold_gets": 80,
+         "cold_bytes": 34000000,
+         "warm_gets": 42,
+         "warm_bytes": 20400000
         },
         "G34": {
          "status": "right",
-         "cold_ms": 918.7,
-         "warm_ms": 472.7,
-         "cached_ms": 139.9,
-         "cold_gets": 1545,
-         "cold_bytes": 316100000,
-         "warm_gets": 548,
-         "warm_bytes": 261800000
+         "cold_ms": 952.7,
+         "warm_ms": 471.7,
+         "cached_ms": 144.7,
+         "cold_gets": 1617,
+         "cold_bytes": 226400000,
+         "warm_gets": 562,
+         "warm_bytes": 188000000
         },
         "G35": {
          "status": "right",
-         "cold_ms": 1078.8,
-         "warm_ms": 795.2,
-         "cached_ms": 34.3,
-         "cold_gets": 394,
-         "cold_bytes": 741500000,
-         "warm_gets": 391,
-         "warm_bytes": 726700000
+         "cold_ms": 480.1,
+         "warm_ms": 316.3,
+         "cached_ms": 24.3,
+         "cold_gets": 168,
+         "cold_bytes": 48000000,
+         "warm_gets": 121,
+         "warm_bytes": 32800000
         },
         "G36": {
          "status": "right",
-         "cold_ms": 962.9,
-         "warm_ms": 811.0,
-         "cached_ms": 48.0,
-         "cold_gets": 323,
-         "cold_bytes": 747300000,
-         "warm_gets": 310,
-         "warm_bytes": 743100000
+         "cold_ms": 391.1,
+         "warm_ms": 276.0,
+         "cached_ms": 42.3,
+         "cold_gets": 79,
+         "cold_bytes": 28300000,
+         "warm_gets": 40,
+         "warm_bytes": 14600000
         },
         "G37": {
          "status": "right",
-         "cold_ms": 1246.0,
-         "warm_ms": 949.1,
-         "cached_ms": 90.3,
-         "cold_gets": 410,
-         "cold_bytes": 766200000,
-         "warm_gets": 364,
-         "warm_bytes": 740800000
+         "cold_ms": 783.5,
+         "warm_ms": 395.5,
+         "cached_ms": 67.4,
+         "cold_gets": 170,
+         "cold_bytes": 39400000,
+         "warm_gets": 102,
+         "warm_bytes": 17400000
         },
         "G38": {
          "status": "right",
-         "cold_ms": 611.8,
-         "warm_ms": 314.6,
-         "cached_ms": 10.1,
-         "cold_gets": 785,
-         "cold_bytes": 71300000,
-         "warm_gets": 691,
-         "warm_bytes": 58800000
+         "cold_ms": 507.5,
+         "warm_ms": 298.7,
+         "cached_ms": 8.6,
+         "cold_gets": 124,
+         "cold_bytes": 24300000,
+         "warm_gets": 76,
+         "warm_bytes": 5800000
         },
         "G39": {
          "status": "right",
-         "cold_ms": 271.6,
-         "warm_ms": 159.4,
+         "cold_ms": 253.8,
+         "warm_ms": 151.6,
          "cached_ms": 11.9,
-         "cold_gets": 41,
-         "cold_bytes": 11700000,
-         "warm_gets": 17,
-         "warm_bytes": 2200000
+         "cold_gets": 37,
+         "cold_bytes": 12500000,
+         "warm_gets": 16,
+         "warm_bytes": 2500000
         },
         "G40": {
          "status": "right",
-         "cold_ms": 126.3,
-         "warm_ms": 88.5,
-         "cached_ms": 3.7,
+         "cold_ms": 121.6,
+         "warm_ms": 92.4,
+         "cached_ms": 4.3,
          "cold_gets": 22,
-         "cold_bytes": 4500000,
+         "cold_bytes": 4900000,
          "warm_gets": 10,
          "warm_bytes": 800000
         },
         "G41": {
          "status": "right",
-         "cold_ms": 135.6,
-         "warm_ms": 103.3,
-         "cached_ms": 5.3,
+         "cold_ms": 140.6,
+         "warm_ms": 95.2,
+         "cached_ms": 6.7,
          "cold_gets": 41,
-         "cold_bytes": 5500000,
+         "cold_bytes": 6500000,
          "warm_gets": 27,
-         "warm_bytes": 1300000
+         "warm_bytes": 1900000
         }
        },
        "families": {
         "count": {
          "asked": 23,
          "of": 23,
-         "cold_ms": 535.6,
-         "warm_ms": 306.3,
-         "cached_ms": 95.0
+         "cold_ms": 520.8,
+         "warm_ms": 304.5,
+         "cached_ms": 98.1
         },
         "group_by": {
          "asked": 8,
          "of": 8,
-         "cold_ms": 2025.4,
-         "warm_ms": 1510.7,
-         "cached_ms": 907.0
+         "cold_ms": 1954.8,
+         "warm_ms": 1458.9,
+         "cached_ms": 864.4
         },
         "recent": {
          "asked": 10,
          "of": 10,
-         "cold_ms": 561.5,
-         "warm_ms": 394.7,
-         "cached_ms": 25.2
+         "cold_ms": 388.3,
+         "warm_ms": 238.5,
+         "cached_ms": 23.7
         }
        },
        "notes": [
-        "This cold mean is 4.3% slower than that of the record this one replaced, of 20 December 2026: 702.3 ms where it was 673.3. Five of the 41 read far more: G14, 1,702.6 MB in 1,620.4 ms where it was 1,359.6 in 1,330.6; G24, 1,876.7 MB in 1,647.2 ms where it was 1,290.0 in 1,187.7; G25, 1,482.6 MB in 1,752.0 ms where it was 887.7 in 1,299.3; G30, 2,635.3 MB in 5,016.8 ms where it was 2,042.6 in 4,173.2; G31, 1,795.0 MB in 1,547.3 ms where it was 1,207.2 in 1,081.3. The second reader's first requests are as cold and are in the request lines: over the six of both readers the mean is 3.9% slower, and without these five it is 603.3 ms and was 595.0. Asked again on 24 December, each table read as many megabytes for the five as before, so the difference is the table's. A second load on the defaults, made that day as a repeat, read about 1% more: G14, 1,720.4 MB in 1,617.3 ms; G24, 1,893.5 MB in 1,622.8 ms; G25, 1,500.1 MB in 1,732.7 ms; G30, 2,652.2 MB in 5,283.5 ms; G31, 1,814.1 MB in 1,550.3 ms. Its cold mean is 703.1 ms; over the six of both readers, without these five, it is 594.7. With the earlier setting there is one table of this size. The record is the first load.",
         "This set was asked in rounds of its own, apart from the other set of the same table."
        ],
        "place": {
@@ -6262,16 +6255,18 @@
        }
       }
      },
-     "notes": [],
+     "notes": [
+      "This time ends when every row was committed and no merge of rows just written was under way. The server then went on with merges of older files and folds of late rows, and the table was at rest 2,741 seconds later, at 6,297.2 seconds, 1,588,000 rows a second (1,246 MiB/s). In the record this one replaced, of 24 December 2026 and release 1.0.1, it was at rest 848 seconds after the time shown, at 4,394.7 seconds, 2,275,488 rows a second (1,785 MiB/s). Since release 1.0.2 the folds of a server share 8 GiB of its scratch disk by default, or less on a small disk (--merge-fold-room-mib), and in this load they ran one at a time, but for a smaller one near the end that ran beside another. A load of the release candidate 1.0.3-rc.1 with 32 GiB and no other setting changed ran about four at a time and was at rest after 4,427.6 seconds. That is one load and no record, and several folds at once need the memory for them. The questions were asked of the table at rest."
+     ],
      "cost": {
       "load": {
-       "usd_per_billion": 0.09090171712965295,
+       "usd_per_billion": 0.09112390575455524,
        "usd_per_hour": 0.92256,
        "price": "$0.92256 per On Demand Linux m8gd.4xlarge Instance Hour",
        "why_not": null
       },
       "stored": {
-       "usd_per_month_per_billion": 1.2895092368125916,
+       "usd_per_month_per_billion": 1.2916512787342072,
        "usd_per_gb_month": 0.023,
        "price": "$0.023 per GB - first 50 TB / month of storage used",
        "store": "Amazon S3 Standard",
@@ -10511,7 +10506,7 @@
       },
       "questions": {
        "file": "data/hard-logs-10b-operations-questions.csv",
-       "bytes": 164753
+       "bytes": 164754
       }
      },
      "shaped": {
@@ -10521,11 +10516,11 @@
       },
       "families": {
        "file": "data/hard-logs-10b-shaped-families.csv",
-       "bytes": 29710
+       "bytes": 29662
       },
       "questions": {
        "file": "data/hard-logs-10b-shaped-questions.csv",
-       "bytes": 419887
+       "bytes": 419869
       }
      }
     }
@@ -11082,7 +11077,7 @@
     },
     {
      "id": "recent",
-     "label": "Time-window fetches",
+     "label": "Row fetches",
      "count": 10
     }
    ],
@@ -12313,8 +12308,8 @@
   }
  ],
  "sources_sha256": {
-  "site/data/runs.json": "e2a2c0ad56b2897c96a7fbeb86bf66f825908ed06a8ff38b1a876b067842c177",
-  "site/data/hard-1b-0a7efeaf312b031c.json": "0a7efeaf312b031c93c8efc353fbabc5f114136457c5088ca535efe28eb73010",
+  "site/data/runs.json": "1582fdbe84a092e0f06c80b30bfd45943e92abab1f617a0b979f9bae1022f2c6",
+  "site/data/hard-1b-48fdb74d20575d0a.json": "48fdb74d20575d0a6e7485cdc20c948ca2d0dacea9f822b305dfff12889acc74",
   "trials/records/hard-1b-clickhouse.json": "572af7cc18291e99fe749deeb775616b5013dab93165ec5c71d43bda610aceae",
   "trials/records/hard-1b-clickhouse.environment.txt": "ffd208623fe92b15c0829288d762d60b73f6b4adfe075dfb89f1c6fe3f15384b",
   "trials/records/hard-1b-duckdb.json": "98f05f805bebd5de8e9b122706f86de221d787ab30104436f00a7305cc5e2b76",
@@ -12331,7 +12326,7 @@
   "trials/records/shaped-1b-loki.json": "c19b16021274e92e03fb6881c1cea2cc6a23df7eb9d56a25a293d8dc693f0561",
   "trials/records/shaped-1b-opensearch.json": "b96ef140300407c5745803c379f5d4b22b296073d54b13de66e7b67dda29cb07",
   "trials/records/shaped-1b-quickwit.json": "fb0c321b1620cdb4ba73ece32d17659da5ef7fe36fbda84358ded331c5d6f230",
-  "site/data/hard-10b-a3817e8de8653122.json": "a3817e8de86531223fb694b94504e8fcf2b0a3acee85e0dd468b84beff1a6c30",
+  "site/data/hard-10b-07c922fd70bb1a75.json": "07c922fd70bb1a7527aef5873d276e6a6322518be71af19b66bea6bdff0ebceb",
   "trials/records/hard-10b-clickhouse.json": "ce8c4fbbb8c96f70f1963568481fa1684ac702324cab221e67c47fd8422367e4",
   "trials/records/hard-10b-clickhouse.environment.txt": "a0b42297d5d8f4a4dfed6d0eb8d9b4efea52eb6ac360d22bf79035352c0f572d",
   "trials/records/hard-10b-duckdb.json": "f9fedd172943b18640bd9125dac30434ea3dd21bdd7ec04da60c7e97023a150b",

@@ -69,7 +69,7 @@ const questionsOf = (count, letter, own = () => ({})) =>
   }));
 function release(questions) {
   return {
-    name: "Siglake 1.0", label: "Siglake 1.0", stage: null, release: "1.0", measured: "2 January, release 1.0", turns: 3, asks: 3,
+    name: "Siglake 1.0", label: "Siglake 1.0", stage: null, release: "1.0", measured: "2 January, release 1.0", measured_on: "2026-01-02", turns: 3, asks: 3,
     machine: { instance: "test.large", region: "nowhere-1", description: "made up", architecture: "arm64" },
     load: { seconds: 100, rows_per_s: 1e7, mib_per_s: 10, until: "no merge of rows just written was under way", at_rest: { seconds: 125, rows_per_s: 8e6 }, left: { old_merges_at_work: 2, rows_at_work: 9000, rows_due: 13000 }, after: { merges: 5, old_merges: 7, folds: 3, fold_rows: 11000 }, acknowledged_rows_per_s: 1e7, acknowledged_mib_per_s: 10, engine_cpu_seconds: 1 },
     stored: { bytes: 1e9, bytes_per_row: 1, data_bytes_per_row: 0.9, index_bytes_per_row: 0.1, files: 2 },
@@ -307,7 +307,7 @@ test("an engine that failed nothing in a family is compared there, whatever it f
   renderQueries(view(built));
   const rows = byId("group-results").nodes[0].nodes.map(words);
   assert.match(rows[1], /counts .*2\.00×/);
-  assert.match(rows[3], /time-window fetches .*failed 13 of 13 none answered/);
+  assert.match(rows[3], /row fetches .*failed 13 of 13 none answered/);
 });
 
 test("the release is held to the same rule: a wrong answer of its own is a failure", () => {
@@ -849,6 +849,12 @@ test("what the main view says of the rules, the machines and the publisher's fig
       : ["Warm is the request repeated with data caches off, but for OpenSearch's file cache on local disk and Loki's 100 MB of chunks in memory. "];
     for (const sentence of [...sentences, "An asterisk marks a record made or counted with something other than the test's rule or machine, its adapter's settings or its own earlier ones.", "An engine that did not answer every question is flagged beside its latency, and its mean has no rank."])
       assert.ok(said.includes(sentence), seen.name + ": " + sentence);
+    // A run of Siglake's says its day with the year, as every other run does, in both lists of the runs.
+    const day = new Date(file.siglake.measured_on + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    assert.match(day, /^\d+ \w+ \d{4}$/);
+    assert.ok(file.siglake.measured.startsWith(day.replace(/ \d{4}$/, "") + ","), day);
+    assert.ok(said.includes(file.siglake.release + " · " + day + " · run by Limnion, its maker"), seen.name);
+    assert.ok(words(byId("method-list-full")).includes(" · " + day + " · "), seen.name);
     // Those are the engines and the figures that the files name.
     if (file.published_field) assert.deepEqual(Object.values(site("data/published-field.json").engines).map((engine) => engine.settle_check).filter(Boolean), [180, 180]);
     else {
@@ -901,7 +907,7 @@ test("a line of Siglake's own facts against an engine is counted from the files,
       const behind = [[cold, "cold"], [warm, "warm"]].filter(([{ behind }]) => behind.length).map(([{ behind }, attempt]) => behind.length + " " + attempt);
       assert.deepEqual(boxes.map(shown), behind.length ? ["Not faster: " + behind.join(", ")] : [], name);
       assert.deepEqual(boxes.flatMap((box) => all(box, (node) => node.tagName === "A").map(words)), [...cold.behind, ...warm.behind], name);
-      assert.equal(words(row).includes(" Its warm requests read the node's disk."), Boolean(peer.warm_from_local_disk && !peer.published), name);
+      assert.equal(words(row).includes(`. ${peer.label}'s warm requests read the node's disk.`), Boolean(peer.warm_from_local_disk && !peer.published), name);
       assert.equal(words(row).includes(` By its publisher's account ${peer.label}'s warm requests read the node's disk.`), Boolean(peer.warm_is), name);
     }
     // What the lines leave out: the table has what each engine did not answer, and the methodology how the answers, the rows and the requests were counted.
@@ -927,7 +933,7 @@ test("a figure in the ingestion section's lines is the file's", async () => {
     if (!load.at_rest) assert.deepEqual(figures, [], seen.name);
     else {
       const seconds = Math.round(load.at_rest.seconds), pad = (value) => String(value).padStart(2, "0");
-      const time = seconds >= 3600 ? [Math.floor(seconds / 3600) + "h", pad(Math.round((seconds % 3600) / 60)) + "m"] : [Math.floor(seconds / 60) + "m", pad(seconds % 60) + "s"];
+      const time = seconds >= 3600 ? [Math.floor(seconds / 3600) + "h", pad(Math.floor((seconds % 3600) / 60)) + "m"] : [Math.floor(seconds / 60) + "m", pad(seconds % 60) + "s"];
       assert.deepEqual(figures, [...time, Math.round(load.at_rest.rows_per_s).toLocaleString("en-US") + " rows/s"], seen.name);
       assert.match(own, /is not the end of all merging/);
     }

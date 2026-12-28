@@ -61,6 +61,7 @@ untouched.
 
 import argparse
 import csv
+import datetime
 import gzip
 import hashlib
 import io
@@ -670,7 +671,8 @@ def marks_of(key, record, operations, files):
 
 
 # What the release builds beside a file of logs where --index is not given: src/engine.rs at its tag, DEFAULT_INDEX and index_set.
-SIGLAKE_DEFAULT_INDEX = {"1.0.1": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes"}
+SIGLAKE_DEFAULT_INDEX = {"1.0.1": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes",
+                         "1.0.3": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes"}
 
 
 def siglake_marks(trials, spec, release, operations):
@@ -699,6 +701,14 @@ def siglake_marks(trials, spec, release, operations):
                  "On its defaults Siglake loads slower and stores more than is shown here",
         "why": "the figures Siglake was set beside while it was developed were made without them, and its benchmark scripts kept that list so that a run again stays like for like",
     }}, operations, {})
+
+
+def measured_on(trials, spec, measured):
+    """The day of the release's run with its year, as the settings file of the run has it. The dataset gives the day without one."""
+    name = f"{spec['id']}-siglake.environment.txt"
+    asked = re.search(r"^ASKED=(\d{1,2} [A-Z][a-z]+) (\d{4}),", (trials / name).read_text(encoding="utf-8"), re.MULTILINE)
+    require(asked and asked[1] == measured.split(",")[0], f"{name}: the day it names is not the dataset's, {measured}")
+    return datetime.datetime.strptime(f"{asked[1]} {asked[2]}", "%d %B %Y").date().isoformat()
 
 
 # What stands beside a figure of the release's own on both pages, where it is not to be read alone: said of its load, or of a
@@ -1521,6 +1531,7 @@ def build(source, trials, label, field):
         marks = siglake_marks(trials, spec, block["release"], [(q["id"], q.get("name")) for q in questions])
         if marks:
             block["marks"] = marks
+        block["measured_on"] = measured_on(trials, spec, block["measured"])
         beside, beside_second, noted = siglake_notes(trials, spec)
         if beside:
             block["notes"] = beside
@@ -1554,6 +1565,8 @@ def build(source, trials, label, field):
             if lines is None:
                 lines = result_lines(source, {q["id"] for q in data["hard_queries"]})
             second, read, told = second_set(spec, data, row, {r["q"]: r for r in used}, lines, source, trials, blocks)
+            if second["siglake"]:
+                second["siglake"]["measured_on"] = block["measured_on"]
             if beside_second:
                 require(second["siglake"], f"{SIGLAKE_NOTES}: {spec['second']} has a note and the release was not asked it")
                 second["siglake"]["notes"] = beside_second

@@ -1,17 +1,18 @@
 AWS_REGION=us-west-2
 MACHINE=m8gd.4xlarge: 16 Graviton4 vCPU, 64 GiB, local NVMe
-SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.1/siglake-1.0.1-linux-arm64.tar.gz
-SIGLAKE_RELEASE_SHA256=fd7f29f959f3729ff886ff1c24ab939549c07686c6aa42abb7fd04bd76233970 (checked against the release's .sha256)
-SIGLAKE=siglake 1.0.1 (b61f6bc4f99b)
-SIGLAKE_QUERY=siglake-query 1.0.1 (b61f6bc4f99b)
-RUN_BY=scripts/release_bench.sh of the tag v1.0.1 of siglake/siglake, without the --index it gives the server, which so has the release's own default
-TABLE=s3://<bucket>/runs/sgdp-12241729
-SERVER=siglake ingest --sink s3://<bucket>/runs/sgdp-12241729 --wal-dir /data/wal --scratch-dir /data/scratch
+SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.3/siglake-1.0.3-linux-arm64.tar.gz
+SIGLAKE_RELEASE_SHA256=71bcdb573140980d477bf12aa6649acc0990eb0d33e46bd769593a64ed27b698 (checked against the release's .sha256)
+SIGLAKE=siglake 1.0.3 (2906d18b0a77)
+SIGLAKE_QUERY=siglake-query 1.0.3 (2906d18b0a77)
+RUN_BY=scripts/release_bench.sh of the tag v1.0.3 of siglake/siglake, without the --index it gives the server, which so has the release's own default
+TABLE=s3://<bucket>/runs/tfp-12272047
+SERVER=siglake ingest --sink s3://<bucket>/runs/tfp-12272047 --wal-dir /data/wal --scratch-dir /data/scratch
 SENDER=siglake loadgen --payloads /data/payloads/hippo-full.zstd.otlp --connections 16 --wait-committed --wait-merged
-READER=siglake query --table hippo=s3://<bucket>/runs/sgdp-12241729 --listen 127.0.0.1:7280
+REQUESTS_FILE=SHA-256 9d293fff25eeecc4f6c54bb555c13a8c103ae395813f6d716e937347a8466604, the same file as the record of 24 December 2026 was sent
+READER=siglake query --table hippo=s3://<bucket>/runs/tfp-12272047 --listen 127.0.0.1:7280
 READER_KEEP_NO_DATA=the same with --keep-no-data (the lines whose reader is keep-no-data)
 READER_DEFAULTS=the same with no other setting (the lines whose reader is defaults)
 ASKED_BY=scripts/hippo_bench.py --rounds 1 --tries 3 --drop-caches, once a round and reader
 ROUNDS=6
 REQUESTS_A_ROUND=3
-ASKED=24 December 2026, 17:43 to 18:02 UTC, turn about with the table of hard-1b-siglake.samples.jsonl.gz
+ASKED=27 December 2026, 21:01 to 21:20 UTC, turn about with the table of hard-1b-siglake.samples.jsonl.gz

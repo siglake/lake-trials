@@ -1,19 +1,13 @@
 {
- "what": "What the Lake Trials page and the benchmarks page say beside those of Siglake's figures that are not to be read alone (notes). What these and the pages' words name of its earlier records of the same three tests (earlier), and of the records shown what the pages' data does not hold (shown): when the last row was committed, the last merge, and what the end of a load left. And those of a second load of the ten billion rows on the defaults, a repeat and no record (repeat). The note on Hippodrome's load also names a later load, whose figures are those of the two files hippodrome-1b-siglake.adapter-run.*, and five loads that show what makes the difference, whose figures are those of hippodrome-1b-siglake.five-loads.load-client.jsonl.gz. README.md, Siglake's request lines, says what the two sets of records are.",
- "earlier": {
+ "what": "What the Lake Trials page and the benchmarks page say beside those of Siglake's figures that are not to be read alone (notes). What the pages' words and the records' README name of the records these replaced, of 24 December and release 1.0.1 (earlier), and of those before them, of 20 December (first). Of the records shown, what the pages' data does not hold (shown): when the last row was committed, how many rows were still to be merged then, and the server's wait before it merged them. And the figures of a second load of the ten billion rows by release 1.0.1, a repeat and no record (repeat). How often the tests' rows had been loaded (loads), and the bytes of OTLP a load was sent (otlp_bytes), and what the words on the folds of late rows rest on (folds). The times to the time shown of two loads each of two releases at ten billion rows (two_loads). The note on Hippodrome's load also names a load whose figures are those of hippodrome-1b-siglake.while-sending.load-client.json, and five loads whose figures are those of hippodrome-1b-siglake.five-loads.load-client.jsonl.gz. README.md, Siglake's request lines, says what the sets of records are.",
+ "first": {
   "measured": "2026-12-20",
   "release": "1.0.1",
   "index": "time-buckets,group-counts,seg3,positions,fields,minutes,keys",
   "hippodrome-1b": {
    "load": {
     "seconds": 213.066,
-    "rows_per_s": 4693391,
-    "committed": {
-     "seconds": 180.604,
-     "rows_per_s": 5536976
-    },
-    "last_merge_rows": 9101598,
-    "last_merge_waited_ms": 30000
+    "rows_per_s": 4693391
    },
    "stored_bytes_per_row": 29.8,
    "latency": {
@@ -29,10 +23,6 @@
     "at_rest": {
      "seconds": 370.969,
      "rows_per_s": 2695640
-    },
-    "committed": {
-     "seconds": 336.686,
-     "rows_per_s": 2970122
     }
    },
    "stored_bytes_per_row": 54.1,
@@ -40,23 +30,7 @@
     "cold_ms": 119.3,
     "warm_ms": 38.7,
     "cached_ms": 7.5
-   },
-   "smallest_file_rows": 76173,
-   "newest_row_group_rows": 500979,
-   "questions": {
-    "H02": {
-     "warm_ms": 22.8,
-     "warm_gets": 1
-    },
-    "H03": {
-     "warm_ms": 26.6,
-     "warm_gets": 1
-    },
-    "H16": {
-     "cached_ms": 130.6
-    }
-   },
-   "warm_ms_without_these": 41.3
+   }
   },
   "shaped-1b": {
    "latency": {
@@ -79,21 +53,6 @@
     "cold_ms": 197.9,
     "warm_ms": 88.8,
     "cached_ms": 10.2
-   },
-   "questions": {
-    "H15": {
-     "cold_ms": 375.0,
-     "cold_bytes": 116000000
-    }
-   },
-   "first_requests_of_both_readers": {
-    "cold_ms": 194.054,
-    "cold_ms_without_these": 185.73,
-    "cold_ms_without_these_and_H06": 196.062,
-    "H06": {
-     "cold_ms": 87.042,
-     "cold_bytes": 1083452
-    }
    }
   },
   "shaped-10b": {
@@ -101,58 +60,473 @@
     "cold_ms": 673.3,
     "warm_ms": 439.5,
     "cached_ms": 107.7
-   },
-   "questions": {
-    "G14": {
-     "cold_ms": 1330.6,
-     "cold_bytes": 1359600000
-    },
-    "G24": {
-     "cold_ms": 1187.7,
-     "cold_bytes": 1290000000
-    },
-    "G25": {
-     "cold_ms": 1299.3,
-     "cold_bytes": 887700000
-    },
-    "G30": {
-     "cold_ms": 4173.2,
-     "cold_bytes": 2042600000
-    },
-    "G31": {
-     "cold_ms": 1081.3,
-     "cold_bytes": 1207200000
-    }
-   },
-   "first_requests_of_both_readers": {
-    "cold_ms": 676.668,
-    "cold_ms_without_these": 595.034
    }
   }
  },
- "shown": {
+ "earlier": {
   "measured": "2026-12-24",
   "release": "1.0.1",
+  "requests_sha256": {
+   "hippodrome-1b": "9d293fff25eeecc4f6c54bb555c13a8c103ae395813f6d716e937347a8466604",
+   "hard-1b": "7ca330ffb2fa93a0c9bf1062dea9a50293642b825f64786e5b7bd63f2af14fbd"
+  },
   "hippodrome-1b": {
    "load": {
+    "seconds": 188.671,
+    "rows_per_s": 5300222,
     "committed": {
      "seconds": 185.064,
      "rows_per_s": 5403537
     },
-    "last_merge_rows": 11038990,
+    "rows_left_to_merge": 11038990,
     "last_merge_waited_ms": 0
+   },
+   "stored_bytes_per_row": 33.7,
+   "latency": {
+    "cold_ms": 129.3,
+    "warm_ms": 63.7,
+    "cached_ms": 20.1
    }
   },
   "hard-1b": {
    "load": {
+    "seconds": 362.789,
+    "rows_per_s": 2756426,
+    "at_rest": {
+     "seconds": 394.161,
+     "rows_per_s": 2537032
+    },
     "committed": {
      "seconds": 358.877,
      "rows_per_s": 2786473
     }
    },
-   "smallest_file_rows": 1399223,
-   "newest_row_group_rows": 235303
+   "stored_bytes_per_row": 61.4,
+   "latency": {
+    "cold_ms": 115.6,
+    "warm_ms": 24.4,
+    "cached_ms": 6.1
+   },
+   "questions": {
+    "H01": {
+     "warm_ms": 0.6
+    },
+    "H02": {
+     "warm_ms": 1.0
+    },
+    "H03": {
+     "warm_ms": 1.0
+    },
+    "H12": {
+     "warm_ms": 1.0
+    }
+   },
+   "warm_ms_without_these": 73.4
+  },
+  "shaped-1b": {
+   "latency": {
+    "cold_ms": 257.6,
+    "warm_ms": 112.1,
+    "cached_ms": 31.0
+   },
+   "questions": {
+    "G01": {
+     "cold_ms": 101.3,
+     "warm_ms": 1.0
+    },
+    "G02": {
+     "cold_ms": 84.0,
+     "warm_ms": 1.0
+    },
+    "G03": {
+     "cold_ms": 149.5,
+     "warm_ms": 35.8
+    },
+    "G04": {
+     "cold_ms": 101.4,
+     "warm_ms": 31.7
+    },
+    "G05": {
+     "cold_ms": 177.7,
+     "warm_ms": 84.9
+    },
+    "G06": {
+     "cold_ms": 149.1,
+     "warm_ms": 76.0
+    },
+    "G07": {
+     "cold_ms": 173.1,
+     "warm_ms": 70.5
+    },
+    "G08": {
+     "cold_ms": 174.5,
+     "warm_ms": 62.3
+    },
+    "G09": {
+     "cold_ms": 206.0,
+     "warm_ms": 89.9
+    },
+    "G10": {
+     "cold_ms": 190.9,
+     "warm_ms": 67.7
+    },
+    "G11": {
+     "cold_ms": 173.7,
+     "warm_ms": 60.4
+    },
+    "G12": {
+     "cold_ms": 569.4,
+     "warm_ms": 534.7
+    },
+    "G13": {
+     "cold_ms": 215.8,
+     "warm_ms": 84.3
+    },
+    "G14": {
+     "cold_ms": 290.7,
+     "warm_ms": 188.6
+    },
+    "G15": {
+     "cold_ms": 236.4,
+     "warm_ms": 99.9
+    },
+    "G16": {
+     "cold_ms": 202.7,
+     "warm_ms": 62.6
+    },
+    "G17": {
+     "cold_ms": 298.8,
+     "warm_ms": 164.1
+    },
+    "G18": {
+     "cold_ms": 177.4,
+     "warm_ms": 93.3
+    },
+    "G19": {
+     "cold_ms": 177.3,
+     "warm_ms": 79.4
+    },
+    "G20": {
+     "cold_ms": 565.3,
+     "warm_ms": 142.9
+    },
+    "G21": {
+     "cold_ms": 568.4,
+     "warm_ms": 187.3
+    },
+    "G22": {
+     "cold_ms": 354.0,
+     "warm_ms": 171.0
+    },
+    "G23": {
+     "cold_ms": 121.7,
+     "warm_ms": 56.2
+    },
+    "G24": {
+     "cold_ms": 239.1,
+     "warm_ms": 191.8
+    },
+    "G25": {
+     "cold_ms": 290.5,
+     "warm_ms": 240.0
+    },
+    "G26": {
+     "cold_ms": 1018.2,
+     "warm_ms": 911.8
+    },
+    "G27": {
+     "cold_ms": 843.5,
+     "warm_ms": 498.9
+    },
+    "G28": {
+     "cold_ms": 649.0,
+     "warm_ms": 491.0
+    },
+    "G29": {
+     "cold_ms": 713.8,
+     "warm_ms": 505.7
+    },
+    "G30": {
+     "cold_ms": 740.7,
+     "warm_ms": 713.9
+    },
+    "G31": {
+     "cold_ms": 233.0,
+     "warm_ms": 178.9
+    },
+    "G32": {
+     "cold_ms": 337.5,
+     "warm_ms": 243.9
+    },
+    "G33": {
+     "cold_ms": 278.3,
+     "warm_ms": 214.4
+    },
+    "G34": {
+     "cold_ms": 666.3,
+     "warm_ms": 209.9
+    },
+    "G35": {
+     "cold_ms": 257.1,
+     "warm_ms": 205.8
+    },
+    "G36": {
+     "cold_ms": 286.1,
+     "warm_ms": 218.7
+    },
+    "G37": {
+     "cold_ms": 428.3,
+     "warm_ms": 288.6
+    },
+    "G38": {
+     "cold_ms": 222.9,
+     "warm_ms": 132.4
+    },
+    "G39": {
+     "cold_ms": 187.9,
+     "warm_ms": 98.9
+    },
+    "G40": {
+     "cold_ms": 101.3,
+     "warm_ms": 59.2
+    },
+    "G41": {
+     "cold_ms": 112.9,
+     "warm_ms": 72.5
+    }
+   }
+  },
+  "hard-10b": {
+   "load": {
+    "seconds": 3547.153,
+    "rows_per_s": 2819162,
+    "at_rest": {
+     "seconds": 4394.662,
+     "rows_per_s": 2275488
+    }
+   },
+   "stored_bytes_per_row": 60.2,
+   "latency": {
+    "cold_ms": 218.9,
+    "warm_ms": 88.8,
+    "cached_ms": 11.0
+   }
+  },
+  "shaped-10b": {
+   "latency": {
+    "cold_ms": 702.3,
+    "warm_ms": 444.9,
+    "cached_ms": 106.8
+   },
+   "questions": {
+    "G01": {
+     "cold_ms": 178.2,
+     "warm_ms": 61.8
+    },
+    "G02": {
+     "cold_ms": 178.5,
+     "warm_ms": 63.6
+    },
+    "G03": {
+     "cold_ms": 226.7,
+     "warm_ms": 70.5
+    },
+    "G04": {
+     "cold_ms": 128.4,
+     "warm_ms": 46.1
+    },
+    "G05": {
+     "cold_ms": 665.4,
+     "warm_ms": 527.9
+    },
+    "G06": {
+     "cold_ms": 484.9,
+     "warm_ms": 405.4
+    },
+    "G07": {
+     "cold_ms": 499.1,
+     "warm_ms": 276.5
+    },
+    "G08": {
+     "cold_ms": 428.5,
+     "warm_ms": 222.8
+    },
+    "G09": {
+     "cold_ms": 613.4,
+     "warm_ms": 524.1
+    },
+    "G10": {
+     "cold_ms": 578.7,
+     "warm_ms": 297.8
+    },
+    "G11": {
+     "cold_ms": 449.1,
+     "warm_ms": 217.4
+    },
+    "G12": {
+     "cold_ms": 3270.8,
+     "warm_ms": 3243.9
+    },
+    "G13": {
+     "cold_ms": 667.5,
+     "warm_ms": 407.1
+    },
+    "G14": {
+     "cold_ms": 1620.4,
+     "warm_ms": 1156.3
+    },
+    "G15": {
+     "cold_ms": 681.3,
+     "warm_ms": 584.5
+    },
+    "G16": {
+     "cold_ms": 442.6,
+     "warm_ms": 272.3
+    },
+    "G17": {
+     "cold_ms": 1328.5,
+     "warm_ms": 1141.0
+    },
+    "G18": {
+     "cold_ms": 606.6,
+     "warm_ms": 525.2
+    },
+    "G19": {
+     "cold_ms": 534.4,
+     "warm_ms": 444.9
+    },
+    "G20": {
+     "cold_ms": 609.8,
+     "warm_ms": 212.9
+    },
+    "G21": {
+     "cold_ms": 833.3,
+     "warm_ms": 296.9
+    },
+    "G22": {
+     "cold_ms": 499.1,
+     "warm_ms": 259.0
+    },
+    "G23": {
+     "cold_ms": 487.6,
+     "warm_ms": 250.7
+    },
+    "G24": {
+     "cold_ms": 1647.2,
+     "warm_ms": 1040.9
+    },
+    "G25": {
+     "cold_ms": 1752.0,
+     "warm_ms": 1284.5
+    },
+    "G26": {
+     "cold_ms": 7807.7,
+     "warm_ms": 7584.4
+    },
+    "G27": {
+     "cold_ms": 1248.5,
+     "warm_ms": 834.0
+    },
+    "G28": {
+     "cold_ms": 1061.6,
+     "warm_ms": 818.8
+    },
+    "G29": {
+     "cold_ms": 1221.5,
+     "warm_ms": 860.3
+    },
+    "G30": {
+     "cold_ms": 5016.8,
+     "warm_ms": 4827.6
+    },
+    "G31": {
+     "cold_ms": 1547.3,
+     "warm_ms": 943.3
+    },
+    "G32": {
+     "cold_ms": 970.1,
+     "warm_ms": 818.5
+    },
+    "G33": {
+     "cold_ms": 948.5,
+     "warm_ms": 844.5
+    },
+    "G34": {
+     "cold_ms": 918.7,
+     "warm_ms": 472.7
+    },
+    "G35": {
+     "cold_ms": 1078.8,
+     "warm_ms": 795.2
+    },
+    "G36": {
+     "cold_ms": 962.9,
+     "warm_ms": 811.0
+    },
+    "G37": {
+     "cold_ms": 1246.0,
+     "warm_ms": 949.1
+    },
+    "G38": {
+     "cold_ms": 611.8,
+     "warm_ms": 314.6
+    },
+    "G39": {
+     "cold_ms": 271.6,
+     "warm_ms": 159.4
+    },
+    "G40": {
+     "cold_ms": 126.3,
+     "warm_ms": 88.5
+    },
+    "G41": {
+     "cold_ms": 135.6,
+     "warm_ms": 103.3
+    }
+   }
   }
+ },
+ "shown": {
+  "measured": "2026-12-27",
+  "release": "1.0.3",
+  "hippodrome-1b": {
+   "load": {
+    "committed": {
+     "seconds": 184.037,
+     "rows_per_s": 5433676
+    },
+    "rows_left_to_merge": 1694430,
+    "last_merge_waited_ms": 30000
+   }
+  },
+  "hard-1b": {
+   "load": {
+    "committed": {
+     "seconds": 358.366,
+     "rows_per_s": 2790443
+    }
+   }
+  },
+  "hippodrome-1b.again": [
+   {
+    "seconds": 212.582,
+    "committed": {
+     "seconds": 181.618,
+     "rows_per_s": 5506069
+    },
+    "rows_left_to_merge": 1054400,
+    "last_merge_waited_ms": 30000
+   },
+   {
+    "seconds": 212.257,
+    "committed": {
+     "seconds": 181.391,
+     "rows_per_s": 5512952
+    },
+    "rows_left_to_merge": 1125246,
+    "last_merge_waited_ms": 30000
+   }
+  ]
  },
  "repeat": {
   "measured": "2026-12-24",
@@ -226,29 +600,62 @@
    }
   }
  },
+ "loads": {
+  "before_20_december": {
+   "hippodrome-1b": 166,
+   "hard-1b": 195,
+   "hard-10b": 15
+  },
+  "from_then": {
+   "hippodrome-1b": 101,
+   "hard-1b": 114,
+   "hard-10b": 8
+  }
+ },
+ "otlp_bytes": {
+  "hippodrome-1b": 429702664236,
+  "hard-1b": 822778739070,
+  "hard-10b": 8227722152510
+ },
+ "folds": {
+  "shown": {
+   "merge_fold_room_mib": 8192,
+   "most_folds_ended_in_30_s": 1,
+   "ran_side_by_side_rows": [
+    [
+     5785148,
+     11648314
+    ]
+   ]
+  },
+  "with_more_room": {
+   "release": "1.0.3-rc.1",
+   "merge_fold_room_mib": 32768,
+   "at_rest_seconds": 4427.6,
+   "most_folds_ended_in_30_s": 4
+  }
+ },
+ "two_loads": {
+  "1.0.3-rc.1": [
+   3485.357,
+   3536.225
+  ],
+  "1.0.1": [
+   3518.245,
+   3547.153
+  ]
+ },
  "notes": {
   "hippodrome-1b": {
    "load": {
-    "line": "making this load's OTLP requests is not in its time (a later load, of release 1.0.2, that made them as it sent took 329.5 seconds), and it ended sooner than that of its record of 20 December, which is not a gain of its defaults",
-    "text": "The OTLP requests of this load were made from the Parquet file before it began, and making them is not in its time. The other engines' times include their reading of that file: the clients of Datadog BYOC, OpenSearch and Quickwit make their documents from it as they send them, and ClickHouse and DuckDB read it themselves. A later load of Siglake's includes it too. On 26 December 2026 release 1.0.2, on its defaults and the same type of machine, was sent the same rows through an adapter for SearchBench that Limnion has prepared: the release's own client, on the server's machine, read the Parquet file and made the requests as it sent them, not compressed. Every row was in the table at 298.3 seconds (3,351,823 rows a second), and the last merge ended at 329.5 (3,034,776 rows a second, 1,244 MiB/s), some 30 seconds of which the server waited for the table to go quiet before that merge. Its server used 3,223 seconds of CPU. Five more loads of that day, all of release 1.0.2 on one such machine, show what makes the difference. Sent the requests of the record, made beforehand, it had every row in the table at 183.3 and 183.5 seconds, so the release is not the cause. Sent the same requests not compressed, it had them at 221.2. With the requests made as they were sent it took about the same either way, 296.3 seconds not compressed and 295.1 compressed. So making the requests on the server's machine while sending them costs 75 to 112 seconds, and sending them not compressed costs 38 where they were made beforehand. In all five the last merge ended 31 to 32 seconds after the last row was in the table, 30 of which the server waited for the table to go quiet. The record's own load had no such wait, and these loads do not show why. The time shown is that of the record's own load, of 24 December. This time is shorter than the 213.1 seconds (4,693,391 rows a second) of the record this one replaced, of 20 December 2026, and that is not a gain of the defaults. In that load no merge was under way when the last row was committed, at 180.6 seconds. The last 9.1 million rows then waited 30 seconds, until the server took the table to be quiet, before they were merged. In this one the merge of the last rows began as they were committed. Counted until every row was in the table, this load is the slower one: 185.1 seconds and 5,403,537 rows a second, where the earlier had 180.6 and 5,536,976."
-   }
-  },
-  "hard-1b": {
-   "warm": {
-    "line": "this warm mean is lower than that of its record of 20 December, which is not to be read as a gain of its defaults",
-    "text": "This warm mean is lower than the 38.7 ms of the record this one replaced, of 20 December 2026, and that is not to be read as a gain of the defaults. Most of it is two of the sixteen, scattered_word (H02) and clustered_word (H03): 22.8 and 26.6 ms then, with one request of the store each, and 1.0 ms each here with none. The end of that load had left a file of 76,173 late rows, whose index does not list the word of either in its directory, and that request was for a block of it. The smallest file this load left holds 1,399,223 rows. Over the other fourteen the mean is 38.4 ms here and was 41.3."
+    "line": "another load, of the same release, that made its requests as it sent them took 322.7 seconds, and 30 seconds of this load's time are the server's wait for a quiet table",
+    "text": "The OTLP requests of this load were made from the Parquet file before it began, and making them is not in its time. The other engines' times include their reading of that file: the clients of Datadog BYOC, OpenSearch and Quickwit make their documents from it as they send them, and ClickHouse and DuckDB read it themselves. Another load of Siglake's includes it too. On 27 December 2026 the same release, on its defaults and the same type of machine, was sent the same rows by its own client, on the server's machine, which read the Parquet file and made the requests as it sent them, not compressed. Every row was in the table at 290.7 seconds (3,440,012 rows a second, 1,410 MiB/s), and the last merge ended at 322.7 (3,099,176 rows a second, 1,270 MiB/s), some 30 seconds of which the server waited for the table to go quiet before that merge. Its server used 3,142 seconds of CPU. Five loads of 26 December, all of release 1.0.2 on one such machine, show what makes the difference. Sent requests made beforehand, the same as this record's, it had every row in the table at 183.3 and 183.5 seconds. Sent the same requests not compressed, it had them at 221.2. With the requests made as they were sent it took about the same either way, 296.3 seconds not compressed and 295.1 compressed. So making the requests on the server's machine while sending them costs 75 to 112 seconds, and sending them not compressed costs 38 where they were made beforehand. The time shown is that of the record's own load, of 27 December. The server merges freshly committed rows at once when ten million of them have gathered, or ten commits of about one size, and fewer when no row has been committed for 30 seconds. When the last row of the record's own load was committed, at 184.0 seconds, 1.7 million rows were still to be merged, so it had that wait, which is in the time shown. In the record of 24 December, of release 1.0.1, it was 11.0 million, so that one had none, and ended at 188.7 seconds. Counted until every row was in the table, the record's own load took 184.0 seconds, 5,433,676 rows a second (2,227 MiB/s), and the earlier 185.1 and 5,403,537 (2,214 MiB/s). The release was loaded twice more in the same way, as repeats and no record: at rest at 212.6 and 212.3 seconds, with every row in the table at 181.6 and 181.4. The wait came in all three loads."
    }
   },
   "hard-10b": {
-   "cold": {
-    "line": "this cold mean is 10.6% slower than that of its record of 20 December, and one operation, H15, reads far more",
-    "text": "This cold mean is 10.6% slower than that of the record this one replaced, of 20 December 2026: 218.9 ms where it was 197.9. One of the sixteen reads far more: top_services (H15), 703.3 MB in 858.5 ms where it was 116.0 in 375.0. Over the first requests of both readers, which are as cold and are in the request lines, the mean is 5.3% slower. Without H15 it is level, 185.6 ms where it was 185.7, but archived_hour (H06) is slower too: 115.6 ms where it took 87.0, reading 9.8 MB where it read 1.1. Asked again on 24 December, each table gave its own figures for H15, so the difference is the table's. A second load on the defaults, made that day as a repeat, read 717.2 MB in 858.6 ms for H15. Its cold mean is 226.1 ms. Without H15 it is 193.9 over both readers, 4.4% slower than on 20 December, all of it H06, at 190.5. With the earlier setting there is one table of this size. The record is the first load."
-   }
-  },
-  "shaped-10b": {
-   "cold": {
-    "line": "this cold mean is 4.3% slower than that of its record of 20 December, and five queries, G14, G24, G25, G30 and G31, read far more",
-    "text": "This cold mean is 4.3% slower than that of the record this one replaced, of 20 December 2026: 702.3 ms where it was 673.3. Five of the 41 read far more: G14, 1,702.6 MB in 1,620.4 ms where it was 1,359.6 in 1,330.6; G24, 1,876.7 MB in 1,647.2 ms where it was 1,290.0 in 1,187.7; G25, 1,482.6 MB in 1,752.0 ms where it was 887.7 in 1,299.3; G30, 2,635.3 MB in 5,016.8 ms where it was 2,042.6 in 4,173.2; G31, 1,795.0 MB in 1,547.3 ms where it was 1,207.2 in 1,081.3. The second reader's first requests are as cold and are in the request lines: over the six of both readers the mean is 3.9% slower, and without these five it is 603.3 ms and was 595.0. Asked again on 24 December, each table read as many megabytes for the five as before, so the difference is the table's. A second load on the defaults, made that day as a repeat, read about 1% more: G14, 1,720.4 MB in 1,617.3 ms; G24, 1,893.5 MB in 1,622.8 ms; G25, 1,500.1 MB in 1,732.7 ms; G30, 2,652.2 MB in 5,283.5 ms; G31, 1,814.1 MB in 1,550.3 ms. Its cold mean is 703.1 ms; over the six of both readers, without these five, it is 594.7. With the earlier setting there is one table of this size. The record is the first load."
+   "load": {
+    "line": "merging went on 2,741 seconds more, in its former record 848",
+    "text": "This time ends when every row was committed and no merge of rows just written was under way. The server then went on with merges of older files and folds of late rows, and the table was at rest 2,741 seconds later, at 6,297.2 seconds, 1,588,000 rows a second (1,246 MiB/s). In the record this one replaced, of 24 December 2026 and release 1.0.1, it was at rest 848 seconds after the time shown, at 4,394.7 seconds, 2,275,488 rows a second (1,785 MiB/s). Since release 1.0.2 the folds of a server share 8 GiB of its scratch disk by default, or less on a small disk (--merge-fold-room-mib), and in this load they ran one at a time, but for a smaller one near the end that ran beside another. A load of the release candidate 1.0.3-rc.1 with 32 GiB and no other setting changed ran about four at a time and was at rest after 4,427.6 seconds. That is one load and no record, and several folds at once need the memory for them. The questions were asked of the table at rest."
    }
   }
  }

@@ -15,7 +15,7 @@ export const engineNames = {
 export const familyNames = {
   count: "Counts",
   group_by: "Group-bys",
-  recent: "Time-window fetches",
+  recent: "Row fetches",
 };
 export const familySingular = {
   count: "count",
