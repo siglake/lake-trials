@@ -304,8 +304,8 @@
                 2026, earlier builds of the 1.0 code had loaded Hippodrome's
                 billion rows at least 166 times, the hard corpus's billion at
                 least 195 times and its ten billion at least 15 times. From
-                then until 1.0.3 was first measured on them, on 27 December,
-                they were loaded at least 101, 114 and 8 times more. Siglake
+                then until 1.0.4 was first measured on them, on 30 December,
+                they were loaded at least 111, 124 and 16 times more. Siglake
                 1.0 is a rewrite, and any loads by the code before it are not
                 counted.
               </p>
@@ -340,14 +340,14 @@
               <p>
                 Siglake's ingestion rate is the rows divided by the time from
                 the first request to that end. On Hippodrome that end is the
-                table at rest, after its last merge of any kind, 215.0 seconds
+                table at rest, after its last merge of any kind, 217.5 seconds
                 after the first request. The 15 seconds for which the run then
                 watched, to see that nothing more was merged, are not in the
                 time. On the hard corpus the time shown ends earlier, when
                 every row was committed and no merge of rows just written was
-                under way: 358.7 seconds at a billion rows, with the table at
-                rest at 395.9, and 3,555.8 at ten billion, with the table at
-                rest at 6,297.2. Merges of older files were still going on at
+                under way: 367.2 seconds at a billion rows, with the table at
+                rest at 388.4, and 3,712.1 at ten billion, with the table at
+                rest at 3,981.4. Merges of older files were still going on at
                 both sizes. The questions were asked of the table at rest.
               </p>
               <p>
@@ -497,7 +497,7 @@
               <h3>The release and the machine</h3>
               <p>
                 Siglake 1.0 is a rewrite. Its figures here are of release
-                1.0.3, run with the programs its release page holds, and each
+                1.0.4, run with the programs its release page holds, and each
                 test names the day it was measured and the machine it ran on.
                 That one machine did all the work and wrote its tables to S3 in
                 the same region.
@@ -543,7 +543,7 @@
               <p>
                 Siglake 1.0's own requests had 120 seconds, on the hard corpus
                 and on Hippodrome, where those of the other engines had 60. The
-                longest of them took 8.2 seconds, so no answer turned on it.
+                longest of them took 8.1 seconds, so no answer turned on it.
               </p>
               <p>
                 Its reader counts the requests and megabytes each question
@@ -586,25 +586,26 @@
               <details>
                 <summary>The bytes stored and the load times</summary>
                 <p>
-                  Before the records shown now, this page showed those of 24
-                  December 2026, of release 1.0.1, also on its defaults. They
+                  Before the records shown now, this page showed those of 27
+                  December 2026, of release 1.0.3, also on its defaults. They
                   were made in the same way on the same type of machine and
                   asked by the same rule. The requests of the two tests of a
                   billion rows were the same files, by their SHA-256. Those of
-                  the ten billion were made again from the same Parquet files
-                  by the same program; their thousand parts are the same as
-                  before in rows, bytes and requests, and were not compared
-                  byte for byte. Siglake stores 33.7, 61.5 and 60.3 bytes a row
-                  on the three tests, where it stored 33.7, 61.4 and 60.2. On
-                  the hard corpus the time shown is 358.7 seconds at a billion
-                  rows and 3,555.8 at ten billion, where it was 362.8 and
-                  3,547.2. At ten billion rows two loads of one release have
-                  had times 1.5% apart: two of the release candidate 1.0.3-rc.1
-                  took 3,485.4 and 3,536.2 seconds, and two of release 1.0.1
-                  3,518.2 and 3,547.2. This record's is 0.24% past the slowest
-                  of those four. Counted until every row was in the table, this
-                  load of a billion took 358.4 seconds and the earlier one
-                  358.9.
+                  the ten billion were made again from the same Parquet files,
+                  by the program of release 1.0.3 where that of 1.0.1 had made
+                  them; their thousand parts are the same as before in rows,
+                  bytes and requests, and were not compared byte for byte.
+                  Siglake stores 33.7, 61.5 and 60.3 bytes a row on the three
+                  tests, as before. On the hard corpus the time shown is 367.2
+                  seconds at a billion rows and 3,712.1 at ten billion, where
+                  it was 358.7 and 3,555.8. At ten billion rows two loads of
+                  one release have had times 1.5% apart: two of the release
+                  candidate 1.0.3-rc.1 took 3,485.4 and 3,536.2 seconds, and
+                  two of release 1.0.1 3,518.2 and 3,547.2. This record's is
+                  4.7% past the slowest of those four. At ten billion rows the
+                  table was at rest at 3,981.4 seconds, where it was at
+                  6,297.2. Counted until every row was in the table, this load
+                  of a billion took 355.5 seconds and the earlier one 358.4.
                 </p>
                 <p>
                   <a
@@ -614,36 +615,49 @@
                 </p>
               </details>
               <details>
+                <summary>The load time and the means on Hippodrome</summary>
+                <p>
+                  Beside the record of 27 December, of release 1.0.3: the table
+                  was at rest at 217.5 seconds, 4,597,058 rows a second (1,884
+                  MiB/s), where it was at 215.0, 4,650,843 (1,906 MiB/s). Two
+                  repeats of that load were at rest at 212.6 and 212.3, so this
+                  one is later than all three. The 57 queries take 131.8 ms
+                  cold and 62.0 warm, where they took 126.4 and 61.0. Cold,
+                  thirteen of them are slower by more than a tenth and three
+                  are faster. Why was not measured.
+                </p>
+              </details>
+              <details>
                 <summary>The means at a billion rows of the hard corpus</summary>
                 <p>
-                  Beside the record of 24 December, of release 1.0.1: at a
-                  billion rows the sixteen operations take 119.8 ms cold and
-                  25.4 warm, where they took 115.6 and 24.4, and the 41 queries
-                  take 248.4 and 113.2, where they took 257.6 and 112.1. Four
+                  Beside the record of 27 December, of release 1.0.3: at a
+                  billion rows the sixteen operations take 110.9 ms cold and
+                  26.6 warm, where they took 119.8 and 25.4, and the 41 queries
+                  take 249.8 and 109.3, where they took 248.4 and 113.2. Four
                   of the sixteen, H01, H02, H03 and H12, are answered warm in
-                  about a millisecond: 0.8, 1.2, 1.1 and 1.1 ms, where it was
-                  0.6, 1.0, 1.0 and 1.0. Over the other twelve the warm mean is
-                  73.9 ms and was 73.4.
+                  about a millisecond: 0.9, 1.2, 1.4 and 1.3 ms, where it was
+                  0.8, 1.2, 1.1 and 1.1. Over the other twelve the warm mean is
+                  75.3 ms and was 73.9.
                 </p>
               </details>
               <details>
                 <summary>The means at ten billion rows of the hard corpus</summary>
                 <p>
-                  At ten billion rows the sixteen take 212.8 ms cold and 89.2
-                  warm, where they took 218.9 and 88.8, and the 41 queries take
-                  627.6 and 389.5, where they took 702.3 and 444.9. What a
+                  At ten billion rows the sixteen take 218.1 ms cold and 90.6
+                  warm, where they took 212.8 and 89.2, and the 41 queries take
+                  681.5 and 402.7, where they took 627.6 and 389.5. What a
                   second load of one release gives was measured at this size:
-                  release 1.0.1 was loaded twice on 24 December, and the second
-                  table, a repeat, gave 226.1 and 89.5 ms over the sixteen and
-                  703.1 and 446.0 over the 41. One of the 41 is slower by more
-                  than a tenth at both sizes, cold and warm: G12 (the commonest
-                  pair of words, as a phrase) takes 671.0 ms cold and 615.7
-                  warm at a billion rows, where it took 569.4 and 534.7, and
-                  3,765.5 and 3,764.5 at ten billion, where it took 3,270.8 and
-                  3,243.9. None is faster by more than a tenth at both sizes,
-                  cold and warm. At ten billion rows alone five, which fetch
-                  the newest hundred rows with given words, take less than half
-                  as long warm: G32, G33, G35, G36 and G37.
+                  release 1.0.1 was loaded twice on 24 December. The first
+                  table, that day's record, gave 218.9 and 88.8 ms over the
+                  sixteen and 702.3 and 444.9 over the 41, and the second, a
+                  repeat, gave 226.1 and 89.5 over the sixteen and 703.1 and
+                  446.0 over the 41. One pair of loads does not say how far two
+                  can differ. None of the 41 is slower by more than a tenth at
+                  both sizes, cold and warm. None is faster by more than a
+                  tenth at both sizes, cold and warm. At ten billion rows alone
+                  the 41 are slower than in the record of 27 December, by 8.6%
+                  cold and 3.4% warm. Cold, sixteen of them are slower by more
+                  than a tenth and one is faster. Why was not measured.
                 </p>
               </details>
 

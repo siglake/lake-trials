@@ -985,7 +985,7 @@ export function renderIngest(view) {
     const said = [
       beside ? next.full + ": " + beside.line + "." : "",
       rest
-        ? (beside ? "Its" : next.full + "'s") + " time is not the end of all merging: its table was at rest " + reading(rest.seconds, "s") + " after the first request (" + reading(rest.rows_per_s, "rows/s") + "), and its engine CPU is to then."
+        ? (beside ? "Its" : next.full + "'s") + " time is not the end of merging: its table was at rest " + reading(rest.seconds, "s") + " after the first request (" + reading(rest.rows_per_s, "rows/s") + ", " + reading((rest.rows_per_s * trial.perRow) / (1 << 20), "MiB/s") + "), and engine CPU is to then."
         : "",
     ].filter(Boolean).join(" ");
     if (said) callouts.push(leading(said, "How it was timed", "ingestion"));
@@ -996,6 +996,9 @@ export function renderIngest(view) {
   setCallouts("ingest-note", callouts);
   renderMarks("ingest-marks", entrants);
 }
+
+/** A count with its word: one merge, two merges. */
+const counted = (value, word, many) => decimal(value, 0) + " " + (value === 1 ? word : many);
 
 /** What was timed of the release's load, what its server still had to do then, and what its own note says beside the time. */
 function ownLoad(trial, next) {
@@ -1009,17 +1012,29 @@ function ownLoad(trial, next) {
         : " Its last merge was one of rows just written, and nothing was left to merge after it."),
     "While sending it acknowledged " + reading(load.acknowledged_rows_per_s, "rows/s") + " (" + reading(load.acknowledged_mib_per_s, "MiB/s") + "), each request synced to its write-ahead log first.",
   ];
-  if (load.at_rest)
+  if (load.at_rest) {
     // What the server merges once a table is quiet. Its own waits before that are in the time, and what the run then watched is not.
+    // Merges of older files and folds of late rows share their places, and the count of those at work, and of the rows that wait, is of both.
+    // A fold that ended after the time shown may only have been waiting then, so of folds it is said that they were not over.
+    const { left, after } = load;
+    const going = !after.folds ? "Merges of older files were still going on" : (after.old_merges ? "Merges of older files and folds" : "Folds") + " of late rows were not over";
+    const due = (more) => (after.folds ? decimal(left.rows_due, 0) + more + " rows waited for one." : "merges of " + decimal(left.rows_due, 0) + more + " rows were due.");
+    const did = [
+      after.old_merges && counted(after.old_merges, "merge of older files", "merges of older files"),
+      after.folds && counted(after.folds, "fold", "folds") + " that put " + decimal(after.fold_rows, 0) + " late rows into their days",
+      after.merges && counted(after.merges, "other merge", "other merges"),
+    ].filter(Boolean);
     lines.push(
-      "The time shown is not the end of all merging. Merges of older files were still going on: " + decimal(load.left.old_merges_at_work, 0) + " were at work on " + decimal(load.left.rows_at_work, 0) + " rows" +
-        (load.left.rows_due ? ", and merges" + (load.after.folds ? " and folds" : "") + " of " + decimal(load.left.rows_due, 0) + " more rows were due" : ", and no more were due") + ".",
-      "The server went on for " + reading(load.at_rest.seconds - load.seconds, "s") + " more, its own wait for the table to go quiet included, on " +
-        decimal(load.after.old_merges, 0) + " merges of older files" + (load.after.folds ? ", " + decimal(load.after.folds, 0) + " folds that put " + decimal(load.after.fold_rows, 0) + " late rows into their days," : "") +
-        " and " + decimal(load.after.merges, 0) + " other merges.",
+      "The time shown is not the end of all merging. " +
+        (left.old_merges_at_work
+          ? going + ": " + counted(left.old_merges_at_work, "was", "were") + " at work on " + decimal(left.rows_at_work, 0) + " rows, and " + (left.rows_due ? due(" more") : "no more were due.")
+          : "No merge of older files" + (after.folds ? " and no fold of late rows" : "") + " was at work then, and " + (left.rows_due ? due("") : "none was due.")),
+      "The server went on for " + reading(load.at_rest.seconds - load.seconds, "s") + " more, its own wait for the table to go quiet included" +
+        (did.length ? ", on " + did.slice(0, -1).join(", ") + (did.length > 2 ? "," : "") + (did.length > 1 ? " and " : "") + did.at(-1) : "") + ".",
       "The table was at rest " + reading(load.at_rest.seconds, "s") + " after the first request, which is " + reading(load.at_rest.rows_per_s, "rows/s") + " (" +
         reading((load.at_rest.rows_per_s * trial.perRow) / (1 << 20), "MiB/s") + "). The engine CPU shown is to that moment.",
     );
+  }
   if (beside) lines.push(stepAway([trial.id, next.id, "load"].join(":"), sentence(beside.line) + ".", paragraphs(beside.text), "account"));
   return block(next.full, lines);
 }
@@ -1582,7 +1597,7 @@ export function renderMethod(view, target) {
   const otherDay = runs.some((entrant) => entrant.run.collected !== next?.own.measured_on);
   items.push(["Limits", [
     "One machine and one query client at a time. Concurrent queries and relevance ranking are separate workloads.",
-    mine ? mine.full + ": one set of " + mine.own.turns + " rounds on one day. Sets asked at other hours have differed." : "",
+    mine ? mine.full + ": one set of " + mine.own.turns + " rounds. Sets asked at other hours have differed." : "",
     next && field
       ? "The engines did not all run in the same region or on the same day: see Hardware and Runs."
       : next && runs.length ? "Each engine had a machine of its own" + (otherDay ? ", and the runs are not all of one day" : "") + ": see Runs." : "",

@@ -1,18 +1,19 @@
 AWS_REGION=us-west-2
 MACHINE=m8gd.4xlarge: 16 Graviton4 vCPU, 64 GiB, local NVMe
-SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.3/siglake-1.0.3-linux-arm64.tar.gz
-SIGLAKE_RELEASE_SHA256=71bcdb573140980d477bf12aa6649acc0990eb0d33e46bd769593a64ed27b698 (checked against the release's .sha256)
-SIGLAKE=siglake 1.0.3 (2906d18b0a77)
-SIGLAKE_QUERY=siglake-query 1.0.3 (2906d18b0a77)
-RUN_BY=scripts/release_bench.sh of the tag v1.0.3 of siglake/siglake, without the --index it gives the server, which so has the release's own default, and with the questions asked one cold and five warm in three rounds, their order turned from round to round
-TABLE=s3://<bucket>/runs/tfh-12272052
-SERVER=siglake ingest --sink s3://<bucket>/runs/tfh-12272052 --wal-dir /data/wal --scratch-dir /data/scratch
+SIGLAKE_RELEASE=https://github.com/siglake/siglake/releases/download/v1.0.4/siglake-1.0.4-linux-arm64.tar.gz
+SIGLAKE_RELEASE_SHA256=b63435ad3ae997a8b7e3ee74f856e38a2371b7fd9439657b8d4f3c5e585e9aca (checked against the release's .sha256)
+SIGLAKE=siglake 1.0.4 (a351a0f318cd)
+SIGLAKE_QUERY=siglake-query 1.0.4 (a351a0f318cd)
+RUN_BY=scripts/release_bench.sh of the tag v1.0.4 of siglake/siglake, without the --index it gives the server, which so has the release's own default, and with the questions asked one cold and five warm in three rounds, their order turned from round to round
+TABLE=s3://<bucket>/runs/tyh-12302244
+SERVER=siglake ingest --sink s3://<bucket>/runs/tyh-12302244 --wal-dir /data/wal --scratch-dir /data/scratch
 SENDER=siglake loadgen --payloads /data/payloads/hard1b.zstd.otlp --connections 16 --wait-committed --wait-merged
-REQUESTS_FILE=SHA-256 7ca330ffb2fa93a0c9bf1062dea9a50293642b825f64786e5b7bd63f2af14fbd, the same file as the record of 24 December 2026 was sent
-READER=siglake query --table hippo=s3://<bucket>/runs/tfh-12272052 --listen 127.0.0.1:7280
+REQUESTS_FILE=SHA-256 7ca330ffb2fa93a0c9bf1062dea9a50293642b825f64786e5b7bd63f2af14fbd, the same file as the record of 27 December 2026 was sent
+LOADED=30 December 2026, 22:45 UTC, by the first request
+READER=siglake query --table hippo=s3://<bucket>/runs/tyh-12302244 --listen 127.0.0.1:7280
 READER_KEEP_NO_DATA=the same with --keep-no-data (the lines whose reader is keep-no-data)
 READER_DEFAULTS=the same with no other setting (the lines whose reader is defaults)
 ASKED_BY=scripts/hippo_bench.py --queries bench/corpus-questions/hard1/queries.json --truth bench/corpus-questions/hard1/truth.json --rounds 1 --tries 6 --drop-caches, once a round and reader (the sixteen and the 41 together, a round beginning five questions after the one before it)
 ROUNDS=3
 REQUESTS_A_ROUND=6
-ASKED=27 December 2026, 21:01 to 21:15 UTC, turn about with the table of hippodrome-1b-siglake.samples.jsonl.gz
+ASKED=30 December 2026, 22:53 to 23:07 UTC, turn about with the table of hippodrome-1b-siglake.samples.jsonl.gz

@@ -99,6 +99,15 @@ class Arithmetic(unittest.TestCase):
 
 
 class WhatIsRefused(unittest.TestCase):
+    def test_a_record_has_the_day_of_its_release_that_its_own_words_name(self):
+        of = lambda dates, measured: build_data.release_date({"engines": [{"id": "made-up"}, {"id": "siglake", "ours": True, "releases": {"9.9": dates}}]}, "9.9", measured)
+        self.assertEqual(of("2026-01-03", "3 January, release 9.9"), "2026-01-03")
+        two = ["2025-12-31", "2026-01-01"]
+        self.assertEqual([of(two, "31 December, release 9.9"), of(two, "1 January, release 9.9")], two)
+        for dates, measured in (("2026-01-03", "30 January, release 9.9"), (two, "2 January, release 9.9"), (two, "11 January, release 9.9")):
+            with self.assertRaisesRegex(build_data.Refused, "the record says .* and the release's date is"):
+                of(dates, measured)
+
     def test_a_record_under_held_is_refused(self):
         with tempfile.TemporaryDirectory() as root:
             tree = a_metrics_tree(root, {"records/held/1b-siglake.json": a_record()})
@@ -1456,8 +1465,11 @@ class TheTrackedFiles(unittest.TestCase):
         own = {size["id"]: next(record for record in size["records"] if record["engine"] == "siglake")["load"] for size in hard["sizes"]}
         method = " ".join(hard["method"])
         self.assertIn("%s and %s seconds in." % tuple(format(own[size]["seconds"], ",.1f") for size in ("1b", "10b")), method)
-        self.assertIn("the table was at rest at %s and %s seconds, which is %s and %s rows a second." % (
-            *(format(own[size]["settled"]["seconds"], ",.1f") for size in ("1b", "10b")), *(format(own[size]["settled"]["per_s"], ",") for size in ("1b", "10b"))), method)
+        with open(os.path.join(TRIAL_RECORDS, "siglake-notes.json"), encoding="utf-8") as handle:
+            sent = json.load(handle)["otlp_bytes"]
+        self.assertIn(" table was at rest at %s and %s seconds, which is %s and %s rows a second (%s and %s MiB/s)." % (
+            *(format(own[size]["settled"]["seconds"], ",.1f") for size in ("1b", "10b")), *(format(own[size]["settled"]["per_s"], ",") for size in ("1b", "10b")),
+            *(format(own[size]["settled"]["per_s"] * sent["hard-" + size] / rows / (1 << 20), ",.0f") for size, rows in (("1b", 10**9), ("10b", 10**10)))), method)
         # Every record of the hard test tells when its table was at rest, none before its load time ended; on Hippodrome that is the load time itself.
         for size in hard["sizes"]:
             for record in size["records"]:

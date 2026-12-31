@@ -674,7 +674,8 @@ def marks_of(key, record, operations, files):
 
 # What the release builds beside a file of logs where --index is not given: src/engine.rs at its tag, DEFAULT_INDEX and index_set.
 SIGLAKE_DEFAULT_INDEX = {"1.0.1": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes",
-                         "1.0.3": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes"}
+                         "1.0.3": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes",
+                         "1.0.4": "time-buckets,group-counts,seg3,positions,fields,minutes,keys,any-script,resource-attributes"}
 
 
 def siglake_marks(trials, spec, release, operations):
@@ -706,11 +707,15 @@ def siglake_marks(trials, spec, release, operations):
 
 
 def measured_on(trials, spec, measured):
-    """The day of the release's run with its year, as the settings file of the run has it. The dataset gives the day without one."""
+    """The day of the release's run with its year, as the settings file of the run has it. The dataset gives the day without one.
+
+    It is the day its load began. A file that does not say when that was has one day for the load and for the questions, ASKED.
+    """
     name = f"{spec['id']}-siglake.environment.txt"
-    asked = re.search(r"^ASKED=(\d{1,2} [A-Z][a-z]+) (\d{4}),", (trials / name).read_text(encoding="utf-8"), re.MULTILINE)
-    require(asked and asked[1] == measured.split(",")[0], f"{name}: the day it names is not the dataset's, {measured}")
-    return datetime.datetime.strptime(f"{asked[1]} {asked[2]}", "%d %B %Y").date().isoformat()
+    said = dict(re.findall(r"^(LOADED|ASKED)=(\d{1,2} [A-Z][a-z]+ \d{4}),", (trials / name).read_text(encoding="utf-8"), re.MULTILINE))
+    day = said.get("LOADED") or said.get("ASKED") or ""
+    require(day.rpartition(" ")[0] == measured.split(",")[0], f"{name}: the day it names is not the dataset's, {measured}")
+    return datetime.datetime.strptime(day, "%d %B %Y").date().isoformat()
 
 
 # What stands beside a figure of the release's own on both pages, where it is not to be read alone: said of its load, or of a

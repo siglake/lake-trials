@@ -6,10 +6,10 @@
       "rows": 1000000000,
       "unit": "query",
       "questions": 57,
-      "release": "1.0.3",
-      "measured": "27 December, release 1.0.3",
-      "data": "data/hippodrome-1b-de7a1cd651f30c4d.json",
-      "csv": "data/hippodrome-1b-bb53c0a3aa6db129.csv"
+      "release": "1.0.4",
+      "measured": "30 December, release 1.0.4",
+      "data": "data/hippodrome-1b-0fdfdd29cdc3ff1a.json",
+      "csv": "data/hippodrome-1b-1b24bfb175ac0632.csv"
     },
     {
       "id": "hard-1b",
@@ -17,10 +17,10 @@
       "rows": 1000000000,
       "unit": "operation",
       "questions": 16,
-      "release": "1.0.3",
-      "measured": "27 December, release 1.0.3",
-      "data": "data/hard-1b-48fdb74d20575d0a.json",
-      "csv": "data/hard-1b-98423082f9005066.csv",
+      "release": "1.0.4",
+      "measured": "30 December, release 1.0.4",
+      "data": "data/hard-1b-d088eb70ae02fa5f.json",
+      "csv": "data/hard-1b-efb2bd55076d647b.csv",
       "sets": [
         {
           "id": "operations",
@@ -31,7 +31,7 @@
           "id": "shaped",
           "unit": "query",
           "questions": 41,
-          "csv": "data/hard-1b-shaped-8f40a3f1f250467e.csv"
+          "csv": "data/hard-1b-shaped-075a710e6011cd6a.csv"
         }
       ]
     },
@@ -41,10 +41,10 @@
       "rows": 10000000000,
       "unit": "operation",
       "questions": 16,
-      "release": "1.0.3",
-      "measured": "27 December, release 1.0.3",
-      "data": "data/hard-10b-7b59345cd629f4b8.json",
-      "csv": "data/hard-10b-ce4cccaa9482f7e5.csv",
+      "release": "1.0.4",
+      "measured": "30 December, release 1.0.4",
+      "data": "data/hard-10b-efc7c2ca2fcf69ef.json",
+      "csv": "data/hard-10b-a171acaac2055914.csv",
       "sets": [
         {
           "id": "operations",
@@ -55,7 +55,7 @@
           "id": "shaped",
           "unit": "query",
           "questions": 41,
-          "csv": "data/hard-10b-shaped-ed0bdd45a8c12422.csv"
+          "csv": "data/hard-10b-shaped-eb96f5abd8e2b944.csv"
         }
       ]
     }

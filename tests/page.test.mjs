@@ -506,12 +506,12 @@ test("the load of a table made on another machine is in no ranking and no ratio,
   // The section has it in a sentence each, and the methodology whole.
   const [work, rest, apart, ...more] = byId("ingest-note").nodes.map(words);
   assert.equal(work, "The loads are not the same work: the engines were given the rows in different forms. What each was given .");
-  assert.equal(rest, "Siglake 1.0's time is not the end of all merging: its table was at rest 2m 05s after the first request (8,000,000 rows/s), and its engine CPU is to then. How it was timed .");
+  assert.equal(rest, "Siglake 1.0's time is not the end of merging: its table was at rest 2m 05s after the first request (8,000,000 rows/s, 6,104 MiB/s), and engine CPU is to then. How it was timed .");
   assert.equal(apart, "The load of Delta* is not ranked: its table was made on other hardware. What differed .");
   assert.deepEqual(more, []);
   assert.deepEqual(all(byId("ingest-note"), (node) => node.tagName === "A").map((link) => link.href), ["#method-ingestion", "#method-ingestion", "#method-marks"]);
   renderLoads(view(built));
-  assert.match(words(byId("method-loads")), /The time shown is not the end of all merging\. Merges of older files were still going on: 2 were at work on 9,000 rows, and merges and folds of 13,000 more rows were due\. The server went on for 25 s more, its own wait for the table to go quiet included, on 7 merges of older files, 3 folds that put 11,000 late rows into their days, and 5 other merges\. The table was at rest 2m 05s after the first request, which is .*\. The engine CPU shown is to that moment\./);
+  assert.match(words(byId("method-loads")), /The time shown is not the end of all merging\. Merges of older files and folds of late rows were not over: 2 were at work on 9,000 rows, and 13,000 more rows waited for one\. The server went on for 25 s more, its own wait for the table to go quiet included, on 7 merges of older files, 3 folds that put 11,000 late rows into their days, and 5 other merges\. The table was at rest 2m 05s after the first request, which is .*\. The engine CPU shown is to that moment\./);
   assert.match(words(byId("method-loads")), /Delta\* Given the rows\. Timed until every row could be searched, 10 s in.* The load ran on one big\.large with 256 GiB of memory, other hardware than the test's, so it is not ranked\./);
   // Delta's time is less than the first's, so what the ratios are to is said to be the fastest of the ranked.
   assert.match(words(byId("ingest-head")), /vs fastest ranked$/);
@@ -718,10 +718,37 @@ test("folds are said to have been due only of a release whose server then made s
     const file = fileOf([run("Alpha", 200, answers(sixteen, 40))]);
     Object.assign(file.siglake.load.after, after);
     renderLoads(view(buildTrial({ meta: {}, data: file, field: null, set: null })));
-    return words(byId("method-loads")).match(/were at work on 9,000 rows, and (.*?) more rows were due\..* on 7 merges of older files(.*?) and 5 other merges\./).slice(1);
+    return words(byId("method-loads")).match(/were at work on 9,000 rows, and (.*?)\. The server went on .* on 7 merges of older files(.*?) and 5 other merges\./).slice(1);
   };
-  assert.deepEqual(said({}), ["merges and folds of 13,000", ", 3 folds that put 11,000 late rows into their days,"]);
-  assert.deepEqual(said({ folds: 0, fold_rows: 0 }), ["merges of 13,000", ""]);
+  assert.deepEqual(said({}), ["13,000 more rows waited for one", ", 3 folds that put 11,000 late rows into their days,"]);
+  assert.deepEqual(said({ folds: 0, fold_rows: 0 }), ["merges of 13,000 more rows were due", ""]);
+});
+
+test("the limits say how many rounds the release's one set is of, and not that they were of one day", () => {
+  const built = trial([run("Alpha", 200, answers(sixteen, 40))]);
+  const target = document.createElement("dl");
+  renderMethod(view(built), target);
+  assert.match(words(target), /Siglake 1\.0: one set of 3 rounds\. Sets asked at other hours have differed\./);
+  assert.doesNotMatch(words(target), /on one day/);
+});
+
+test("one merge at work, or after the time shown, is told as one, and none is not counted", () => {
+  const said = (left, after) => {
+    const file = fileOf([run("Alpha", 200, answers(sixteen, 40))]);
+    Object.assign(file.siglake.load.left, left);
+    Object.assign(file.siglake.load.after, after);
+    renderLoads(view(buildTrial({ meta: {}, data: file, field: null, set: null })));
+    return words(byId("method-loads")).match(/not the end of all merging\. (.*?\.) The server went on for 25 s more, its own wait for the table to go quiet included(.*?)\. The table was at rest/).slice(1);
+  };
+  assert.deepEqual(said({ old_merges_at_work: 1, rows_due: 0 }, { old_merges: 1, folds: 0, fold_rows: 0, merges: 1 }),
+    ["Merges of older files were still going on: 1 was at work on 9,000 rows, and no more were due.", ", on 1 merge of older files and 1 other merge"]);
+  assert.deepEqual(said({ old_merges_at_work: 1 }, { old_merges: 0, folds: 1, fold_rows: 11000, merges: 2 }),
+    ["Folds of late rows were not over: 1 was at work on 9,000 rows, and 13,000 more rows waited for one.", ", on 1 fold that put 11,000 late rows into their days and 2 other merges"]);
+  assert.deepEqual(said({ rows_due: 0 }, {}),
+    ["Merges of older files and folds of late rows were not over: 2 were at work on 9,000 rows, and no more were due.", ", on 7 merges of older files, 3 folds that put 11,000 late rows into their days, and 5 other merges"]);
+  assert.deepEqual(said({ old_merges_at_work: 0, rows_at_work: 0 }, {}),
+    ["No merge of older files and no fold of late rows was at work then, and 13,000 rows waited for one.", ", on 7 merges of older files, 3 folds that put 11,000 late rows into their days, and 5 other merges"]);
+  assert.deepEqual(said({ old_merges_at_work: 0, rows_at_work: 0, rows_due: 0 }, { old_merges: 0, folds: 0, fold_rows: 0, merges: 0 }), ["No merge of older files was at work then, and none was due.", ""]);
 });
 
 test("the release's table at rest says whether anything was left to merge after the rows just written", async () => {
@@ -748,7 +775,7 @@ test("what is said beside a figure of the release stands under the leaderboard i
     const built = buildTrial({ meta: {}, data: file, field: null, set });
     for (const section of [renderBoard, renderQueries, renderIngest, renderLoads, renderBeside]) section(view(built, changes));
     // The load's few words stand in its section too, and its whole is closed behind them in the methodology.
-    assert.match(shown(byId("ingest-note")), /Siglake 1\.0: its load is a made-up one\. Its time is not the end of all merging: .* How it was timed \.$/);
+    assert.match(shown(byId("ingest-note")), /Siglake 1\.0: its load is a made-up one\. Its time is not the end of merging: .* How it was timed \.$/);
     assert.match(shown(byId("method-loads")), /Its load is a made-up one\. Alpha Given/);
     return [byId("race-marks").hidden, drawnMarks("race-marks").join(" "), words(byId("group-note")).match(/Siglake 1\.0: its .*?\./)?.[0] ?? "", ["method-notes", "method-loads"].map((id) => words(byId(id)).match(/Its [\w ]+ is a made-up one, and this is why\./g) ?? []).flat().join(" ")];
   };
@@ -929,13 +956,14 @@ test("a figure in the ingestion section's lines is the file's", async () => {
     const beside = name + ": " + notes?.load?.line + ".";
     assert.equal(said.includes(beside), Boolean(notes?.load), seen.name);
     const own = said.replace(beside, "").replaceAll(name, "");
-    const figures = own.match(/\d[\d,.]*( rows\/s|s\b|m\b|h\b)?/g) ?? [];
+    const figures = own.match(/\d[\d,.]*( rows\/s| MiB\/s|s\b|m\b|h\b)?/g) ?? [];
     if (!load.at_rest) assert.deepEqual(figures, [], seen.name);
     else {
       const seconds = Math.round(load.at_rest.seconds), pad = (value) => String(value).padStart(2, "0");
       const time = seconds >= 3600 ? [Math.floor(seconds / 3600) + "h", pad(Math.floor((seconds % 3600) / 60)) + "m"] : [Math.floor(seconds / 60) + "m", pad(seconds % 60) + "s"];
-      assert.deepEqual(figures, [...time, Math.round(load.at_rest.rows_per_s).toLocaleString("en-US") + " rows/s"], seen.name);
-      assert.match(own, /is not the end of all merging/);
+      const mib = (load.at_rest.rows_per_s * site(seen.entry.data).input_bytes_per_row) / (1 << 20);
+      assert.deepEqual(figures, [...time, Math.round(load.at_rest.rows_per_s).toLocaleString("en-US") + " rows/s", Math.round(mib).toLocaleString("en-US") + " MiB/s"], seen.name);
+      assert.match(own, /is not the end of merging/);
     }
   }
 });
@@ -950,8 +978,12 @@ test("the methodology's account of Siglake's load is the file's, with its note w
     assert.ok(said.includes("While sending it acknowledged " + whole(load.acknowledged_rows_per_s) + " rows/s"), seen.name);
     if (load.at_rest) {
       const { left, after } = load;
-      assert.ok(said.includes(`${left.old_merges_at_work} were at work on ${whole(left.rows_at_work)} rows, and merges${after.folds ? " and folds" : ""} of ${whole(left.rows_due)} more rows were due.`), said);
-      assert.ok(said.includes(`on ${after.old_merges} merges of older files${after.folds ? `, ${after.folds} folds that put ${whole(after.fold_rows)} late rows into their days,` : ""} and ${after.merges} other merges.`), said);
+      const at = left.old_merges_at_work, many = (count, one, more) => `${whole(count)} ${count === 1 ? one : more}`;
+      const due = (more) => (after.folds ? `${whole(left.rows_due)}${more} rows waited for one.` : `merges of ${whole(left.rows_due)}${more} rows were due.`);
+      const going = after.folds ? (after.old_merges ? "Merges of older files and folds of late rows were not over: " : "Folds of late rows were not over: ") : "Merges of older files were still going on: ";
+      assert.ok(said.includes(" is not the end of all merging. " + (at ? `${going}${many(at, "was", "were")} at work on ${whole(left.rows_at_work)} rows, and ${left.rows_due ? due(" more") : "no more were due."}` : `No merge of older files${after.folds ? " and no fold of late rows" : ""} was at work then, and ${left.rows_due ? due("") : "none was due."}`)), said);
+      for (const [count, phrase] of [[after.old_merges, many(after.old_merges, "merge", "merges") + " of older files"], [after.folds, `${many(after.folds, "fold", "folds")} that put ${whole(after.fold_rows)} late rows into their days`], [after.merges, many(after.merges, "other merge", "other merges")]])
+        assert.equal(said.includes(` ${phrase}`), count > 0, phrase + ": " + said);
       assert.ok(said.includes(", which is " + whole(load.at_rest.rows_per_s) + " rows/s ("), said);
     } else assert.doesNotMatch(said, /at rest .* after the first request|not the end of all merging/);
     const [note] = all(byId("method-loads").nodes[1], (node) => node.tagName === "DETAILS");

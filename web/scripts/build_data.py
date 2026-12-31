@@ -182,13 +182,19 @@ def reads_of(source, questions):
 
 
 def release_date(definitions, release, measured):
-    """The date of Siglake's record: the release's, which the file's own words must agree with."""
+    """The date of Siglake's record: the release's, which the file's own words must agree with.
+
+    A release whose tests were loaded on more days than one has a list of them, and the file's words say which is this record's.
+    """
     ours = next(engine for engine in definitions["engines"] if engine.get("ours"))
-    date = ours.get("releases", {}).get(release)
-    require(date, "definitions.json names no date for release %s" % release)
-    year, month, day = (int(part) for part in date.split("-"))
-    require(measured.startswith("%d %s" % (day, MONTHS[month - 1])), "the record says %r and the release's date is %s" % (measured, date))
-    return date
+    dates = ours.get("releases", {}).get(release)
+    require(dates, "definitions.json names no date for release %s" % release)
+    dates = [dates] if isinstance(dates, str) else dates
+    for date in dates:
+        year, month, day = (int(part) for part in date.split("-"))
+        if measured.startswith("%d %s," % (day, MONTHS[month - 1])):
+            return date
+    raise Refused("the record says %r and the release's date is %s" % (measured, " or ".join(dates)))
 
 
 def siglake_answers(questions):

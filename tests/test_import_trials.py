@@ -684,19 +684,19 @@ class TheTrackedFiles(unittest.TestCase):
         shown, one, ten = loads["hippodrome-1b"], loads["hard-1b"], loads["hard-10b"]
         self.assertEqual(shown["until"], importer.AT_REST)
         # Its last merge was one of rows just written. The two are one moment, of which the dataset rounds the first to a thousandth, or apart by the server's wait for a quiet table and that merge.
-        waited = json.loads((REPO / "trials/records" / importer.SIGLAKE_NOTES).read_text())["shown"]["hippodrome-1b"]["load"]["last_merge_waited_ms"] / 1000
-        self.assertGreaterEqual(shown["seconds"] - shown["merges_due"]["seconds"], waited - 0.0005)
-        self.assertLess(shown["seconds"] - shown["merges_due"]["seconds"], waited + 3 if waited else 0.0005)
+        end = json.loads((REPO / "trials/records" / importer.SIGLAKE_NOTES).read_text())["shown"]["hippodrome-1b"]["load"]
+        self.assertGreaterEqual(shown["seconds"] - shown["merges_due"]["seconds"], end["last_merge_waited_ms"] / 1000 - 0.0005)
+        self.assertLess(shown["seconds"] - shown["merges_due"]["seconds"], end["last_merge_began_s_later"] + 10 if end["last_merge_began_s_later"] else 0.0005)
         for load in (one, ten):
             self.assertEqual(load["until"], importer.NEW_ROWS_MERGED)
             self.assertGreater(load["at_rest"]["seconds"], load["seconds"])
-        # The merges after the time shown, by the server's statistics, and not its count over the whole load, which was 203 of older files.
-        self.assertEqual(ten["after"], {"merges": 835 - 681, "old_merges": 203 - 163, "folds": 31, "fold_rows": 348_339_558})
-        self.assertEqual(one["after"], {"merges": 2, "old_merges": 5, "folds": 0, "fold_rows": 0})
-        self.assertEqual([load["engine_cpu_seconds"] for load in (shown, one, ten)], [2772, 5581, 58723], "the server's CPU to the table at rest")
+        # The merges after the time shown, by the server's statistics, and not its count over the whole load, which was 206 of older files.
+        self.assertEqual(ten["after"], {"merges": 854 - 744, "old_merges": 206 - 198, "folds": 31 - 24, "fold_rows": 71_825_662})
+        self.assertEqual(one["after"], {"merges": 69 - 67, "old_merges": 19 - 17, "folds": 0 - 0, "fold_rows": 0})
+        self.assertEqual([load["engine_cpu_seconds"] for load in (shown, one, ten)], [2752, 5572, 58537], "the server's CPU to the table at rest")
         # What was at work and due at the time shown, by the same statistics, and how long each engine's work went on after its time.
-        self.assertEqual(ten["left"], {"old_merges_at_work": 4, "rows_at_work": 184_920_716, "rows_due": 2_017_918_848})
-        self.assertEqual(one["left"], {"old_merges_at_work": 4, "rows_at_work": 190_069_656, "rows_due": 45_765_039})
+        self.assertEqual(ten["left"], {"old_merges_at_work": 4, "rows_at_work": 153_399_919, "rows_due": 289_789_696})
+        self.assertEqual(one["left"], {"old_merges_at_work": 2, "rows_at_work": 95_256_155, "rows_due": 0})
         # The page draws those from the files, a test at a time: page.test.mjs holds what it says of them.
         definitions = (REPO / "web/definitions.json").read_text()
         for engine, ten_billion, billion in (("quickwit", "ended {} seconds later at ten billion and {} at a billion;", "ended {} seconds later at a billion rows and {} at ten;"),
@@ -726,7 +726,7 @@ class TheTrackedFiles(unittest.TestCase):
     def test_what_is_said_of_the_earlier_records_is_what_the_two_sets_of_records_hold(self):
         trials = REPO / "trials/records"
         held = json.loads((trials / importer.SIGLAKE_NOTES).read_text())
-        first, earlier, shown, repeat, notes = (held[key] for key in ("first", "earlier", "shown", "repeat", "notes"))
+        first, second, earlier, shown, repeat, notes = (held[key] for key in ("first", "second", "earlier", "shown", "repeat", "notes"))
         data = {test["id"]: json.loads((ROOT / "site" / test["data"]).read_text()) for test in json.loads((ROOT / "site/data/runs.json").read_text())["tests"]}
         sets = {**data, "shaped-1b": data["hard-1b"]["sets"][1], "shaped-10b": data["hard-10b"]["sets"][1]}
         now = {name: of["siglake"] for name, of in sets.items()}
@@ -736,70 +736,94 @@ class TheTrackedFiles(unittest.TestCase):
         tests = json.loads((REPO / "web/definitions.json").read_text())["tests"]
         hippodrome, hard = (" ".join(next(test for test in tests if test["id"] == name)["method"]) for name in ("hippodrome", "hard-logs"))
         ms = lambda value: f"{value:,.1f}"
-        day = lambda records: (lambda date: f"{date.day} {date:%B}")(datetime.date.fromisoformat(records["measured"]))
+        day = lambda records: (lambda date: f"{date.day} {date:%B}" + ("" if date.year == 2026 else f" {date.year}"))(datetime.date.fromisoformat(records["measured"]))
+        listed = lambda values: ", ".join(values[:-1]) + " and " + values[-1] if len(values) > 1 else values[0]
+        under_twenty = "none one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+        in_words = lambda n: under_twenty[n] if n < 20 else ("twenty", "thirty", "forty", "fifty")[n // 10 - 2] + ("-" + under_twenty[n % 10] if n % 10 else "")
         release, was = shown["release"], f"{day(earlier)}, of release {earlier['release']}"
         self.assertEqual({of["release"] for of in now.values()}, {release})
         self.assertIn(f"Its figures here are of release {release}, run with", page)
         dated = lambda records: f"{day(records)} {records['measured'][:4]}, of release {records['release']}"
         for text, those in ((page, "those"), (hippodrome, "one"), (hard, "those"), (trials_readme, "those"), (readme, "those")):
             self.assertRegex(text, f"Before the records? shown now, (this page|the pages) showed {those} of " + re.escape(dated(earlier)))
-        self.assertIn(f"as the asker wrote them on {day(shown)} {shown['measured'][:4]}. The build is release {release} as its release page holds it", readme)
         # How often the rows had been loaded, before the first record and from then to these.
         loaded, since = ([held["loads"][key][name] for name in ("hippodrome-1b", "hard-1b", "hard-10b")] for key in ("before_20_december", "from_then"))
         for text, these, corpus in ((page, "these tests", "hard corpus"), (hippodrome + hard + (REPO / "web/definitions.json").read_text(), "the log tests", "hard log corpus"), (trials_readme, "these tests", "hard corpus")):
             self.assertRegex(text, f"Before 1\\.0\\.1 was first measured on {these}, on 20 December 2026, earlier builds( of the 1\\.0 code)? had loaded Hippodrome's billion rows (at least )?{loaded[0]} times, the {corpus}'s billion (at least )?{loaded[1]} times "
-                             f"and its ten billion (at least )?{loaded[2]} times\\. From then until {re.escape(release)} was first measured on them, on {day(shown)}, they were loaded at least {since[0]}, {since[1]} and {since[2]} times more\\.")
+                             f"and its ten billion (at least )?{loaded[2]} times\\. From then until {re.escape(release)} was first measured on them, on {day({'measured': held['loads']['until']})}, they were loaded at least {since[0]}, {since[1]} and {since[2]} times more\\.")
         # What was sent: the same file at a billion rows, by its SHA-256 on both days, and at ten billion the same parts, compared before the load.
         settings = {name: dict(line.split("=", 1) for line in (trials / f"{name}-siglake.environment.txt").read_text().splitlines()) for name in data}
+        # The days, by the settings files: of each load that of its first request, which is the record's, and of the asking every one its hours are of.
+        dated_as, asked_on = lambda words: datetime.datetime.strptime(words, "%d %B %Y").date(), set()
+        for name, of in settings.items():
+            self.assertEqual([shown[name]["measured"], now[name]["measured_on"]], [dated_as(of["LOADED"].split(",")[0]).isoformat()] * 2, name)
+            begun = dated_as(of["ASKED"].split(",")[0])
+            asked_on |= {begun, *(dated_as(f"{on} {year or begun.year}") for on, year in re.findall(r"\d\d:\d\d on (\d{1,2} [A-Z][a-z]+)(?: (\d{4}))?", of["ASKED"]))}
+            self.assertLessEqual(shown[name]["measured"], begun.isoformat())
+        asked_on = sorted(asked_on)
+        self.assertEqual([shown["measured"], held["loads"]["until"], shown["asked"]], [min(shown[name]["measured"] for name in settings)] * 2 + [[on.isoformat() for on in asked_on]])
+        of_the_asking = listed([str(on.day) + ("" if after and (after.year, after.month) == (on.year, on.month) else f" {on:%B %Y}") for on, after in zip(asked_on, asked_on[1:] + [None])])
+        self.assertIn(f"as the asker wrote them on {of_the_asking}. The build is release {release} as its release page holds it", readme)
         for name, digest in earlier["requests_sha256"].items():
             self.assertRegex(digest, "^[0-9a-f]{64}$")
             self.assertEqual(settings[name]["REQUESTS_FILE"], f"SHA-256 {digest}, the same file as the record of {day(earlier)} 2026 was sent")
         self.assertEqual(sorted(earlier["requests_sha256"]), ["hard-1b", "hippodrome-1b"])
-        self.assertRegex(settings["hard-10b"]["REQUESTS_FILE"], f"^[0-9,]+ bytes, made again by siglake prep of release \\S+ \\(\\w+\\) from the Parquet files of the record of {day(earlier)} 2026; its 1,000 parts are the same as "
+        self.assertRegex(settings["hard-10b"]["REQUESTS_FILE"], f"^[0-9,]+ bytes, made again by siglake prep of release \\S+ \\(\\w+\\) from the Parquet files of the record of {day(earlier)} 2026, whose requests were made by that of release \\S+ \\(\\w+\\); its 1,000 parts are the same as "
                          "that record's in rows, OTLP bytes, stored bytes and requests, and were not compared byte for byte$")
-        parts = "made again from the same Parquet files by the same program{} their thousand parts are the same as before in rows, bytes and requests, {}not compared byte for byte."
+        by, then = re.findall(r"of release (\S+) \(", settings["hard-10b"]["REQUESTS_FILE"])
+        program = "by the same program" if by == then else f"by the program of release {by} where that of {then} had made them"
+        parts = f"made again from the same Parquet files{'' if by == then else ','} {program}{{}} their thousand parts are the same as before in rows, bytes and requests, {{}}not compared byte for byte."
         self.assertIn(f"The requests of the two tests of a billion rows were the same files, by their SHA-256. Those of the ten billion were {parts.format(';', 'and were ')}", page)
         self.assertIn(f"The billion's requests were the same file, by its SHA-256. Those of the ten billion were {parts.format(';', 'and were ')}", hard)
         self.assertIn(f"The requests of both tests of a billion rows were the same files, by their SHA-256; those of the ten billion were {parts.format(', and', '')}", readme)
         longest = max(line["ms"] for name in sets for line in self.lines_of(name)) / 1000
         self.assertIn(f"The longest of them took {longest:.1f} seconds, so no answer turned on it.", page)
         self.assertIn(f"The longest took {longest:.1f} s.", readme)
-        # Of the three sets of records the first alone had a setting off its default, by the program that says what one is.
+        # Of the four sets of records the first alone had a setting off its default, by the program that says what one is.
         with tempfile.TemporaryDirectory() as root:
             (Path(root) / "hard-1b-siglake.environment.txt").write_text(f"SERVER=siglake ingest --sink made-up --index {first['index']}\n")
             self.assertEqual([mark["kind"] for mark in importer.siglake_marks(Path(root), {"id": "hard-1b"}, first["release"], [])], ["settings_apart"])
-        self.assertNotIn("index", earlier)
+        self.assertEqual([("index" in records) for records in (first, second, earlier, shown)], [True, False, False, False])
 
         # The end of Hippodrome's load, with the server's wait for a quiet table or without it, and both loads until every row was committed.
         new, old, said = shown["hippodrome-1b"]["load"], earlier["hippodrome-1b"]["load"], notes["hippodrome-1b"]["load"]["text"]
         for load in (new, old, shown["hard-1b"]["load"], earlier["hard-1b"]["load"]):
             self.assertAlmostEqual(load["committed"]["seconds"] * load["committed"]["rows_per_s"] / 1e9, 1, places=5)
         # Ten million rows left to merge decide whether the server waits 30 seconds for the table to go quiet, and what is left of the time after the commit is that merge.
+        mib = lambda rate, name="hippodrome-1b": f"{rate * held['otlp_bytes'][name] / data[name]['rows'] / (1 << 20):,.0f} MiB/s"
+        # Of the load shown its server's statistics say whether it waited, and the words follow them where ten million did not decide it, or where the last merge came at another time.
+        self.assertEqual(old["last_merge_waited_ms"], 30_000 if 0 < old["rows_left_to_merge"] < 10_000_000 else 0)
         for load, seconds in ((new, now["hippodrome-1b"]["load"]["seconds"]), (old, old["seconds"])):
-            wait = load["last_merge_waited_ms"] / 1000
-            self.assertEqual(wait, 30 if 0 < load["rows_left_to_merge"] < 10_000_000 else 0)
-            self.assertTrue(wait <= seconds - load["committed"]["seconds"] + 0.001 < wait + (3 if wait else 5))
-        left = f"{new['rows_left_to_merge'] / 1e6:.1f} million rows were still to be merged" if new["rows_left_to_merge"] else "no rows were still to be merged"
-        ends = [f"was committed, at {ms(new['committed']['seconds'])} seconds, {left}, so it had {'that wait, which is in' if new['last_merge_waited_ms'] else 'no such wait.'}",
-                f"In the record of {was}, it was {old['rows_left_to_merge'] / 1e6:.1f} million, so that one had none, and ended at {ms(old['seconds'])} seconds. Counted until every row was in the table,",
-                f"took {ms(new['committed']['seconds'])} seconds, {new['committed']['rows_per_s']:,} rows a second, and the earlier {ms(old['committed']['seconds'])} and {old['committed']['rows_per_s']:,}."]
+            self.assertIn(load["last_merge_waited_ms"], (0, 30_000))
+            self.assertLessEqual(load["last_merge_waited_ms"] / 1000, seconds - load["committed"]["seconds"] + 0.001)
+        by_itself = shown["hippodrome-1b.while-sending"]
+        for load in (new, by_itself["load"]):
+            self.assertTrue(28 <= load["last_merge_began_s_later"] <= 32 and load["merges_from_then"] == 1 if load["last_merge_waited_ms"] else load["merges_from_then"] != 1 or not 28 <= load["last_merge_began_s_later"] <= 32)
+        rows_left = lambda n: "no rows" if not n else "1 row" if n == 1 else f"{n:,} rows" if n < 50_000 else f"{n / 1e6:.1f} million rows"
+        link = "so" if bool(new["last_merge_waited_ms"]) == (0 < new["rows_left_to_merge"] < 10_000_000) else "and"
+        ended = lambda had, had_not: (had if new["last_merge_waited_ms"] else had_not if not new["last_merge_began_s_later"] else
+                                      f", and {in_words(new['merges_from_then'])} merges ended from then on, the last of them begun {new['last_merge_began_s_later']:.1f} seconds later" if new["merges_from_then"] > 1 else
+                                      f", and its last merge began {new['last_merge_began_s_later']:.1f} seconds later")
+        ends = [f"was committed, at {ms(new['committed']['seconds'])} seconds, {rows_left(new['rows_left_to_merge'])} {'was' if new['rows_left_to_merge'] == 1 else 'were'} still to be merged{ended(f', {link} it had that wait, which is in', f', {link} it had no such wait')}",
+                f"In the record of {was}, it was {old['rows_left_to_merge'] / 1e6:.1f} million, so that one had {'it too' if new['last_merge_waited_ms'] else 'that wait'}, and ended at {ms(old['seconds'])} seconds. Counted until every row was in the table,",
+                f"took {ms(new['committed']['seconds'])} seconds, {new['committed']['rows_per_s']:,} rows a second ({mib(new['committed']['rows_per_s'])}), and the earlier {ms(old['committed']['seconds'])} and {old['committed']['rows_per_s']:,} ({mib(old['committed']['rows_per_s'])})."]
         for name, sent_bytes in held["otlp_bytes"].items():
             self.assertAlmostEqual(sent_bytes / data[name]["rows"], data[name]["input_bytes_per_row"], delta=0.0501)
-        mib = lambda rate, name="hippodrome-1b": f"{rate * held['otlp_bytes'][name] / data[name]['rows'] / (1 << 20):,.0f} MiB/s"
         # The page has this in the note alone, which it shows whole under its methodology.
         for text in (hippodrome, said):
-            for words in ends[:2] + (ends[2:] if text is not said else [f"took {ms(new['committed']['seconds'])} seconds, {new['committed']['rows_per_s']:,} rows a second ({mib(new['committed']['rows_per_s'])}), "
-                                     f"and the earlier {ms(old['committed']['seconds'])} and {old['committed']['rows_per_s']:,} ({mib(old['committed']['rows_per_s'])})."]):
+            for words in ends:
                 self.assertIn(words, text)
         self.assertEqual("30 seconds of this load's time are the server's wait for a quiet table" in notes["hippodrome-1b"]["load"]["line"], bool(new["last_merge_waited_ms"]))
-        self.assertIn(f"that of {day(earlier)} left {old['rows_left_to_merge'] / 1e6:.1f} million and did not. The record shown now left {new['rows_left_to_merge'] / 1e6:.1f} million and {'waited' if new['last_merge_waited_ms'] else 'did not wait'}.", readme)
-        again = shown.get("hippodrome-1b.again", [])
+        self.assertTrue(old["last_merge_waited_ms"])
+        shown_left = {0: "none", 1: "1 row"}.get(new["rows_left_to_merge"]) or rows_left(new["rows_left_to_merge"]).removesuffix(" rows" if new["rows_left_to_merge"] >= 50_000 else "")
+        self.assertIn(f"that of {day(second)} left {second['hippodrome-1b']['load']['rows_left_to_merge'] / 1e6:.1f} million and did not. The record of {day(earlier)} left {old['rows_left_to_merge'] / 1e6:.1f} million and waited. "
+                      f"The record shown now left {shown_left}{ended(' and waited', ' and did not wait')}.", readme)
+        # What loads of one release differ by: the record before and its two repeats.
+        three_loads = [{"seconds": old["seconds"], **old}, *earlier["hippodrome-1b.again"]]
+        self.assertEqual((len(three_loads), all(load["last_merge_waited_ms"] for load in three_loads)), (3, True))
         for text in (hippodrome, said, readme):
-            self.assertEqual("more in the same way, as" in text, bool(again))
-            if again:
-                waited = sum(bool(load["last_merge_waited_ms"]) for load in [new, *again])
-                self.assertIn(f"at rest at {' and '.join(ms(load['seconds']) for load in again)} seconds, with every row in the table at {' and '.join(ms(load['committed']['seconds']) for load in again)}. "
-                              "The wait came in " + ({2: "both", 3: "all three", 4: "all four"}[1 + len(again)] if waited == 1 + len(again) else f"{['none', 'one', 'two', 'three'][waited]} of the {['two', 'three', 'four'][len(again) - 1]}") + " loads.", text)
+            self.assertIn(f"Release {earlier['release']} was loaded three times on {day(earlier)}, the record and two repeats: at rest at {listed([ms(load['seconds']) for load in three_loads])} seconds, "
+                          f"with every row in the table at {listed([ms(load['committed']['seconds']) for load in three_loads])}. The wait came in all three loads.", text)
 
         # A load that made its requests as it sent them, by the line its client wrote: the release's own where one was made, and 1.0.2's through the adapter.
         adapter = json.loads((trials / "hippodrome-1b-siglake.adapter-run.load-client.json").read_text())
@@ -813,15 +837,24 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertGreater(harness["load_time"], adapter["settled_seconds"])
         self.assertIn(f"another load, of {'the same release' if same.exists() else 'release 1.0.2'}, that made its requests as it sent them took {ms(sent['settled_seconds'])} seconds", notes["hippodrome-1b"]["load"]["line"])
         self.assertIn(f"Every row was in the table at {ms(sent['committed_seconds'])} seconds ({sent['committed_rows_per_s']:,.0f} rows a second, {sent['otlp_bytes'] / sent['committed_seconds'] / (1 << 20):,.0f} MiB/s), and the last merge ended at {ms(sent['settled_seconds'])} "
-                      f"({sent['settled_rows_per_s']:,.0f} rows a second, {sent['otlp_bytes'] / sent['settled_seconds'] / (1 << 20):,.0f} MiB/s), some 30 seconds of which the server waited", said)
+                      f"({sent['settled_rows_per_s']:,.0f} rows a second, {sent['otlp_bytes'] / sent['settled_seconds'] / (1 << 20):,.0f} MiB/s), "
+                      + ("some 30 seconds of which the server waited for the table to go quiet before that merge." if by_itself["load"]["last_merge_waited_ms"] else "with no wait for the table to go quiet before it." if not by_itself["load"]["last_merge_began_s_later"]
+                         else f"a merge that began {by_itself['load']['last_merge_began_s_later']:.1f} seconds after the last row was in the table."), said)
+        self.assertGreaterEqual(sent["settled_seconds"] - sent["committed_seconds"], by_itself["load"]["last_merge_waited_ms"] / 1000 - 1)
+        self.assertIn(f"On {day(by_itself)}{' 2026' if by_itself['measured'] < '2027' else ''} the same release, on its defaults and the same type of machine, was sent the same rows by its own client", said)
+        self.assertIn(f"The time shown is that of the record's own load, of {day(shown['hippodrome-1b'])}.", said)
         self.assertIn(f"Its server used {sent['server_cpu_s_settled']:,.0f} seconds of CPU. Five loads of 26 December, all of release 1.0.2", said)
         columns = [adapter] if not same.exists() else [sent, adapter]
         if same.exists():
-            self.assertIn("were also loaded with the step in the time, twice: `siglake loadgen --parquet` read the Parquet file and made the requests as it sent them. On 26 December 2026 an adapter for SearchBench that Limnion has prepared made the whole load, of release 1.0.2. "
-                          f"On {day(shown)} the same adapter started the server of release {release}, and a script of ours ran that release's client as the adapter runs it.", readme)
-            self.assertIn(f"| | The record, {day(shown)} | Made while sending, {day(shown)} | Made while sending, through the adapter, 26 December |", readme)
-        for name, own, key, show in (("Every row committed, s", ms(new["committed"]["seconds"]), "committed_seconds", ms), ("Rows/s to there", f"{new['committed']['rows_per_s']:,}", "committed_rows_per_s", "{:,.0f}".format),
-                                     ("Last merge ended, s", ms(now["hippodrome-1b"]["load"]["seconds"]), "settled_seconds", ms), ("Rows/s to there", f"{now['hippodrome-1b']['load']['rows_per_s']:,}", "settled_rows_per_s", "{:,.0f}".format),
+            before_it = earlier["hippodrome-1b.while-sending"]
+            self.assertIn("Two loads of Hippodrome's billion rows with the step in the time are set beside the record here: `siglake loadgen --parquet` read the Parquet file and made the requests as it sent them. On 26 December 2026 an adapter for SearchBench that Limnion has prepared made the whole load, of release 1.0.2. "
+                          f"On {day(by_itself)} the same adapter started the server of release {release}, and a script of ours ran that release's client as the adapter runs it. The load that stood here before, made so on {day(earlier)} with release {earlier['release']}, "
+                          f"had every row committed at {ms(before_it['committed_seconds'])} s and its last merge ended at {ms(before_it['settled_seconds'])} s.", readme)
+            self.assertIn(f"| | The record, {day(shown['hippodrome-1b'])} | Made while sending, {day(by_itself)} | Made while sending, through the adapter, 26 December |", readme)
+            waits = ["about 30" if load["last_merge_waited_ms"] else f"it began {load['last_merge_began_s_later']:.1f} after the last commit" if load["last_merge_began_s_later"] else "none" for load in (new, by_itself["load"])]
+            self.assertIn(f"| Wait for the table to go quiet before the last merge, s | {waits[0]} | {waits[1]} | about 30 |", readme)
+        for name, own, key, show in (("Every row committed, s", ms(new["committed"]["seconds"]), "committed_seconds", ms), ("Rows/s to there", f"{new['committed']['rows_per_s']:,}", "committed_rows_per_s", "{:,.0f}".format), ("MiB/s to there", mib(new["committed"]["rows_per_s"])[:-6], "committed_rows_per_s", lambda rate: mib(rate)[:-6]),
+                                     ("Last merge ended, s", ms(now["hippodrome-1b"]["load"]["seconds"]), "settled_seconds", ms), ("Rows/s to there", f"{now['hippodrome-1b']['load']['rows_per_s']:,}", "settled_rows_per_s", "{:,.0f}".format), ("MiB/s to there", mib(now["hippodrome-1b"]["load"]["rows_per_s"])[:-6], "settled_rows_per_s", lambda rate: mib(rate)[:-6]),
                                      ("Server's CPU, s", f"{now['hippodrome-1b']['load']['engine_cpu_seconds']:,}", "server_cpu_s_settled", "{:,.0f}".format)):
             self.assertIn(f"| {name} | {own} | " + " | ".join(show(load[key]) for load in columns) + " |", readme)
         self.assertIn(f"| {harness['data_size'] / adapter['rows']:.1f} |", readme)
@@ -834,7 +867,7 @@ class TheTrackedFiles(unittest.TestCase):
             self.assertEqual([load[key] for key in ("rows", "requests", "otlp_bytes", "connections", "errors", "retries")], [sent[key] for key in ("rows", "requests", "otlp_bytes", "connections", "errors", "retries")])
             self.assertIn(round(load["settled_seconds"] - load["committed_seconds"]), (31, 32))
         at = [load["committed_seconds"] for load in loads]
-        self.assertLess(max(at[:2]), old["committed"]["seconds"], "the release is not the cause")
+        self.assertLess(max(at[:2]), second["hippodrome-1b"]["load"]["committed"]["seconds"], "the release is not the cause")
         self.assertEqual([round(at[3] - at[2]), round(at[4] - at[0]), round(at[2] - at[0]), round(at[2] - at[1])], [75, 112, 38, 38])
         self.assertLess(abs(at[3] - at[4]), 2)
         self.assertIn(f"it had every row in the table at {ms(at[0])} and {ms(at[1])} seconds. Sent the same requests not compressed, it had them at {ms(at[2])}. "
@@ -842,8 +875,11 @@ class TheTrackedFiles(unittest.TestCase):
                       "So making the requests on the server's machine while sending them costs 75 to 112 seconds, and sending them not compressed costs 38 where they were made beforehand.", said)
         for name, load in zip(("A | made beforehand, zstd", "A again | made beforehand, zstd", "B | made beforehand, not compressed", "C | made while sending, not compressed", "D | made while sending, zstd"), loads):
             self.assertIn(f"| {name} | {ms(load['committed_seconds'])} | {ms(load['settled_seconds'])} |", readme)
-        self.assertIn(f"| The record of {day(earlier)}, {earlier['release']} | made beforehand, zstd | {ms(old['committed']['seconds'])} | {ms(old['seconds'])} |", readme)
-        self.assertIn(f"The record shown now, sent the same file, had them at {ms(new['committed']['seconds'])} s.", readme)
+        then = second["hippodrome-1b"]["load"]
+        self.assertIn(f"| The record of {day(second)}, {second['release']} | made beforehand, zstd | {ms(then['committed']['seconds'])} | {ms(then['seconds'])} |", readme)
+        beside = round(new["committed"]["seconds"], 1) - round(then["committed"]["seconds"], 1)
+        beside = f"{abs(beside):.1f} s {'later' if beside > 0 else 'sooner'} than that record" if abs(beside) > 0.05 else "as that record had"
+        self.assertIn(f"The record shown now, sent the same file, had them at {ms(new['committed']['seconds'])} s, {beside}.", readme)
         for name in ("hippodrome-1b", "hard-1b", "hard-10b"):
             self.assertRegex((trials / f"{name}-siglake.environment.txt").read_text(), r"siglake loadgen .*--payloads \S+\.zstd\.otlp", "requests made before the load")
         self.assertIn("The requests had been made from the test's Parquet files before the load began, and making them is in none of the load times shown.", page)
@@ -857,65 +893,91 @@ class TheTrackedFiles(unittest.TestCase):
         for name in ("hard-10b", "shaped-10b"):
             lines = samples.figures(samples.read(trials, f"{name}.second-load", question[name]), False)
             self.assertEqual(repeat[name]["latency"], {key: round(importer.geomean([one[key] for one in lines.values()]), 1) for key in ("cold_ms", "warm_ms", "cached_ms")})
-        self.assertEqual((repeat["release"], repeat["measured"]), (earlier["release"], earlier["measured"]))
+        self.assertEqual((repeat["release"], repeat["measured"]), (second["release"], second["measured"]))
         for text in (page, hard):
-            self.assertIn(f"and the second table, a repeat, gave {ms(repeat['hard-10b']['latency']['cold_ms'])} and {ms(repeat['hard-10b']['latency']['warm_ms'])} ms over the sixteen and {pair(repeat, 'shaped-10b')} over the 41.", text)
+            self.assertIn(f"release {second['release']} was loaded twice on {day(second)}. The first table, that day's record, gave {pair(second, 'hard-10b')} ms over the sixteen and {pair(second, 'shaped-10b')} over the 41, "
+                          f"and the second, a repeat, gave {pair(repeat, 'hard-10b')} over the sixteen and {pair(repeat, 'shaped-10b')} over the 41.", text)
         quick = earlier["hard-1b"]["questions"]
-        self.assertEqual([name for name, q in question["hard-1b"].items() if q["warm_ms"] < 2], list(quick))
-        listed = lambda values: ", ".join(values[:-1]) + " and " + values[-1]
+        warm = lambda these, names: listed([ms(these[name]["warm_ms"]) for name in names])
+        under_two = [name for name, q in question["hard-1b"].items() if q["warm_ms"] < 2]
+        four = {"still": f"Four of the sixteen, {listed(list(quick))}, are answered warm in about a millisecond: {warm(question['hard-1b'], quick)} ms, " + ("as before." if warm(question["hard-1b"], quick) == warm(quick, quick) else f"where it was {warm(quick, quick)}."),
+                "no longer": f"Four of the sixteen, {listed(list(quick))}, were answered warm in about a millisecond, {warm(quick, quick)} ms, and now take {warm(question['hard-1b'], quick)}."}["still" if set(quick) <= set(under_two) else "no longer"]
+        beside_them = [name for name in under_two if name not in quick]
+        if beside_them:
+            self.assertRegex(page, f" {listed(beside_them)} now takes? under two milliseconds warm too: {re.escape(warm(question['hard-1b'], beside_them))} ms, where it was [0-9., and]+\\. Over the other twelve")
         others = importer.geomean([q["warm_ms"] for name, q in question["hard-1b"].items() if name not in quick])
-        self.assertIn(f"Four of the sixteen, {listed(list(quick))}, are answered warm in about a millisecond: {listed([ms(question['hard-1b'][name]['warm_ms']) for name in quick])} ms, where it was {listed([ms(q['warm_ms']) for q in quick.values()])}. "
-                      f"Over the other twelve the warm mean is {ms(others)} ms and was {ms(earlier['hard-1b']['warm_ms_without_these'])}.", page)
-        # Where the 41 gained at ten billion rows: the queries for the hundred newest rows that take less than nine tenths of what they took, cold and warm, beside all the others.
+        self.assertIn(four, page)
+        self.assertIn(f"Over the other twelve the warm mean is {ms(others)} ms and was {ms(earlier['hard-1b']['warm_ms_without_these'])}.", page)
         was10, now10, both_keys = earlier["shaped-10b"]["questions"], question["shaped-10b"], ("cold_ms", "warm_ms")
         self.assertEqual([list(was10), list(earlier["shaped-1b"]["questions"])], [list(now10), list(question["shaped-1b"])])
         self.assertEqual(len(was10), 41)
         sql = {q["id"]: q["sql"] for q in sets["shaped-10b"]["questions"]}
-        newest = [name for name, text in sql.items() if text.endswith('ORDER BY "timestamp" DESC LIMIT 100') and all(now10[name][key] < 0.9 * was10[name][key] for key in both_keys)]
-        rest = [name for name in sql if name not in newest]
-        over = lambda of, names: [importer.geomean([of[name][key] for name in names]) for key in both_keys]
-        gain = lambda names, key: sum(math.log(was10[name][key] / now10[name][key]) for name in names)
-        said_of_them = (2 <= len(newest) <= 6 and all("regexp_matches(body" in sql[name] for name in newest) and all(abs(x / y - 1) <= 0.03 for x, y in zip(over(now10, rest), over(was10, rest)))
-                        and all(gain(newest, key) > gain(sql, key) / 2 > 0 for key in both_keys))
-        self.assertEqual("Most of what the 41 gained" in page, said_of_them)
-        if said_of_them:
-            (cold, warm), (cold_was, warm_was), (rest_cold, rest_warm), (rest_cold_was, rest_warm_was) = over(now10, newest), over(was10, newest), over(now10, rest), over(was10, rest)
-            self.assertIn(f"Most of what the 41 gained at this size is in {['two', 'three', 'four', 'five', 'six'][len(newest) - 2]} queries for the hundred newest rows that hold given words, {listed(newest)}: "
-                          f"they take {ms(cold)} ms cold and {ms(warm)} warm, where they took {ms(cold_was)} and {ms(warm_was)}. "
-                          f"Over the other {len(rest)} the means are {ms(rest_cold)} and {ms(rest_warm)} ms and were {ms(rest_cold_was)} and {ms(rest_warm_was)}.", page)
         # How many of the 41 are slower, and how many faster, by more than a tenth at both sizes, cold and warm: which they are and no other, each with its figures.
         pairs = {name: [(earlier[f"shaped-{size}"]["questions"][name], question[f"shaped-{size}"][name]) for size in ("1b", "10b")] for name in sql}
         slower = [name for name, both in pairs.items() if all(new[key] > 1.1 * old[key] for old, new in both for key in both_keys)]
         faster = [name for name, both in pairs.items() if all(old[key] > 1.1 * new[key] for old, new in both for key in both_keys)]
         figures = lambda name: f"{name} ({about[name]}) takes " + ", and ".join(f"{ms(new['cold_ms'])}{cold}{ms(new['warm_ms'])}{warm}, where it took {ms(old['cold_ms'])} and {ms(old['warm_ms'])}"
                                                                                 for (old, new), cold, warm in zip(pairs[name], (" ms cold and ", " and "), (" warm at a billion rows", " at ten billion")))
-        many = lambda names: (["None", "One", "Two", "Three", "Four", "Five", "Six"] + list(map(str, range(7, 42))))[len(names)] + " {}" + (" is" if len(names) < 2 else " are")
+        many = lambda names: in_words(len(names)).capitalize() + " {}" + (" is" if len(names) < 2 else " are")
         named = lambda names: ": " + "; ".join(map(figures, names)) + "." if names else "."
         moved = many(slower).format("of the 41") + " slower by more than a tenth at both sizes, cold and warm" + named(slower) + " " + many(faster).replace(" {}", "") + " faster by more than a tenth at both sizes, cold and warm" + named(faster)
-        halved = [name for name in sql if now10[name]["warm_ms"] < was10[name]["warm_ms"] / 2]
-        half = f"At ten billion rows alone {many(halved).split()[0].lower()}, which fetch the newest hundred rows with given words, take less than half as long warm: {listed(halved)}." if halved else "take less than half as long warm"
-        for text in (page, hard):
-            self.assertEqual(half in text, bool(halved) and not said_of_them)
-        self.assertTrue(set(halved) <= {name for name, text in sql.items() if text.endswith('ORDER BY "timestamp" DESC LIMIT 100') and "regexp_matches(body" in text})
-        self.assertEqual([name for name in sql if question["shaped-1b"][name]["warm_ms"] < earlier["shaped-1b"]["questions"][name]["warm_ms"] / 2], [])
+        for than, so in (("less than half", lambda name: 2 * now10[name]["warm_ms"] < was10[name]["warm_ms"]), ("more than twice", lambda name: now10[name]["warm_ms"] > 2 * was10[name]["warm_ms"])):
+            these = [name for name in sql if so(name)]
+            if these:
+                moved += (f" {in_words(len(these)).capitalize()} of the 41 {'takes' if len(these) == 1 else 'take'} {than} as long warm at ten billion rows: "
+                          + "; ".join(f"{name} ({about[name]}) takes {ms(now10[name]['warm_ms'])} ms, where it took {ms(was10[name]['warm_ms'])}" for name in these) + ".")
+            for text in (page, hard):
+                self.assertEqual(f"{than} as long warm" in text, bool(these))
         for text in (page, hard):
             self.assertIn(moved, text)
+        # A set's means and its questions' cold times beside the record before: which way each went, how many moved by more than a tenth, and that the cause was not measured where a mean is slower and only there.
+        def beside_the_last(name):
+            was_asked, is_asked = earlier[name]["questions"], question[name]
+            self.assertEqual(list(was_asked), list(is_asked))
+            moves = [round(100 * (now[name]["latency"][key] / earlier[name]["latency"][key] - 1), 1) for key in both_keys]
+            counts = [sum(than(is_asked[q]["cold_ms"], was_asked[q]["cold_ms"]) for q in is_asked) for than in (lambda new, old: new > 1.1 * old, lambda new, old: old > 1.1 * new)]
+            be = ["is" if count < 2 else "are" for count in counts]
+            return moves, (f"Cold, {in_words(counts[0])} of them {be[0]} slower by more than a tenth and {in_words(counts[1])} {be[1]} faster." + (" Why was not measured." if max(moves) > 0 else ""))
+        moves, cold_of_them = beside_the_last("shaped-10b")
+        ways = ["slower" if move > 0 else "faster" if move < 0 else "as fast" for move in moves]
+        alone = (f"At ten billion rows alone the 41 are as fast as in the record of {day(earlier)}, cold and warm." if ways == ["as fast"] * 2 else
+                 f"At ten billion rows alone the 41 are {ways[0]} than in the record of {day(earlier)}, by {abs(moves[0]):.1f}% cold and {abs(moves[1]):.1f}% warm." if ways[0] == ways[1] else
+                 f"At ten billion rows alone the 41 are, beside the record of {day(earlier)}, " + " and ".join((f"{abs(move):.1f}% {way}" if move else way) + at for move, way, at in zip(moves, ways, (" cold", " warm"))) + ".")
+        for text in (page, hard):
+            self.assertIn(f"{moved} {alone} {cold_of_them}", text)
+            self.assertEqual(text.count("At ten billion rows alone"), 1)
+        moves, cold_of_them = beside_the_last("hippodrome-1b")
+        of_hippodrome = f"The {len(question['hippodrome-1b'])} queries take {means(now, 'hippodrome-1b')}, where they took {pair(earlier, 'hippodrome-1b')}. {cold_of_them}"
+        for text in (page, hippodrome):
+            self.assertIn(of_hippodrome, text)
+        self.assertEqual([text.count("Why was not measured.") for text in (page, hard, hippodrome)], [sum(max(beside_the_last(name)[0]) > 0 for name in names) for names in (("shaped-10b", "hippodrome-1b"), ("shaped-10b",), ("hippodrome-1b",))])
+        rested, loads_then = now["hippodrome-1b"]["load"]["seconds"], [load["seconds"] for load in three_loads]
+        all_of_them = f"all {in_words(len(loads_then))}"
+        for text in (hippodrome, said, readme):
+            self.assertIn("The wait came in all three loads. This record's " + ms(rested) + " seconds " + (f"are later than {all_of_them}." if rested > max(loads_then) else f"are sooner than {all_of_them}." if rested < min(loads_then) else "lie among them."), text)
+        rate_of = lambda load: f"{ms(load['seconds'])}{{}}, {load['rows_per_s']:,}{{}} ({mib(load['rows_per_s'])})"
+        self.assertIn(f"Beside the record of {day(earlier)}, of release {earlier['release']}: the table was at rest at {rate_of(now['hippodrome-1b']['load']).format(' seconds', ' rows a second')}, where it was at {rate_of(earlier['hippodrome-1b']['load']).format('', '')}. "
+                      f"{in_words(len(loads_then) - 1).capitalize()} repeats of that load were at rest at {listed([ms(at) for at in loads_then[1:]])}, "
+                      + (f"so this one is later than {all_of_them}." if rested > max(loads_then) else f"so this one is sooner than {all_of_them}." if rested < min(loads_then) else f"so this one lies among the {in_words(len(loads_then))}.") + f" {of_hippodrome}", page)
         # What the loads of the hard corpus took and what each test stores.
         three = ("hippodrome-1b", "hard-1b", "hard-10b")
         stored = [[ms(value) for value in of] for of in ([now[name]["stored"]["bytes_per_row"] for name in three], [earlier[name]["stored_bytes_per_row"] for name in three])]
         took = [[ms(of[name]["load"]["seconds"]) for name in three[1:]] for of in (now, earlier)]
         until = [ms(of["hard-1b"]["load"]["committed"]["seconds"]) for of in (shown, earlier)]
-        self.assertIn("Siglake stores {}, {} and {} bytes a row on the three tests, where it stored {}, {} and {}.".format(*stored[0], *stored[1]), page)
+        self.assertIn("Siglake stores {}, {} and {} bytes a row on the three tests, ".format(*stored[0]) + ("as before." if stored[0] == stored[1] else "where it stored {}, {} and {}.".format(*stored[1])), page)
         self.assertIn("the time shown is {} seconds at a billion rows and {} at ten billion, where it was {} and {}.".format(*took[0], *took[1]), page)
         # How far two loads of one release have lain apart at ten billion rows, and where this one lies: neither slower nor level is said of one load.
         two, mine = held["two_loads"], now["hard-10b"]["load"]["seconds"]
-        self.assertEqual([round(value, 1) for value in two[earlier["release"]]], sorted(round(of["hard-10b"]["load"]["seconds"], 1) for of in (earlier, repeat)))
-        slowest = max(max(pair) for pair in two.values())
-        self.assertGreater(mine, slowest)
+        self.assertEqual([round(value, 1) for value in two[second["release"]]], sorted(round(of["hard-10b"]["load"]["seconds"], 1) for of in (second, repeat)))
+        slowest, fastest = max(max(pair) for pair in two.values()), min(min(pair) for pair in two.values())
+        beside_them = (f"This record's is {100 * (mine / slowest - 1):.1f}% past the slowest of those four." if mine > slowest else
+                       f"This record's is {100 * (1 - mine / fastest):.1f}% before the fastest of those four." if mine < fastest else "This record's lies among those four.")
         self.assertIn(f"two loads of one release have had times {max(100 * (max(pair) / min(pair) - 1) for pair in two.values()):.1f}% apart: two of the release candidate 1.0.3-rc.1 took {' and '.join(map(ms, two['1.0.3-rc.1']))} seconds, "
-                      f"and two of release {earlier['release']} {' and '.join(map(ms, two[earlier['release']]))}. This record's is {100 * (mine / slowest - 1):.2f}% past the slowest of those four.", page)
-        self.assertIn(f"The record shown now stores {stored[0][0]} bytes a row; that one stored {stored[1][0]}.", hippodrome)
-        self.assertIn("this release takes {} and {} seconds to the time shown and stores {} and {} bytes a row, where those records have {} and {}, and {} and {}.".format(*took[0], *stored[0][1:], *took[1], *stored[1][1:]), hard)
+                      f"and two of release {second['release']} {' and '.join(map(ms, two[second['release']]))}. {beside_them} At ten billion rows the table was at rest at {ms(now['hard-10b']['load']['at_rest']['seconds'])} seconds, "
+                      f"where it was at {ms(earlier['hard-10b']['load']['at_rest']['seconds'])}.", page)
+        self.assertIn(f"The record shown now stores {stored[0][0]} bytes a row" + (", as that one did." if stored[0][0] == stored[1][0] else f"; that one stored {stored[1][0]}."), hippodrome)
+        self.assertIn("this release takes {} and {} seconds to the time shown".format(*took[0]) + (", where those records have {} and {}, and stores {} and {} bytes a row, as they do.".format(*took[1], *stored[0][1:]) if stored[0][1:] == stored[1][1:] else
+                      " and stores {} and {} bytes a row, where those records have {} and {}, and {} and {}.".format(*stored[0][1:], *took[1], *stored[1][1:])), hard)
         for text in (page, hard):
             self.assertIn("Counted until every row was in the table, this load of a billion took {} seconds and the earlier one {}.".format(*until), text)
         # The work after the time shown at ten billion rows, in the record and in the earlier one.
@@ -923,33 +985,89 @@ class TheTrackedFiles(unittest.TestCase):
         rest = [f"{ms(load['at_rest']['seconds'])} seconds, {load['at_rest']['rows_per_s']:,} rows a second ({mib(load['at_rest']['rows_per_s'], 'hard-10b')})." for load in (now["hard-10b"]["load"], earlier["hard-10b"]["load"])]
         self.assertIn(f"In the record of {was}, it was {later[1]:,.0f} seconds more.", hard)
         one, ten = (now[name]["load"] for name in ("hard-1b", "hard-10b"))
-        self.assertIn(f"at a billion rows {one['left']['old_merges_at_work']} were at work on {one['left']['rows_at_work']:,} rows, and merges of {one['left']['rows_due']:,} more rows were due; at ten billion {ten['left']['old_merges_at_work']} were at work on {ten['left']['rows_at_work']:,} rows, "
-                      f"and merges and folds of {ten['left']['rows_due']:,} more rows were due.", hard)
+        def at_work(load):
+            left, folded = load["left"], load["after"]["folds"]
+            due = lambda more: f"{left['rows_due']:,}{more} rows waited for one" if folded else f"merges of {left['rows_due']:,}{more} rows were due"
+            if left["old_merges_at_work"]:
+                return f"{left['old_merges_at_work']} {'was' if left['old_merges_at_work'] == 1 else 'were'} at work on {left['rows_at_work']:,} rows, and " + (due(" more") if left["rows_due"] else "no more were due")
+            return f"none was at work, and {due('')}" if left["rows_due"] else "none was at work and none was due"
+        # A merge of older files and a fold that has a place are one count, and what waits is of both. A fold that ended after the time shown may only have been waiting then, so of folds it is said that they were not over.
+        came = [load["after"] for load in (one, ten)]
+        of_them = "folds of late rows" if all(after["folds"] and not after["old_merges"] for after in came) else "merges of older files" + (" and folds of late rows" if any(after["folds"] for after in came) else "")
+        sizes = f"at a billion rows {at_work(one)}; at ten billion {at_work(ten)}."
+        self.assertIn(f"seconds in. {of_them.capitalize()} were {'not over' if 'folds' in of_them else 'still going on'}: {sizes}" if one["left"]["old_merges_at_work"] and ten["left"]["old_merges_at_work"] else f"seconds in. Of {of_them}, {sizes}", hard)
+        # The page's own sentence names the sizes at which older files were being merged, and is not there where none were at either.
+        at_the_time = {size: load for size, load in (("a billion rows", one), ("ten billion rows", ten)) if load["left"]["old_merges_at_work"]}
+        folds_alone = [size for size, load in at_the_time.items() if load["after"]["folds"] and not load["after"]["old_merges"]]
+        merging = [size for size in at_the_time if size not in folds_alone]
+        going_on = ", and ".join(words + (both if len(sizes_of) == 2 else sizes_of[0]) for words, both, sizes_of in (("merges of older files were still going on at ", "both sizes", merging), ("folds of late rows were not over at ", "either size", folds_alone)) if sizes_of)
+        # Folds are in the count of what was at work. Where they ended afterwards and the rows at work are no more than so many folds may hold, older files are only said not to have been over.
+        if any(at_the_time[size]["after"]["folds"] and at_the_time[size]["left"]["rows_at_work"] <= 12_000_000 * at_the_time[size]["left"]["old_merges_at_work"] for size in merging):
+            self.assertTrue(len(merging) == 2 and one["after"]["old_merges"] and ten["after"]["old_merges"])
+            going_on = "merges of older files were not over at either size"
+        self.assertIn(f"with the table at rest at {ms(ten['at_rest']['seconds'])}. {going_on[:1].upper() + going_on[1:] + '. ' if going_on else ''}The questions were asked of the table at rest.", page)
+        self.assertIn(f" table was at rest at {ms(one['at_rest']['seconds'])} and {ms(ten['at_rest']['seconds'])} seconds, which is {one['at_rest']['rows_per_s']:,} and {ten['at_rest']['rows_per_s']:,} rows a second "
+                      f"({mib(one['at_rest']['rows_per_s'], 'hard-1b')[:-6]} and {mib(ten['at_rest']['rows_per_s'], 'hard-10b')}).", hard)
         self.assertIn(f"Siglake's table was at rest {one['at_rest']['seconds'] - one['seconds']:,.0f} seconds after its shown time at a billion rows and {later[0]:,.0f} at ten.", hard)
-        self.assertIn(f"At ten billion rows the server worked {later[0]:,.0f} seconds more than the time shown, on {ten['after']['old_merges']} merges of older files, {ten['after']['folds']} folds that put {ten['after']['fold_rows']:,} late rows into their days, and {ten['after']['merges']} other merges.", hard)
-        self.assertEqual(f"merging went on {later[0]:,.0f} seconds more, in its former record {later[1]:,.0f}", notes["hard-10b"]["load"]["line"])
+        many_of = lambda count, word, more: f"{count:,} {word if count == 1 else more}"
+        did = [words for count, words in ((ten["after"]["old_merges"], many_of(ten["after"]["old_merges"], "merge of older files", "merges of older files")),
+                                          (ten["after"]["folds"], f"{many_of(ten['after']['folds'], 'fold', 'folds')} that put {ten['after']['fold_rows']:,} late rows into their days"),
+                                          (ten["after"]["merges"], many_of(ten["after"]["merges"], "other merge", "other merges"))) if count]
+        kinds = [words for kind, words in (("old_merges", "merges of older files"), ("folds", "folds of late rows")) if ten["after"][kind]]
+        went_on = f"The server then went on with {' and '.join(kinds) or 'other merges'}, and the table was" if any(ten["after"].values()) else "No merge followed, and the table was"
+        self.assertIn(f"{went_on} at rest {later[0]:,.0f} seconds later, at ", notes["hard-10b"]["load"]["text"])
+        self.assertIn(f"At ten billion rows the server worked {later[0]:,.0f} seconds more than the time shown" + (", on " if did else "") + (f"{did[0]}, {did[1]}, and {did[2]}" if len(did) == 3 else " and ".join(did)) + ".", hard)
+        ends_of = lambda of: (ms(of["hard-10b"]["load"]["seconds"]), ms(of["hard-10b"]["load"]["at_rest"]["seconds"]))
+        self.assertEqual("{0} seconds, formerly {2}, and at rest at {1}, formerly {3}".format(*ends_of(now), *ends_of(earlier)), notes["hard-10b"]["load"]["line"])
+        by = round(100 * (now["hard-10b"]["load"]["seconds"] / earlier["hard-10b"]["load"]["seconds"] - 1), 1)
+        self.assertIn(f"The time shown was {ends_of(earlier)[0]} seconds in that record, {earlier['hard-10b']['load']['rows_per_s']:,} rows a second ({mib(earlier['hard-10b']['load']['rows_per_s'], 'hard-10b')}), "
+                      + (f"so this one is {abs(by):.1f}% {'later' if by > 0 else 'sooner'}." if by else "and this one is the same."), notes["hard-10b"]["load"]["text"])
+        apart_from_days = shown["hard-10b"]["load"]["late_rows_at_rest_in_files_of_several_days"]
+        self.assertIn(("At rest every one of its late rows stood in a file of its day." if not apart_from_days["files"] else f"At rest {apart_from_days['rows']:,} of its late rows stood in "
+                       + (f"{in_words(apart_from_days['files'])} files of several days each." if apart_from_days["files"] > 1 else "one file of several days.")) + f" What release {release} does at a held rate is not measured here.", readme)
         self.assertIn(f"the table was at rest {later[0]:,.0f} seconds later, at {rest[0]}", notes["hard-10b"]["load"]["text"])
         self.assertIn(f"it was at rest {later[1]:,.0f} seconds after the time shown, at {rest[1]}", notes["hard-10b"]["load"]["text"])
-        # Why it rests later than that record did: the room the folds of late rows share, and that they ran one at a time but for one, beside the candidate's load with more room.
-        folds, more = held["folds"]["shown"], held["folds"]["with_more_room"]
-        room = ("Since release 1.0.2 the folds of a server share 8 GiB of its scratch disk by default, or less on a small disk ({}), and in this load they ran one at a time" + (", but for a smaller one near the end that ran beside another" if folds["ran_side_by_side_rows"] else "") + ". A load of the release candidate "
-                f"{more['release']} with {more['merge_fold_room_mib'] / 1024:.0f} GiB and no other setting changed ran about {['one', 'two', 'three', 'four', 'five'][more['most_folds_ended_in_30_s'] - 1]} at a time and was at rest after {ms(more['at_rest_seconds'])} seconds. "
-                "That is one load and no record, and several folds at once need the memory for them.")
-        one_at_a_time = (folds["merge_fold_room_mib"], folds["most_folds_ended_in_30_s"]) == (8 * 1024, 1) and len(folds["ran_side_by_side_rows"]) < 2
-        for smaller, larger in folds["ran_side_by_side_rows"]:
+        # What bears on when it rests, by the server's statistics as siglake-notes.json keeps them: how long the server gave older files more places, what waited, and the folds, beside the record before.
+        kept, before = shown["hard-10b"]["load"], json.loads((trials / "hard-10b-siglake.held-rate.load-record.json").read_text())["loads"]["record"]
+        self.assertEqual([before["merged"]["rows_per_s"], before["at_rest"]["rows_per_s"]], [earlier["hard-10b"]["load"][key] if key == "rows_per_s" else earlier["hard-10b"]["load"][key]["rows_per_s"] for key in ("rows_per_s", "at_rest")])
+        self.assertTrue(0 <= kept["catching_up_s_until_the_last_commit"] < kept["committed"]["seconds"] <= now["hard-10b"]["load"]["seconds"] + 0.01)
+        self.assertTrue(kept["rows_waiting_at_the_last_commit"] <= kept["most_rows_waiting"] and ten["after"]["folds"] <= kept["folds"] - kept["folds_ended_by_the_last_commit"])
+        then_ran, more = held["folds"]["earlier"], held["folds"]["with_more_room"]
+        folds, by_then, catching = many_of(kept["folds"], "fold", "folds"), kept["folds_ended_by_the_last_commit"], kept["catching_up_s_until_the_last_commit"]
+        folded = (f"all {kept['folds']} of its folds" if by_then == kept["folds"] > 1 else f"{by_then} of its {folds}" if by_then else f"none of its {folds}") + " had ended by then"
+        rows = lambda count: "none" if not count else f"{count:,}" if count < 500_000 else f"{count / 1e6:,.0f} million"
+        most = (rows(kept["most_rows_waiting"]) + " rows" if kept["most_rows_waiting"] else "no rows") + " waited at the most"
+        why = ((f"In this load the server caught up in that way for {catching:,} of the {kept['committed']['seconds']:,.0f} seconds to the last commit. {'' if kept['most_rows_waiting'] >= 500_000_000 else 'By its statistics, read once a second, '}{most} " if catching else
+                f"In this load it did not come to that before the last commit: {most} ")
+               + f"and {rows(kept['rows_waiting_at_the_last_commit'])} at the last commit, and {folded}. "
+               f"In the record of {was}, {before['at_the_last_commit']['rows_waiting'] / 1e6:,.0f} million rows were waiting at the last commit and none of its {before['folds']} folds had ended. "
+               f"They then ran one at a time, but for a smaller one near the end. A load of the release candidate {more['release']} with {more['merge_fold_room_mib'] / 1024:.0f} GiB for them and no other setting changed was at rest "
+               f"{more['at_rest_after_the_last_commit_seconds']:,.0f} seconds after its last commit, and no rows came in while they ran. That is one load and no record. "
+               + (f"How the gain{', and the cost in rows a second, divide' if now['hard-10b']['load']['rows_per_s'] < earlier['hard-10b']['load']['rows_per_s'] else ' divides'} between the two changes was not measured."
+                  if catching and now["hard-10b"]["load"]["at_rest"]["seconds"] < earlier["hard-10b"]["load"]["at_rest"]["seconds"] else "What each of the two changes did to this load was not measured."))
+        # The folds of the record before, and the load of the candidate with more room for them, by what the notes' file keeps of both.
+        self.assertEqual((then_ran["merge_fold_room_mib"], then_ran["most_folds_ended_in_30_s"], len(then_ran["ran_side_by_side_rows"])), (8 * 1024, 1, 1))
+        for smaller, larger in then_ran["ran_side_by_side_rows"]:
             self.assertLess(smaller, 0.75 * larger)
-        for text, setting in ((hard, "--merge-fold-room-mib"), (notes["hard-10b"]["load"]["text"], "--merge-fold-room-mib")):
-            self.assertEqual(room.format(setting) in text, one_at_a_time)
-            self.assertEqual("--merge-fold-room-mib" in text, one_at_a_time)
+        self.assertEqual((more["merge_fold_room_mib"], more["most_folds_ended_in_30_s"], more["folds_ended_by_the_last_commit"]), (32 * 1024, 4, 0))
+        self.assertTrue(0 < more["at_rest_after_the_last_commit_seconds"] < more["at_rest_seconds"])
+        self.assertEqual((before["at_the_last_commit"]["folds_ended"], before["date"]), (0, earlier["measured"]))
+        for text in (hard, notes["hard-10b"]["load"]["text"]):
+            self.assertIn(why, text)
+            # What catching up costs is said where the rows of this very load were committed more slowly while it lasted.
+            self.assertEqual("until a tenth as many wait (--merge-old-behind-rows, --merge-old-jobs). The server takes rows more slowly while it does. And the folds" in text,
+                             bool(kept["committed_rows_per_s_while_catching_up"]) and kept["committed_rows_per_s_while_catching_up"] < 0.99 * (kept["committed_rows_per_s_for_the_rest"] or 0))
+            for setting in ("--merge-old-behind-rows", "--merge-old-jobs", "--merge-fold-room-mib"):
+                self.assertEqual(text.count(setting), 1)
         self.assertIn("16 time-window fetches, eight of which ask for", page)
         self.assertIn("and 10 row fetches over the corpus's own words, fields", page)
-        # The three sets of records side by side in the records' README.
+        # The four sets of records side by side in the records' README.
         table, shown_means = (trials / "README.md").read_text(), lambda of: " / ".join(ms(of["latency"][key]) for key in ("cold_ms", "warm_ms", "cached_ms"))
         for name, label in zip(three, ("Hippodrome 1B", "Hard 1B", "Hard 10B")):
             other = name.replace("hard", "shaped")
-            for records, of, bytes_per_row in ((first, first, first[name]["stored_bytes_per_row"]), (earlier, earlier, earlier[name]["stored_bytes_per_row"]), (shown, now, now[name]["stored"]["bytes_per_row"])):
+            for records, of, bytes_per_row in ((first, first, first[name]["stored_bytes_per_row"]), (second, second, second[name]["stored_bytes_per_row"]), (earlier, earlier, earlier[name]["stored_bytes_per_row"]), (shown, now, now[name]["stored"]["bytes_per_row"])):
                 load = of[name]["load"]
-                self.assertIn(f"| {label} | {day(records)}, {records['release']} | {ms(load['seconds'])} | {load['rows_per_s']:,} | {ms(load.get('at_rest', load)['seconds'])} | {ms(bytes_per_row)} | {shown_means(of[name])} | {shown_means(of[other]) if other != name else ''} |\n", table)
+                self.assertIn(f"| {label} | {day(shown[name] if records is shown else records)}, {records['release']} | {ms(load['seconds'])} | {load['rows_per_s']:,} | {mib(load['rows_per_s'], name)[:-6]} | {ms(load.get('at_rest', load)['seconds'])} | {ms(bytes_per_row)} | {shown_means(of[name])} | {shown_means(of[other]) if other != name else ''} |\n", table)
         load = repeat["hard-10b"]["load"]
         self.assertIn(f"{ms(load['seconds'])} seconds to the time shown, {ms(load['at_rest']['seconds'])} to the table at rest, {repeat['hard-10b']['stored_bytes_per_row']} bytes a row, and cold means of {ms(repeat['hard-10b']['latency']['cold_ms'])} and {ms(repeat['shaped-10b']['latency']['cold_ms'])} ms.", readme)
         self.assertIn("than the one before it; at a billion rows the list was of both sets together, the 41 first, so the sixteen were asked in one order in every round.", page)
@@ -962,22 +1080,22 @@ class TheTrackedFiles(unittest.TestCase):
             lines = [json.loads(line) for line in held]
         test = next(test for test in json.loads((ROOT / "site/data/runs.json").read_text())["tests"] if test["id"] == "hard-10b")
         own = json.loads((ROOT / "site" / test["data"]).read_text())["siglake"]
-        sent = json.loads((trials / importer.SIGLAKE_NOTES).read_text())["otlp_bytes"]["hard-10b"]
+        notes = json.loads((trials / importer.SIGLAKE_NOTES).read_text())
+        sent, former, shown_load = notes["otlp_bytes"]["hard-10b"], notes["earlier"], notes["shown"]["hard-10b"]["load"]
         loads, marks = beside["loads"], beside["marks"]["each"]
         record, slower = loads["record"], loads["held_rate"]
         # One release, one kind of machine and the same rows, and the rate the client says it was held to.
         settings = dict(line.split("=", 1) for line in (trials / "hard-10b-siglake.environment.txt").read_text().splitlines())
-        self.assertEqual((beside["version"], beside["version"].split()[0], beside["machine"], beside["region"]), (client["version"], own["release"], settings["MACHINE"], settings["AWS_REGION"]))
+        self.assertEqual((beside["version"], beside["version"].split()[0], beside["machine"], beside["region"]), (client["version"], former["release"], settings["MACHINE"], settings["AWS_REGION"]))
         self.assertEqual((client["rows"], client["otlp_bytes"], client["errors"], client["committed"], client["settled"], client["label"], client["server_config"]), (test["rows"], sent, 0, True, True, "", ""))
         self.assertEqual((client["paced_rows_per_s"], beside["held_to"]["rows_per_s"], beside["held_to"]["mib_per_s"]), (2_200_000, 2_200_000, round(2_200_000 * sent / test["rows"] / (1 << 20))))
         for name, key, rate in (("acknowledged", "send_seconds", "rows_per_s"), ("committed", "committed_seconds", "committed_rows_per_s"), ("merged", "merged_seconds", "merged_rows_per_s"), ("at_rest", "settled_seconds", "settled_rows_per_s")):
             self.assertEqual(slower[name], {"seconds": round(client[key], 3), "rows_per_s": round(client[rate]), "mib_per_s": round(sent / client[key] / (1 << 20))}, name)
-        # The other of the two is the record the page shows, by the page's own figures.
-        for shown, there in ((own["load"], record["merged"]), (own["load"]["at_rest"], record["at_rest"])):
+        # The other of the two is the record the page showed before this one, by the figures kept of it.
+        self.assertEqual((record["date"], former["measured"]), (former["measured"], "2026-12-27"))
+        for shown, there in ((former["hard-10b"]["load"], record["merged"]), (former["hard-10b"]["load"]["at_rest"], record["at_rest"])):
             self.assertAlmostEqual(shown["seconds"], there["seconds"], delta=0.01)
             self.assertEqual(shown["rows_per_s"], there["rows_per_s"])
-        self.assertEqual((own["load"]["acknowledged_rows_per_s"], own["load"]["left"]["rows_due"], own["load"]["left"]["rows_at_work"], own["load"]["after"]["folds"]),
-                         (record["acknowledged"]["rows_per_s"], record["at_the_last_commit"]["rows_waiting"], record["at_the_last_commit"]["rows_under_way"], record["folds"]))
         self.assertEqual([load["rows_counted"] for load in (record, slower)], [{"duckdb": test["rows"], "pyiceberg": test["rows"]}] * 2)
         # Processors, rows waiting, folds and the three marks, from the statistics: a line a second of each server's.
         cpu = lambda line: line["cpu_user_s"] + line["cpu_sys_s"]
@@ -1006,14 +1124,15 @@ class TheTrackedFiles(unittest.TestCase):
                 self.assertEqual(waiting, sorted(set(waiting)))
         # What the pages and the records' README say of it.
         after = {name: load["at_rest"]["seconds"] - load["committed"]["seconds"] for name, load in loads.items()}
-        said = [f"was sent as fast as the server answered, {record['acknowledged']['rows_per_s'] / 1e6:.1f} million rows a second, and at that rate the server put part of its merging off.",
-                f"Until the last commit it used {record['processors_until_the_last_commit']:.1f} of the machine's 16 processors and had one merge of older files under way for nearly all of the load.",
-                f"The rows waiting for such merges and for folds grew through the load and were {record['at_the_last_commit']['rows_waiting'] / 1e6:,.0f} million at the last commit, and no fold had ended by then.",
-                f"On 28 December 2026 the same release, on its defaults and the same type of machine, was sent the same rows held at {client['paced_rows_per_s'] / 1e6:.1f} million a second ({beside['held_to']['mib_per_s']:,} MiB/s).",
+        mib_of = lambda rows_per_s: f"{rows_per_s * sent / test['rows'] / (1 << 20):,.0f} MiB/s"
+        said = [f"was sent as fast as the server answered, {own['load']['acknowledged_rows_per_s'] / 1e6:.1f} million rows a second ({mib_of(own['load']['acknowledged_rows_per_s'])}).",
+                f"Until the last commit it used {shown_load['processors_until_the_last_commit']:.1f} of the machine's 16 processors.",
+                f"On 28 December 2026 release {former['release']}, on its defaults and the same type of machine, was sent the same rows held at {client['paced_rows_per_s'] / 1e6:.1f} million a second ({beside['held_to']['mib_per_s']:,} MiB/s).",
                 f"It used {slower['processors_until_the_last_commit']:.1f} of the 16 processors, had no rows waiting at its last commit and had ended {slower['at_the_last_commit']['folds_ended']} of its {slower['folds']} folds by then, "
                 f"and its table was at rest {after['held_rate']:,.0f} seconds later, at {slower['at_rest']['seconds']:,.1f} seconds.",
-                "That is one load and no record, and no rate between the two was tried.",
-                "In both, the load's client and a reader that was asked a question every 30 seconds ran on the same machine."]
+                f"In the record of 27 December the same release was sent the rows as fast as it answered, {record['acknowledged']['rows_per_s'] / 1e6:.1f} million a second ({record['acknowledged']['mib_per_s']:,} MiB/s), and was at rest {after['record']:,.0f} seconds after its last commit.",
+                f"The load at a held rate is one load and no record, no rate between the two was tried with that release, and what release {own['release']} does at a held rate is not measured here.",
+                "In all three, the load's client and a reader that was asked a question every 30 seconds ran on the same machine."]
         self.assertEqual((beside["loads"]["held_rate"]["date"], slower["at_the_last_commit"]["rows_waiting"], record["at_the_last_commit"]["folds_ended"]), ("2026-12-28", 0, 0))
         self.assertTrue(own["notes"]["load"]["text"].endswith("The questions were asked of the table at rest. The load shown " + " ".join(said)))
         method = next(test for test in json.loads((REPO / "web/definitions.json").read_text())["tests"] if test["id"] == "hard-logs")["method"]
@@ -1021,7 +1140,8 @@ class TheTrackedFiles(unittest.TestCase):
         readme = (trials / "README.md").read_text()
         one, three = lambda value: f"{value:,.1f}", lambda value: f"{value:,.0f}"
         for name, show in (("Every row acknowledged", "acknowledged"), ("Every row committed", "committed"), ("No merge of rows just written under way", "merged"), ("Table at rest", "at_rest")):
-            self.assertIn(f"| {name}, s | {one(record[show]['seconds'])} | {one(slower[show]['seconds'])} |\n| Rows/s to there | {three(record[show]['rows_per_s'])} | {three(slower[show]['rows_per_s'])} |\n", readme)
+            self.assertIn(f"| {name}, s | {one(record[show]['seconds'])} | {one(slower[show]['seconds'])} |\n| Rows/s to there | {three(record[show]['rows_per_s'])} | {three(slower[show]['rows_per_s'])} |\n| MiB/s to there | {three(record[show]['mib_per_s'])} | {three(slower[show]['mib_per_s'])} |\n", readme)
+            self.assertEqual([load[show]["mib_per_s"] for load in (record, slower)], [round(load[show]["rows_per_s"] * sent / test["rows"] / (1 << 20)) for load in (record, slower)], name)
         for name, show in (("Processors the server used until the last commit, of 16", lambda load: one(load["processors_until_the_last_commit"])), ("Server's CPU until the last commit, s", lambda load: three(load["server_cpu_seconds"]["until_the_last_commit"])),
                            ("Server's CPU from then to the table at rest, s", lambda load: three(load["server_cpu_seconds"]["from_then_to_the_table_at_rest"])),
                            ("Rows waiting for merges of older files and for folds, at the last commit", lambda load: three(load["at_the_last_commit"]["rows_waiting"])),
@@ -1030,8 +1150,19 @@ class TheTrackedFiles(unittest.TestCase):
         self.assertRegex(readme, r"under 2% of the rate of the rows committed \| {record[0]:.1f}% \| {slower[0]:.1f}% \|\n\| [^|]+ \| {record[1]} of {of[0]} \| {slower[1]} of {of[1]} \|\n\| [^|]+ \| {record[2]:,.1f} s \| {slower[2]:,.1f} s \|\n".format(
             record=[mark["record"]["figure"] for mark in marks], slower=[mark["held_rate"]["figure"] for mark in marks], of=[marks[1][name]["of"] for name in loads]))
         flat = " ".join(readme.split())
-        self.assertIn(f"At rest {slower['late_rows_at_rest']['in_files_of_several_days']:,} of its late rows stood in two files of several days each, where the record has every late row in a file of its day.", flat)
-        self.assertEqual((slower["late_rows_at_rest"]["such_files"], record["late_rows_at_rest"]["in_files_of_several_days"], record["late_rows_at_rest"]["in_files_of_one_day"]), (2, 0, own["load"]["after"]["fold_rows"]))
+        self.assertIn(f"At rest {slower['late_rows_at_rest']['in_files_of_several_days']:,} of its late rows stood in two files of several days each, where that record had every late row in a file of its day.", flat)
+        self.assertEqual((slower["late_rows_at_rest"]["such_files"], record["late_rows_at_rest"]["in_files_of_several_days"], record["late_rows_at_rest"]["in_files_of_one_day"]), (2, 0, 348_339_558))
+        slope, folds, by_then, rests = shown_load["slope_of_the_rows_owed_percent_of_the_rows_committed"], shown_load["folds"], shown_load["folds_ended_by_the_last_commit"], own["load"]["at_rest"]["seconds"] - shown_load["committed"]["seconds"]
+        rows = lambda count: "none" if not count else f"{count:,}" if count < 500_000 else f"{count / 1e6:,.0f} million"
+        self.assertIn(f"The record shown now, of release {own['release']}, was sent as fast as the server answered too, {own['load']['acknowledged_rows_per_s'] / 1e6:.1f} million rows a second ({mib_of(own['load']['acknowledged_rows_per_s'])}), and was at rest "
+                      f"{rests:,.0f} seconds after its last commit. {rows(shown_load['most_rows_waiting']) + ' rows' if shown_load['most_rows_waiting'] else 'no rows'} waited at the most and {rows(shown_load['rows_waiting_at_the_last_commit'])} at the last commit,", flat)
+        # The record shown by the same three marks: which it holds, and which it does not.
+        holds = {"the slope": slope < 2, "the folds": 2 * by_then >= folds, "the time to rest": rests <= 300}
+        kept, missed = ([name for name, so in holds.items() if so == it] for it in (True, False))
+        figures = f"a slope of {slope:.1f}%, {by_then} of {folds} folds, and {rests:,.1f} seconds"
+        self.assertIn({3: f"At that rate it holds all three of the marks above: {figures}.", 2: f"By the marks above it has {figures}, and holds two of the three, all but that of {missed and missed[0]}.",
+                       1: f"By the marks above it has {figures}, and holds one of the three, that of {kept and kept[0]}.", 0: f"By the marks above it has {figures}, and holds none of the three."}[len(kept)], flat)
+        self.assertIn(f"What release {own['release']} does at a held rate is not measured here.", flat)
         for limit in beside["does_not_show"]:
             self.assertIn("- " + limit, flat)
         # It is a note on the record: no importer lists it, and the main view's line on this load says nothing of it.
@@ -1092,6 +1223,11 @@ class TheTrackedFiles(unittest.TestCase):
             for other in ("3 January, release 1.0.1", "2 February, release 1.0.1"):
                 with self.assertRaisesRegex(ValueError, "is not the dataset's"):
                     on(other)
+            # Asked on the day after the load began: the record is of the load's day.
+            (Path(root) / "hard-1b-siglake.environment.txt").write_text("LOADED=31 December 2025, 23:50 UTC, by the first request\nASKED=1 January 2026, 0:20 to 0:40 UTC\n")
+            self.assertEqual(on("31 December, release 1.0.1"), "2025-12-31")
+            with self.assertRaisesRegex(ValueError, "is not the dataset's"):
+                on("1 January, release 1.0.1")
 
     def test_the_marks_of_settings_that_are_not_an_engines_defaults_or_its_adapters(self):
         kinds = {}
